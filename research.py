@@ -1,18 +1,22 @@
 """Chronological football research pipeline. Never uses the result of the match being predicted."""
 from __future__ import annotations
-import csv, math, json, argparse, os, tempfile
-from collections import defaultdict, deque
+import csv, json, argparse, os, tempfile
+from bisect import bisect_left
+from collections import defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 import numpy as np
 from scipy.optimize import minimize
-from scipy.special import gammaln
+from scipy.special import gammaln, softmax
 import joblib
-import httpx
+from history_data import LEAGUES, atomic_write, club_key, club_name, download, valid_score
 
 ROOT=Path(__file__).resolve().parent
-DATA=ROOT/'data'; MODELS=ROOT/'models'
-LEAGUES={'EPL':('E0','英超'),'LaLiga':('SP1','西甲'),'SerieA':('I1','義甲'),'Bundesliga':('D1','德甲'),'Ligue1':('F1','法甲'),'UCL':(None,'歐冠（自備 CSV）')}
+DATA=Path(os.getenv('MATCHDAY_DATA_DIR', ROOT/'data'))
+MODELS=Path(os.getenv('MATCHDAY_MODEL_DIR', ROOT/'models'))
+VERSION='7.5.1'
+TIMEZONE=ZoneInfo(os.getenv('MATCHDAY_TIMEZONE', 'Asia/Taipei'))
 FEATURES=['home_elo','away_elo','home_gf','home_ga','away_gf','away_ga','home_ppg','away_ppg','home_venue_gf','home_venue_ga','away_venue_gf','away_venue_ga','home_rest','away_rest','home_14d','away_14d','home_n','away_n']
 
 def parse_date(s):
@@ -21,46 +25,98 @@ def parse_date(s):
         except ValueError: pass
     raise ValueError('bad date: '+str(s))
 
-def download(leagues,years):
-    with httpx.Client(timeout=25,follow_redirects=True) as client:
-        for league in leagues:
-            code=LEAGUES[league][0]
-            if not code: continue
-            folder=DATA/league; folder.mkdir(parents=True,exist_ok=True)
-            for y in years:
-                tag=f'{y%100:02d}{(y+1)%100:02d}'; dest=folder/f'{tag}.csv'
-                try:
-                    r=client.get(f'https://www.football-data.co.uk/mmz4281/{tag}/{code}.csv'); r.raise_for_status()
-                    lines=r.content.decode('utf-8-sig',errors='replace').splitlines()
-                    if not {'Date','HomeTeam','AwayTeam','FTHG','FTAG'}.issubset(next(csv.reader(lines),[])): raise ValueError('CSV header invalid')
-                    tmp=dest.with_suffix('.tmp');tmp.write_bytes(r.content);tmp.replace(dest)
-                    print(f'{league} {tag}: OK',flush=True)
-                except Exception as e: print(f'{league} {tag}: failed ({e}); existing file kept',flush=True)
+def read_competition(league, as_of, first_year=None, include_local=False):
+    folder = DATA / league
+    rows, pending, names, sources = {}, set(), {}, []
+    rejected = 0
 
-def read_matches(league):
-    rows={}; rejected=0; conflicts=set()
-    for f in sorted((DATA/league).glob('*.csv')):
-        with f.open(encoding='utf-8-sig',errors='replace',newline='') as stream:
-            for r in csv.DictReader(stream):
-                if not all(r.get(k) not in ('',None) for k in ('Date','HomeTeam','AwayTeam','FTHG','FTAG')): continue
-                try:
-                    d=parse_date(r['Date']); h=r['HomeTeam'].strip(); a=r['AwayTeam'].strip(); hg=int(r['FTHG']);ag=int(r['FTAG'])
-                    if not h or not a or h==a or min(hg,ag)<0 or d>=date.today(): raise ValueError('invalid or not yet final day')
-                    key=(d,h,a); val=(d,h,a,hg,ag)
-                    if key in rows and rows[key]!=val: conflicts.add(key)
-                    rows[key]=val
-                except (ValueError,TypeError,KeyError): rejected+=1
-    if conflicts: raise ValueError(f'{league}: {len(conflicts)} conflicting results; resolve CSV before training')
-    return sorted(rows.values()),rejected
+    def add(d, home, away, score):
+        nonlocal rejected
+        h, a = club_key(home), club_key(away)
+        if not h or not a or h == a:
+            rejected += 1
+            return
+        names[h], names[a] = club_name(home), club_name(away)
+        key = d, h, a
+        if score is None or d >= as_of:
+            if d >= as_of:
+                pending.add(key)
+            return
+        if not valid_score(score):
+            rejected += 1
+            return
+        score = tuple(score)
+        if key in rows and rows[key] != score:
+            raise ValueError(f'{league}: conflicting final scores for {key}')
+        rows[key] = score
 
-def new_state(): return {'elo':{},'games':{},'trends':{}}
+    for path in sorted(folder.glob('[0-9][0-9][0-9][0-9].json')):
+        year = int(path.stem)
+        if first_year is not None and year < first_year:
+            continue
+        if year > as_of.year - (as_of.month < 7):
+            continue
+        snapshot = json.loads(path.read_text(encoding='utf-8'))
+        missing = 0
+        for d, home, away, score in snapshot['matches']:
+            match_date = date.fromisoformat(d)
+            missing += score is None and match_date < as_of
+            add(match_date, home, away, score)
+        sources.append({'season': year, 'url': snapshot['source'], 'sha256': snapshot['raw_sha256'],
+                        'license': snapshot['license'], 'unscored_past_fixtures': missing,
+                        'supplements': snapshot.get('supplements', [])})
+
+    columns = ('Date', 'HomeTeam', 'AwayTeam', 'FTHG', 'FTAG')
+    if include_local:
+        for path in sorted(folder.glob('*.csv')):
+            with path.open(encoding='utf-8-sig', newline='') as stream:
+                reader = csv.DictReader(stream)
+                if not set(columns).issubset(reader.fieldnames or []):
+                    raise ValueError(f'{path}: missing required CSV fields')
+                for row in reader:
+                    try:
+                        d = parse_date(row['Date'])
+                        score = ((int(row['FTHG']), int(row['FTAG']))
+                                 if row['FTHG'] or row['FTAG'] else None)
+                        if not isinstance(row['HomeTeam'], str) or not isinstance(row['AwayTeam'], str):
+                            raise ValueError('missing team')
+                    except (ValueError, AttributeError, TypeError):
+                        rejected += 1
+                        continue
+                    if first_year is None or d >= date(first_year, 7, 1):
+                        add(d, row['HomeTeam'], row['AwayTeam'], score)
+            sources.append({'file': path.name, 'license': 'operator-authorized CSV'})
+
+    return {
+        'rows': [(d, names[h], names[a], *rows[d, h, a]) for d, h, a in sorted(rows)],
+        'fixtures': [(d, names[h], names[a]) for d, h, a in sorted(pending)],
+        'rejected': rejected, 'sources': sources,
+    }
+
+
+def calendar_from(competitions):
+    dates = defaultdict(set)
+    for matches in competitions.values():
+        for d, h, a, *_ in matches['rows']:
+            dates[club_key(h)].add(d)
+            dates[club_key(a)].add(d)
+    return {team: sorted(days) for team, days in dates.items()}
+
+def new_state(): return {'elo':{},'games':{},'trends':{},'calendar':{}}
 def history(st,t): return st['games'].get(t,[])
+
+def congestion(st, team, d):
+    dates = st['calendar'].get(club_key(team)) or [g[0] for g in history(st, team)]
+    previous = bisect_left(dates, d)
+    return ((d-dates[previous-1]).days if previous else None,
+            previous-bisect_left(dates, d-timedelta(days=14)))
+
 def features(st,h,a,d):
     def profile(t,venue):
         games=[g for g in history(st,t) if g[0]<d]; last=games[-10:]; specific=[g for g in games if g[3]==venue][-10:]
         def rate(gs,i,base=1.35): return (sum(g[i] for g in gs)+3*base)/(len(gs)+3)
-        rest=min(30,(d-games[-1][0]).days) if games else 7
-        return [st['elo'].get(t,1500),rate(last,1),rate(last,2),(sum(3 if g[1]>g[2] else 1 if g[1]==g[2] else 0 for g in last)+4.05)/(len(last)+3),rate(specific,1),rate(specific,2),rest,sum((d-g[0]).days<=14 for g in games),len(last)]
+        rest, matches_14d = congestion(st, t, d)
+        return [st['elo'].get(t,1500),rate(last,1),rate(last,2),(sum(3 if g[1]>g[2] else 1 if g[1]==g[2] else 0 for g in last)+4.05)/(len(last)+3),rate(specific,1),rate(specific,2),min(30,rest) if rest is not None else 7,matches_14d,len(last)]
     H,A=profile(h,'H'),profile(a,'A')
     return np.array([H[0],A[0],H[1],H[2],A[1],A[2],H[3],A[3],H[4],H[5],A[4],A[5],H[6],A[6],H[7],A[7],H[8],A[8]],dtype=float)
 def update(st,row):
@@ -69,8 +125,8 @@ def update(st,row):
     st['elo'][h]=rh+delta; st['elo'][a]=ra-delta
     for t,other,gf,ga,v in [(h,a,hg,ag,'H'),(a,h,ag,hg,'A')]:
         st['games'].setdefault(t,[]).append((d,gf,ga,v,other));st['trends'].setdefault(t,[]).append((d,st['elo'][t]))
-def dataset(rows):
-    st=new_state(); X=[]; Y=[]; dates=[]; i=0
+def dataset(rows, calendar=None, min_history=5):
+    st=new_state(); st['calendar']=calendar or {}; X=[]; Y=[]; dates=[]; i=0
     while i<len(rows):
         d=rows[i][0];j=i
         while j<len(rows) and rows[j][0]==d: j+=1
@@ -78,7 +134,7 @@ def dataset(rows):
         for row in rows[i:j]:
             _,h,a,hg,ag=row
             x=features(st,h,a,d)
-            if min(x[-2:])>=5: X.append(x);Y.append((hg,ag));dates.append(d)
+            if min(x[-2:])>=min_history: X.append(x);Y.append((hg,ag));dates.append(d)
         for row in rows[i:j]: update(st,row)
         i=j
     return np.asarray(X),np.asarray(Y),np.asarray(dates),st
@@ -93,45 +149,114 @@ def dc_rho(lam,rho):
     return np.clip(rho,np.maximum(-.95/h,-.95/a),np.minimum(.95,.95/(h*a)))
 def dc_tau(h,a,rho,yh,ya):
     return np.select([(yh==0)&(ya==0),(yh==0)&(ya==1),(yh==1)&(ya==0),(yh==1)&(ya==1)],[1-h*a*rho,1+h*rho,1+a*rho,1-rho],default=1.)
-def fit_dc(X,Y):
+def fit_goal_scales(X,Y,correlated):
     l=base(X); yh,ya=Y.T
     def loss(p):
-        lam=np.clip(l*np.exp(p[:2]),.15,5); h,a=lam.T;r=dc_rho(lam,p[2]); tau=dc_tau(h,a,r,yh,ya)
+        lam=np.clip(l*np.exp(p[:2]),.15,5); h,a=lam.T;r=dc_rho(lam,p[2] if correlated else 0); tau=dc_tau(h,a,r,yh,ya)
         return float(np.mean(np.sum(lam-Y*np.log(lam)+gammaln(Y+1),axis=1)-np.log(tau)))
-    fit=minimize(loss,[0.,0.,0.],method='L-BFGS-B',bounds=[(-.7,.7),(-.7,.7),(-.25,.25)])
-    if not fit.success: raise RuntimeError('Dixon-Coles optimization failed: '+fit.message)
+    bounds=[(-.7,.7),(-.7,.7)]+([(-.25,.25)] if correlated else [])
+    fit=minimize(loss,np.zeros(len(bounds)),method='L-BFGS-B',bounds=bounds)
+    if not fit.success: raise RuntimeError('goal model optimization failed: '+fit.message)
     return fit.x
 
+GOALS=np.arange(24)
+LOG_FACTORIAL=gammaln(GOALS+1)
+OUTCOME=np.where(GOALS[:,None]>GOALS,0,np.where(GOALS[:,None]==GOALS,1,2))
+OUTCOME_MASKS=[OUTCOME==k for k in range(3)]
+
+
+def score_matrices(lams,rho=0):
+    lams=np.clip(np.atleast_2d(lams),.15,5)
+    probs=np.exp(-lams[...,None]+GOALS*np.log(lams[...,None])-LOG_FACTORIAL)
+    p=probs[:,0,:,None]*probs[:,1,None,:]
+    h,a=lams.T
+    r=dc_rho(lams,rho)
+    p[:,0,0]*=1-h*a*r
+    p[:,0,1]*=1+h*r
+    p[:,1,0]*=1+a*r
+    p[:,1,1]*=1-r
+    return p/p.sum(axis=(1,2),keepdims=True)
+
+
 def matrix(lam,rho=0):
-    h,a=map(float,np.clip(lam,.15,5)); k=np.arange(24)
-    hp=np.exp(-h+k*np.log(h)-gammaln(k+1));ap=np.exp(-a+k*np.log(a)-gammaln(k+1));p=np.outer(hp,ap)
-    r=float(dc_rho(np.array([[h,a]]),rho)[0]);p[0,0]*=1-h*a*r;p[0,1]*=1+h*r;p[1,0]*=1+a*r;p[1,1]*=1-r
-    return p/p.sum()
+    return score_matrices(lam,rho)[0]
+
+
+def outcomes(p):
+    return np.stack([p[..., mask].sum(axis=-1) for mask in OUTCOME_MASKS], axis=-1)
+
+
+def elo_logits(params, X):
+    home, slope, draw = params
+    delta = home + slope*(X[:,0]-X[:,1])/400
+    return np.column_stack([delta, np.full(len(X), draw), -delta])
+
+
+def fit_elo(X, Y):
+    target = np.where(Y[:,0]>Y[:,1], 0, np.where(Y[:,0]==Y[:,1], 1, 2))
+    idx = np.arange(len(Y))
+
+    def loss(params):
+        return -np.log(softmax(elo_logits(params, X), axis=1)[idx, target]).mean()
+
+    fit = minimize(loss, [0.15, 1, 0], bounds=[(-2,2), (0,5), (-3,3)], method='L-BFGS-B')
+    if not fit.success:
+        raise RuntimeError('Elo outcome calibration failed: '+fit.message)
+    return fit.x, Y.mean(axis=0)
+
+
 def predict_lambdas(models,X):
-    X=np.atleast_2d(X); b=base(X); out={'Poisson':(b,0.)}
+    X=np.atleast_2d(X); b=base(X); out={'Poisson':(b*np.exp(models['Poisson']),0.)}
     if 'Dixon-Coles' in models:
         p=models['Dixon-Coles'];out['Dixon-Coles']=(np.clip(b*np.exp(p[:2]),.15,5),float(p[2]))
     for name in ('XGBoost','LightGBM'):
-        if name in models: out[name]=(np.clip(np.column_stack([m.predict(X) for m in models[name]]),.15,5),0.)
+        if name in models:
+            out[name]=(np.column_stack([m.booster_.predict(X, num_threads=1) if name=='LightGBM' else m.predict(X)
+                                        for m in models[name]]),0.)
     return out
 
 def distributions(models,X):
-    return {n:np.array([matrix(l,r) for l in ls]) for n,(ls,r) in predict_lambdas(models,X).items()}
+    X=np.atleast_2d(X)
+    out={n:score_matrices(ls,r) for n,(ls,r) in predict_lambdas(models,X).items()}
+    params, mean_goals=models['Elo']
+    prior=matrix(mean_goals)
+    wdl=softmax(elo_logits(params,X),axis=1)
+    # Elo determines W/D/L; use the training-only Poisson profile within each outcome.
+    out['Elo']=prior[None,:,:]*(wdl/outcomes(prior))[:,OUTCOME]
+    ensemble=np.zeros_like(out['Elo'])
+    for p in out.values():
+        ensemble+=p/len(out)
+    out['Ensemble']=ensemble
+    return out
+
+
+def ranked_scores(p):
+    return np.argsort(-p.reshape(*p.shape[:-2], -1), axis=-1, kind='stable')[..., :5]
+
+
 def summarize(p):
-    flat=p.ravel(); ids=np.argsort(flat)[::-1][:5];top=[{'score':f'{i//p.shape[1]} : {i%p.shape[1]}','probability':float(flat[i])} for i in ids]
-    return {'home_win':float(np.tril(p,-1).sum()),'draw':float(np.trace(p)),'away_win':float(np.triu(p,1).sum()),'top_scores':top,'score':top[0]['score'],'expected_goals':[float((p*np.arange(len(p))[:,None]).sum()),float((p*np.arange(len(p))[None,:]).sum())],'heatmap':p[:6,:6].tolist()}
+    flat=p.ravel(); ids=ranked_scores(p);top=[{'score':f'{i//p.shape[1]} : {i%p.shape[1]}','probability':float(flat[i])} for i in ids]
+    h,d,a=map(float,outcomes(p))
+    return {'home_win':h,'draw':d,'away_win':a,'top_scores':top,'score':top[0]['score'],'expected_goals':[float((p*GOALS[:,None]).sum()),float((p*GOALS).sum())],'heatmap':p[:6,:6].tolist()}
 def metrics(P,Y):
-    losses=[]; wl=[];exact=top5=outcome=0
-    for p,(h,a) in zip(P,Y):
-        s=summarize(p); scores=[x['score'] for x in s['top_scores']];actual=f'{h} : {a}';w=0 if h>a else 1 if h==a else 2
-        wdl=[s['home_win'],s['draw'],s['away_win']];outcome+=int(np.argmax(wdl)==w);exact+=int(scores[0]==actual);top5+=int(actual in scores)
-        losses.append(-math.log(max(1e-12,p[h,a] if h<len(p) and a<len(p) else 0)));wl.append(-math.log(max(1e-12,wdl[w])))
-    n=len(Y);return {'n':n,'outcome':outcome/n,'exact':exact/n,'top5':top5/n,'score_log_loss':float(np.mean(losses)),'wdl_log_loss':float(np.mean(wl))}
+    h,a=Y.T
+    w=np.where(h>a,0,np.where(h==a,1,2))
+    wdl=outcomes(P)
+    top=ranked_scores(P)
+    n=len(GOALS)
+    valid=(h<n)&(a<n)
+    actual=np.where(valid,h*n+a,-1)
+    mass=np.zeros(len(Y))
+    mass[valid]=P[np.flatnonzero(valid),h[valid],a[valid]]
+    def log_loss(prob): return float(-np.log(np.maximum(1e-12,prob)).mean())
+    return {'n':len(Y),'outcome':float((wdl.argmax(axis=1)==w).mean()),
+            'exact':float((top[:,0]==actual).mean()),'top5':float((top==actual[:,None]).any(axis=1).mean()),
+            'score_log_loss':log_loss(mass),'wdl_log_loss':log_loss(wdl[np.arange(len(Y)),w])}
 
 def fit_models(X,Y):
     from xgboost import XGBRegressor
     from lightgbm import LGBMRegressor
-    models={'Dixon-Coles':fit_dc(X,Y)}
+    models={'Poisson':fit_goal_scales(X,Y,False),'Dixon-Coles':fit_goal_scales(X,Y,True),'Elo':fit_elo(X,Y)}
     for name,cls,opts in [('XGBoost',XGBRegressor,dict(objective='count:poisson',n_estimators=160,max_depth=3,learning_rate=.045,n_jobs=2,random_state=42)),('LightGBM',LGBMRegressor,dict(objective='poisson',n_estimators=160,num_leaves=15,learning_rate=.045,n_jobs=2,random_state=42,verbosity=-1))]:
         pair=[]
         for col in range(2):
@@ -139,31 +264,75 @@ def fit_models(X,Y):
         models[name]=pair
     return models
 
-def train(league):
-    rows,rejected=read_matches(league); X,Y,dates,st=dataset(rows)
+def train(league, as_of=None, competitions=None, *, quiet=False):
+    as_of=as_of or datetime.now(TIMEZONE).date()
+    if competitions is None:
+        competitions={l:read_competition(l,as_of) for l in LEAGUES}
+    selected_data=competitions[league]
+    rows=selected_data['rows']
+    min_history=3 if league=='UCL' else 5
+    X,Y,dates,st=dataset(rows,calendar_from(competitions),min_history)
     if len(X)<300: raise ValueError(f'{league}: require at least 300 eligible real matches; got {len(X)}')
     unique=sorted(set(dates));cut1=unique[int(len(unique)*.70)];cut2=unique[int(len(unique)*.85)]
     tr=dates<cut1;va=(dates>=cut1)&(dates<cut2);te=dates>=cut2
     if min(tr.sum(),va.sum(),te.sum())<30: raise ValueError('not enough chronological split samples')
-    models=fit_models(X[tr],Y[tr]); pv=distributions(models,X[va]); pt=distributions(models,X[te]); names=list(pv)
-    pv['Ensemble']=np.mean([pv[n] for n in names],axis=0);pt['Ensemble']=np.mean([pt[n] for n in names],axis=0)
-    val={n:metrics(p,Y[va]) for n,p in pv.items()};chosen=min(val,key=lambda n:val[n]['score_log_loss']);test={n:metrics(p,Y[te]) for n,p in pt.items()}
+    models=fit_models(X[tr],Y[tr]); pv=distributions(models,X[va])
+    val={n:metrics(p,Y[va]) for n,p in pv.items()};chosen=min(val,key=lambda n:val[n]['score_log_loss'])
+    del pv
+    test={n:metrics(p,Y[te]) for n,p in distributions(models,X[te]).items()}
     # Keep evaluation separate from refit for future predictions.
-    live=fit_models(X,Y); latest=rows[-1][0]; active=sorted({t for d,h,a,*_ in rows if d>=latest-timedelta(days=180) for t in (h,a)})
-    report={'league':league,'matches':len(rows),'eligible':len(X),'rejected':rejected,'data_start':str(rows[0][0]),'data_end':str(latest),'train_n':int(tr.sum()),'validation_n':int(va.sum()),'test_n':int(te.sum()),'validation_start':str(cut1),'test_start':str(cut2),'selected':chosen,'validation':val,'test':test,'selection_metric':'validation score log loss','source':'Football-Data CSV / locally supplied CSV','features':FEATURES}
-    artifact={'version':'7.5.0','models':live,'state':st,'report':report,'teams':active,'rows':rows}
-    MODELS.mkdir(parents=True,exist_ok=True);dest=MODELS/f'{league}.joblib';tmp=dest.with_suffix('.tmp');joblib.dump(artifact,tmp,compress=3);tmp.replace(dest)
-    (MODELS/f'{league}.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8'); print(json.dumps(report,ensure_ascii=False),flush=True)
+    live=fit_models(X,Y)
+    latest=rows[-1][0]
+    fixtures=selected_data['fixtures']
+    current=as_of.year-(as_of.month<7)
+    current_start=date(current,7,1)
+    current_teams={t for d,h,a,*_ in [*rows,*fixtures] if d>=current_start for t in (h,a)}
+    latest_season_start=date(latest.year-(latest.month<7),7,1)
+    active=sorted(current_teams or {t for d,h,a,*_ in rows if d>=latest_season_start for t in (h,a)})
+    # Keep only this competition's team calendars in the serving artifact.
+    st['calendar']={k:v for k,v in st['calendar'].items() if k in {club_key(t) for t in st['games']}}
+    report={'version':VERSION,'league':league,'matches':len(rows),'eligible':len(X),'rejected':selected_data['rejected'],
+            'data_start':str(rows[0][0]),'data_end':str(latest),'as_of':str(as_of),'min_history':min_history,
+            'train_n':int(tr.sum()),'validation_n':int(va.sum()),'test_n':int(te.sum()),
+            'validation_start':str(cut1),'test_start':str(cut2),'selected':chosen,'validation':val,'test':test,
+            'selection_metric':'validation score log loss','sources':selected_data['sources'],
+            'calendar_coverage':{l:str(c['rows'][-1][0]) for l,c in competitions.items() if c['rows']},'features':FEATURES}
+    artifact={'version':VERSION,'models':live,'state':st,'report':report,'teams':active,'rows':rows,'fixtures':fixtures}
+    MODELS.mkdir(parents=True,exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=MODELS,delete=False) as stream:
+        tmp=Path(stream.name)
+    try:
+        joblib.dump(artifact,tmp,compress=3)
+        tmp.replace(MODELS/f'{league}.joblib')
+    finally:
+        tmp.unlink(missing_ok=True)
+    atomic_write(MODELS/f'{league}.json',json.dumps(report,ensure_ascii=False,indent=2).encode())
+    if not quiet:
+        print(f'{league}: {len(rows)} matches through {latest}; selected {chosen} using validation ({int(te.sum())} test matches)',flush=True)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('command',choices=['download','train','all']);p.add_argument('--league',choices=['all',*LEAGUES],default='all');p.add_argument('--years',type=int,default=8);args=p.parse_args()
-    today=date.today(); current=today.year-(today.month<7); leagues=list(LEAGUES) if args.league=='all' else [args.league]
-    if args.command in ('download','all'): download(leagues,range(current-args.years+1,current+1))
+    today=datetime.now(TIMEZONE).date()
+    p=argparse.ArgumentParser();p.add_argument('command',choices=['download','train','all']);p.add_argument('--league',choices=['all',*LEAGUES],default='all')
+    p.add_argument('--years',type=int,choices=range(5,11),default=8,help='completed seasons plus available current-season results')
+    p.add_argument('--as-of',type=date.fromisoformat,default=today,help='exclude this day and later from all features and results')
+    p.add_argument('--include-local',action='store_true',help='include operator-authorized CSVs')
+    args=p.parse_args()
+    current=args.as_of.year-(args.as_of.month<7)
+    leagues=list(LEAGUES) if args.league=='all' else [args.league]
+    if args.as_of>today: p.error('--as-of cannot be in the future')
+    if args.command in ('download','all'):
+        try:
+            download(DATA,leagues,args.years,args.as_of)
+        except ValueError as exc:
+            p.exit(1,f'{exc}\n')
     if args.command in ('train','all'):
         failed=[]
+        competitions={c:read_competition(c,args.as_of,current-args.years,args.include_local) for c in LEAGUES}
         for l in leagues:
-            try: train(l)
-            except Exception as e: failed.append(l);print(f'{l}: not trained: {e}',flush=True)
+            try:
+                train(l,args.as_of,competitions)
+            except (ValueError, OSError, RuntimeError) as e:
+                failed.append(l);print(f'{l}: not trained: {e}',flush=True)
         if failed: print('Not trained: '+', '.join(failed),flush=True)
-        if len(failed)==len(leagues): raise SystemExit(1)
+        if failed: raise SystemExit(1)
 if __name__=='__main__':main()

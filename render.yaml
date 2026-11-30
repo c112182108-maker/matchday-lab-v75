@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: matchday-lab-v75-research
+    runtime: docker
+    plan: free
+    autoDeployTrigger: 'off'
+    healthCheckPath: /api/ready
+    envVars:
+      - key: MATCHDAY_CLOUD
+        value: "1"
+      - key: MATCHDAY_DATABASE_URL
+        sync: false
+      - key: MATCHDAY_RECORD_TOKEN
+        sync: false
