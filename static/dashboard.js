@@ -15,6 +15,8 @@ let pending = false;
 let report = null;
 let fixtures = [];
 let suggested = [];
+let rosterSides = {};
+let rosterLoading = false;
 
 function link(url, text) {
   try {
@@ -61,9 +63,10 @@ function selection() {
 function syncButtons() {
   const {home, away, match_date} = selection();
   const valid = report && home && away && home !== away && match_date && $('date').validity.valid;
-  $('predict').disabled = pending || !valid;
+  const incomplete = [...$('absences').children].some(row => !absenceName(row));
+  $('predict').disabled = pending || !valid || incomplete;
   $('save').disabled = pending || !valid || match_date <= today || $('absences').childElementCount > 0;
-  $('add').disabled = $('absences').childElementCount >= 20;
+  $('add').disabled = !valid || $('absences').childElementCount >= 20;
 }
 
 async function load() {
@@ -93,6 +96,8 @@ async function load() {
 async function loadTeams() {
   const requestId = ++generation;
   ++squadGeneration;
+  rosterSides = {};
+  rosterLoading = false;
   report = null;
   pending = true;
   $('evaluation').hidden = true;
@@ -149,21 +154,61 @@ function renderBacktest() {
   $('evaluation').hidden = false;
 }
 
+function absenceName(row) {
+  const value = row.querySelector('.name').value;
+  return value === '__manual__' ? row.querySelector('.manual-name').value.trim() : value.trim();
+}
+
+function syncAbsencePlayer(row, preferred = '', position = '') {
+  const side = row.querySelector('.side').value;
+  const select = row.querySelector('.name');
+  const manual = row.querySelector('.manual-name');
+  const players = rosterSides[side]?.players ?? [];
+  const selected = players.find(p => p.name === preferred);
+  select.replaceChildren(option('', rosterLoading ? '名單載入中…' : '請選擇球員姓名'),
+    ...players.map(p => option(p.name, `${p.jersey ?? '—'} · ${p.name} · ${positionLabels[p.position] ?? ''}`)));
+  if (preferred && !selected && preferred !== '__manual__') {
+    select.append(option(preferred, preferred + '（其他已選球員）'));
+  }
+  select.append(option('__manual__', '其他球員（手動輸入）'));
+  select.value = preferred || '';
+  manual.closest('label').hidden = select.value !== '__manual__';
+  if (selected) row.querySelector('.position').value = selected.position;
+  else if (position) row.querySelector('.position').value = position;
+  row.querySelector('.roster-note').textContent = rosterLoading ? '正在載入球員名單' :
+    players.length ? `${players.length} 位球員可選` : '目前無可用名單，可選擇其他球員手動輸入。';
+}
+
 function addAbsence(prefill = {}) {
   if ($('absences').childElementCount >= 20) return;
   const row = document.createElement('div');
   row.className = 'absence';
-  row.innerHTML = `<label>球員姓名<input class="name" maxlength="100"></label>
-    <label>球隊<select class="side"><option value="home">主隊</option><option value="away">客隊</option></select></label>
+  row.innerHTML = `<label>球隊<select class="side"><option value="home">主隊</option><option value="away">客隊</option></select></label>
+    <label>球員姓名<select class="name" aria-label="球員姓名"></select><small class="roster-note"></small></label>
+    <label class="manual-label" hidden>其他球員姓名<input class="manual-name" maxlength="100"></label>
     <label>位置<select class="position">${Object.entries(positionLabels).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
     <label>情境權重<select class="importance"><option value=".18">核心主力</option><option value=".10">固定先發</option><option value=".05" selected>輪換</option><option value=".02">替補</option></select></label>
     <label>缺席狀態<select class="availability"><option value="1">缺席</option><option value=".5">存疑</option></select></label>
-    <button class="secondary">移除</button>`;
-  if (prefill.name && [...$('absences').children].some(r => r.querySelector('.name').value.trim().toLowerCase() === prefill.name.toLowerCase() && r.querySelector('.side').value === (prefill.side ?? 'home'))) return;
-  row.querySelector('.name').value = prefill.name ?? '';
+    <button class="secondary" type="button">移除</button>`;
+  if (prefill.name && [...$('absences').children].some(r => absenceName(r).toLowerCase() === prefill.name.toLowerCase() && r.querySelector('.side').value === (prefill.side ?? 'home'))) return;
   row.querySelector('.side').value = prefill.side ?? 'home';
   row.querySelector('.position').value = prefill.position ?? 'attack';
   row.querySelector('.availability').value = prefill.status === 'doubtful' ? '.5' : '1';
+  syncAbsencePlayer(row, prefill.name ?? '', prefill.position ?? '');
+  row.querySelector('.side').onchange = () => {
+    row.querySelector('.manual-name').value = '';
+    row.querySelector('.position').value = 'attack';
+    syncAbsencePlayer(row);
+    syncButtons();
+  };
+  row.querySelector('.name').onchange = () => {
+    const value = row.querySelector('.name').value;
+    const player = (rosterSides[row.querySelector('.side').value]?.players ?? []).find(p => p.name === value);
+    row.querySelector('.manual-label').hidden = value !== '__manual__';
+    if (player) row.querySelector('.position').value = player.position;
+    syncButtons();
+  };
+  row.querySelector('.manual-name').oninput = syncButtons;
   row.querySelector('button').onclick = () => { row.remove(); syncButtons(); };
   $('absences').append(row);
   syncButtons();
@@ -172,13 +217,20 @@ function addAbsence(prefill = {}) {
 async function loadSquads() {
   const requestId = ++squadGeneration;
   suggested = [];
+  rosterSides = {};
+  rosterLoading = false;
   $('squads').replaceChildren();
   const match = selection();
   if (!report || !match.home || match.home === match.away || !match.match_date) return;
+  rosterLoading = true;
   $('squads').textContent = '正在載入球員名單…';
   try {
     const sides = await api('/api/squads?' + new URLSearchParams(match));
     if (requestId !== squadGeneration) return;
+    rosterSides = sides;
+    rosterLoading = false;
+    for (const row of $('absences').children) syncAbsencePlayer(row, row.querySelector('.name').value, row.querySelector('.position').value);
+    syncButtons();
     $('squads').innerHTML = Object.entries(sides).map(([side, s]) => {
       const roster = s.snapshot ? `<p>${link(s.snapshot.source_url, s.snapshot.provider)} · ${esc(s.snapshot.as_of)} 快照${s.snapshot.stale ? ' · 已逾 30 天' : ''}${s.snapshot.stats_scope ? ` · ${esc(s.snapshot.stats_scope)}` : ''}</p>` : '';
       const select = s.players.length ? `<label>直接選擇缺席球員<select data-roster-select="${side}"><option value="">選擇球員姓名</option>${s.players.map(p => { const id = suggested.push({name:p.name, position:p.position, side}) - 1; return `<option value="${id}">${esc(p.jersey ?? '')} ${esc(p.name)} · ${esc(positionLabels[p.position])}</option>`; }).join('')}</select></label>` : '';
@@ -193,7 +245,12 @@ async function loadSquads() {
       return `<div class="scroll"><h3>${esc(s.club)}</h3><p>${link(s.espn_url, '前往 ESPN 查閱名單')}</p>${roster}${s.snapshot?.provider === 'Wikipedia' ? '<p>Wikipedia 一隊名單 · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · 已轉換位置與背號；不代表本場先發或傷停。</p>' : ''}${select}${players}${absences.join('') || '<p>本場無可核對的傷停資訊。</p>'}</div>`;
     }).join('');
   } catch (err) {
-    if (requestId === squadGeneration) $('squads').textContent = err.message;
+    if (requestId === squadGeneration) {
+      rosterLoading = false;
+      $('squads').textContent = err.message;
+      for (const row of $('absences').children) syncAbsencePlayer(row, row.querySelector('.name').value, row.querySelector('.position').value);
+      syncButtons();
+    }
   }
 }
 
@@ -239,7 +296,7 @@ async function predict(save) {
   syncButtons();
   try {
     const absences = [...$('absences').children].map(row => ({
-      name: row.querySelector('.name').value.trim(), side: row.querySelector('.side').value,
+      name: absenceName(row), side: row.querySelector('.side').value,
       position: row.querySelector('.position').value, importance: Number(row.querySelector('.importance').value),
       availability: Number(row.querySelector('.availability').value),
     }));
