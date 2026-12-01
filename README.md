@@ -103,3 +103,6 @@ MATCHDAY_DATA_DIR="$(mktemp -d)" .venv/bin/python -m uvicorn \
 雙 Tier List、主客隊選擇、比分結果與球員名單顯示隊徽。固定清單 `crests.py` 首批採用 9 個 Wikimedia Commons 標示 public domain 的球隊識別圖檔；仍可能有商標限制，只作識別，不代表官方合作。完整清單可由 `/api/crest-credits` 查閱。沒有可核對圖檔或圖片載入失敗時顯示隊名縮寫，不假造圖案。尚未覆蓋所有球隊，不需要付費 API 或新增資料庫。
 ### V7.5.9 自動隊徽擴充
 建置階段從六個模型的實際現役球隊名單解析 Wikipedia/Wikidata 球隊實體與 P154 logo image，對 Wikimedia Commons 的授權、檔案來源及 raster 格式進行檢查，快取本地 PNG/JPEG。既有九個候選圖檔也重新查核。沒有符合條件圖檔、身份不明或載入失敗時顯示縮寫。`/api/crest-credits` 回傳來源、作者、授權、覆蓋數量及未覆蓋名單。僅供球隊識別，商標限制仍適用。圖檔不修改、不移除背景。CI 最低要求五個已驗證圖檔及至少一個新增球隊；實際覆蓋率以 manifest 為準，不宣稱全隊覆蓋。無新增付費 API，Neon 不變。
+
+### 聯賽積分排名與 ESPN
+六項賽事提供 ESPN 排名連結。五大聯賽以已收錄當季賽果計算參考排名，非即時官方排名；歐冠不混算資格賽和淘汰賽。取得適用 ESPN 自動存取與圖片展示權利後才設定 `MATCHDAY_ESPN_DISPLAY_AUTHORIZED=1`；此時每五分鐘快取 ESPN 排名及圖片來源，失敗保留本地圖檔或縮寫。預設關閉，模型和資料庫不使用 ESPN 資料。取得時間不等於賽事即時更新。

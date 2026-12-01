@@ -39,10 +39,11 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-test.txt
+      - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
       - run: pip install -r requirements-test.txt
       - run: python research.py all --years 8 --as-of 2026-12-01
-      - name: Discover and download verified club crests
-        run: python sync_crests.py
+      - name: Verify pinned crest snapshot and coverage
+        run: python verify_crests.py
       - run: python tests/smoke.py
       - name: Verify real external roster source (no mock)
         run: python tests/live_rosters.py

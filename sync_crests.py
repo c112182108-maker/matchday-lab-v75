@@ -9,6 +9,8 @@ import json
 from urllib.parse import urlsplit
 import re
 import sys
+import subprocess
+import xml.etree.ElementTree as ET
 
 from bs4 import BeautifulSoup
 import httpx
@@ -57,6 +59,33 @@ def get_logos(entity):
             if c.get('mainsnak', {}).get('datatype') == 'commonsMedia'
             and isinstance(c.get('mainsnak', {}).get('datavalue', {}).get('value'), str)]
 
+
+def rasterize_svg(data):
+    # Never pass external resources, scripts, DTDs or entity declarations to a renderer.
+    if re.search(rb'<!\s*(?:DOCTYPE|ENTITY)', data, re.I):
+        raise ValueError('SVG document type or entity declaration')
+    root = ET.fromstring(data)
+    if root.tag != '{http://www.w3.org/2000/svg}svg':
+        raise ValueError('not an SVG document')
+    for node in root.iter():
+        tag = node.tag.rsplit('}', 1)[-1].lower()
+        if tag in {'script','foreignobject','image','feimage','iframe','object','embed','a'}:
+            raise ValueError('SVG includes active or external resource element')
+        for key, val in node.attrib.items():
+            attr = key.rsplit('}', 1)[-1].lower()
+            if attr.startswith('on') or attr == 'base' or (attr == 'href' and not val.strip().startswith('#')):
+                raise ValueError('SVG includes external or active reference')
+            if re.search(r'@import|\\|url\s*\(\s*[\'"]?\s*(?!#)[^\'")\s]', val, re.I):
+                raise ValueError('SVG includes external CSS resource')
+        if tag == 'style' and re.search(r'@import|\\|url\s*\(\s*[\'"]?\s*(?!#)[^\'")\s]', node.text or '', re.I):
+            raise ValueError('SVG includes external CSS resource')
+    output = subprocess.run(['rsvg-convert','--width','250','--height','250','--keep-aspect-ratio'],
+                            input=ET.tostring(root, encoding='utf-8'), stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, timeout=10, check=True).stdout
+    if len(output) > MAX_BYTES or not output.startswith(b'\x89PNG\r\n\x1a\n'):
+        raise ValueError('SVG conversion did not produce a bounded PNG')
+    return output
+
 def image_record(client, info, file, key):
     meta = info.get('extmetadata', {})
     license_name = text_value(meta, 'LicenseShortName')
@@ -79,7 +108,7 @@ def image_record(client, info, file, key):
         print(f'{file}: rejected source URL {source!r}', flush=True)
         return None
     urls = [info.get('thumburl')]
-    if info.get('mime') in ('image/png', 'image/jpeg'):
+    if info.get('mime') in ('image/png', 'image/jpeg', 'image/svg+xml'):
         urls.append(info.get('url'))
     for url in dict.fromkeys(urls):
         if not url:
@@ -89,10 +118,10 @@ def image_record(client, info, file, key):
         if urlsplit(url).scheme != 'https' or urlsplit(url).hostname != 'upload.wikimedia.org':
             continue
         try:
-            with client.stream('GET', url, follow_redirects=False, headers={'Accept':'image/png,image/jpeg'}) as res:
+            with client.stream('GET', url, follow_redirects=False, headers={'Accept':'image/png,image/jpeg,image/svg+xml'}) as res:
                 res.raise_for_status()
                 mime = res.headers.get('content-type', '').split(';')[0].strip().lower()
-                if mime not in ('image/png', 'image/jpeg'):
+                if mime not in ('image/png', 'image/jpeg', 'image/svg+xml'):
                     print(f'{file}: unsupported response MIME {mime!r}', flush=True)
                     continue
                 buf = bytearray()
@@ -103,6 +132,15 @@ def image_record(client, info, file, key):
             if len(buf) > MAX_BYTES:
                 print(f'{file}: raster exceeds byte limit', flush=True)
                 continue
+            if mime == 'image/svg+xml' and url == info.get('url'):
+                try:
+                    buf = rasterize_svg(bytes(buf))
+                    ext = 'png'
+                    print(f'{file}: locally rasterized licensed SVG', flush=True)
+                    break
+                except (ValueError, ET.ParseError, subprocess.SubprocessError, OSError) as exc:
+                    print(f'{file}: SVG conversion rejected: {type(exc).__name__}: {exc}', flush=True)
+                    continue
             if mime == 'image/png' and buf.startswith(b'\x89PNG\r\n\x1a\n'):
                 ext = 'png'
             elif mime == 'image/jpeg' and buf.startswith(b'\xff\xd8\xff'):
@@ -164,7 +202,7 @@ def build():
                 entities.update(query(client, DATA, action='wbgetentities', ids='|'.join(batch),
                                       props='claims|sitelinks', sitefilter='enwiki').get('entities', {}))
             except (httpx.HTTPError, ValueError, KeyError) as exc:
-                print('Wikidata batch failed:', type(exc).__name__, flush=True)
+                print('Wikidata batch failed:', type(exc).__name__, str(exc), flush=True)
         known = {club_key(team): file for team,file in FILES.items()}
         reviewed = {club_key(team): file for team,file in REVIEWED.items()}
         print(f'Resolved {len(ids)} exact club IDs and {len(entities)} entities', flush=True)

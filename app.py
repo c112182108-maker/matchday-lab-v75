@@ -21,6 +21,7 @@ from records_store import StoreUnavailable, open_store
 from research import DATA, LEAGUES, MODELS, ROOT, TIMEZONE, VERSION, congestion, distributions, features, history, matrix, summarize
 from squad_data import Name, Position, load_squads, squad_view
 from wiki_squads import current_roster
+from standings import view as standings_view
 
 app = FastAPI(title='Matchday Lab Research', version=VERSION)
 DB = DATA / 'predictions.sqlite3'
@@ -148,6 +149,11 @@ def teams(league: str):
         row.update(rank=None, tier=None)
     return {'teams': artifact['teams'], 'fixtures': fixtures, 'report': artifact['report'], 'elo_rankings': elo_rows,
             'crests': {t: crest_for(t) for t in artifact['teams']}}
+
+
+@app.get('/api/standings')
+def standings(league: str):
+    return standings_view(league, model(league), today())
 
 
 @app.get('/api/crest-credits')

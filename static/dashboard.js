@@ -21,6 +21,8 @@ const tierCodes = ['S','A','B','C','D','E'];
 const personalTiers = new Map();
 let tierRows = [];
 let teamCrests = Object.create(null);
+let espnCrests = Object.create(null);
+let standingsGeneration = 0;
 let tierLeague = '';
 
 function link(url, text) {
@@ -62,12 +64,15 @@ async function api(path, body, token = '') {
 }
 
 function crestMarkup(team, large = false) {
-  const item = teamCrests[team];
+  const local = teamCrests[team];
+  const item = espnCrests[team] || local;
   const initials = team.split(/\s+/).filter(Boolean).slice(0,3).map(s => Array.from(s)[0]).join('').toUpperCase();
   const fallback = `<span class="crest-fallback" aria-hidden="true">${esc(initials)}</span>`;
-  const image = item?.url && /^\/crests\/[0-9a-f]{24}\.(png|jpg)$/.test(item.url)
-    ? `<img class="club-crest-image" src="${esc(item.url)}" alt="" loading="lazy" decoding="async" title="${esc(team)} — ${esc(item.license)} (Wikimedia Commons)" />` : '';
-  return `<span class="club-crest${large?' crest-large':''}${image?' has-image':''}">${fallback}${image}</span>`;
+  const localUrl = local?.url && /^\/crests\/[0-9a-f]{24}\.(png|jpg)$/.test(local.url) ? local.url : '';
+  const remote = item?.source === 'ESPN' && /^https:\/\/a[1-5]?\.espncdn\.com\/i\/teamlogos\/soccer\//.test(item.url);
+  const url = remote ? item.url : localUrl;
+  const image = url ? `<img class="club-crest-image" src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-local="${esc(remote ? localUrl : '')}" title="${esc(team)} — ${remote ? 'ESPN' : 'Wikimedia Commons'}" />` : '';
+  return `<span data-crest-team="${esc(team)}" class="club-crest${large?' crest-large':''}${image?' has-image':''}">${fallback}${image}</span>`;
 }
 
 function clubMarkup(team, large = false) {
@@ -82,8 +87,18 @@ document.addEventListener('load', event => {
 
 document.addEventListener('error', event => {
   if (event.target instanceof HTMLImageElement && event.target.classList.contains('club-crest-image')) {
-    event.target.parentElement.classList.remove('has-image');
-    event.target.remove();
+    const img = event.target, parent = img.parentElement;
+    if (!parent) return;
+    parent.classList.remove('crest-loaded');
+    if (img.dataset.local) {
+      const fallback = img.dataset.local;
+      img.dataset.local = '';
+      img.title = 'Wikimedia Commons';
+      img.src = fallback;
+      return;
+    }
+    parent.classList.remove('has-image');
+    img.remove();
   }
 }, true);
 
@@ -135,6 +150,11 @@ async function loadTeams() {
   rosterSides = {};
   rosterLoading = false;
   teamCrests = Object.create(null);
+  espnCrests = Object.create(null);
+  ++standingsGeneration;
+  $('standings-status').textContent = '載入排名…';
+  $('standings-table').replaceChildren();
+  $('standings-source').removeAttribute('href');
   $('match-crests').replaceChildren();
   report = null;
   pending = true;
@@ -161,6 +181,7 @@ async function loadTeams() {
     notice(`預測資料截至 ${dataEnd}｜${matchCount.toLocaleString()} 場已完成｜${report.selected} 為驗證集選定模型${age > 14 ? `｜賽果快照距今 ${age} 天` : ''}`);
     renderBacktest();
     loadTiers(data);
+    loadStandings();
     loadSquads();
   } catch (err) {
     if (requestId === generation) notice(err.message, true);
@@ -169,6 +190,32 @@ async function loadTeams() {
       pending = false;
       syncButtons();
     }
+  }
+}
+
+async function loadStandings() {
+  const league = $('league').value;
+  if (!report || !league) return;
+  const id = ++standingsGeneration;
+  try {
+    const data = await api('/api/standings?league=' + encodeURIComponent(league));
+    if (id !== standingsGeneration || league !== $('league').value) return;
+    $('standings-source').href = data.source_url;
+    $('standings-status').textContent = data.live
+      ? 'ESPN · 取得時間 ' + new Date(data.retrieved_at).toLocaleString('zh-TW') + ' · ' + data.note
+      : '資料截至 ' + (data.data_end || '未知') + ' · ' + data.note;
+    const before = JSON.stringify(espnCrests);
+    espnCrests = Object.assign(Object.create(null), data.logos || {});
+    if (JSON.stringify(espnCrests) !== before) {
+      for (const node of document.querySelectorAll('[data-crest-team]')) {
+        node.outerHTML = crestMarkup(node.dataset.crestTeam, node.classList.contains('crest-large'));
+      }
+    }
+    $('standings-table').innerHTML = data.groups.map(g => '<h3>'+esc(g.name)+'</h3>'+table(
+      ['排名','球隊','場','勝','和','負','進','失','淨勝','積分'],
+      g.rows.map(r=>[r.rank,r.team,r.played,r.wins,r.draws,r.losses,r.gf,r.ga,r.gd,r.points]))).join('');
+  } catch (err) {
+    if (id === standingsGeneration) $('standings-status').textContent = '排名暫時無法更新：'+err.message;
   }
 }
 
@@ -477,5 +524,7 @@ $('tier-reset').onclick = () => {
   savePersonalTiers(); renderTiers();
 };
 $('records-btn').onclick = loadRecords;
+$('standings-refresh').onclick = loadStandings;
+setInterval(() => { if (!document.hidden && report) loadStandings(); }, 300000);
 load();
 loadRecords();
