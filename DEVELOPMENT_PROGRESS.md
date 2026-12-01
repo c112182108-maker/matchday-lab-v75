@@ -8,6 +8,8 @@
 
 本機通過 111 張圖檔及來源檢查、12 項整合測試與 Chromium 瀏覽器測試。瀏覽器逐張請求圖檔，檢查六項賽事積分榜，並在 390 像素寬度驗證 Chelsea 和 Manchester City 的顯示、Tier List 和圖檔錯誤時的縮寫。賽季球隊清單異動時需核對並更新快照。
 
+PR #14 的容器與瀏覽器檢查通過。Vercel 正式站發布後，`/api/ready` 實測回傳空的模型清單，`/api/teams` 回傳 503。該平台預設的 FastAPI 建置沒有產生 Docker 建置時會取得的資料與模型。已加入 `vercel.json`，重用既有的下載、訓練及隊徽檢查流程，並明確將模型產物包入部署。本機從空白資料目錄執行同一個建置指令，產生六項賽事共 18 個模型、報告和積分榜快照檔，通過 111 張隊徽驗證。 [隊徽提交與測試](https://github.com/c112182108-maker/matchday-lab-v75/pull/14)
+
 ## 7.5.3 新增近期賽果
 
 透過具修訂版本和 CC BY-SA 4.0 標示的維基百科賽果，新增西甲 70 場、義甲 80 場、法甲 63 場。新截止日期為西甲和義甲 2026-11-30、法甲 2026-11-29。重疊比分與比賽日期逐場比對，最新賽果經聯賽官方資料抽查。 [西甲賽報](https://www.laliga.com/es-EG/partido/temporada-2026-2027-laliga-ea-sports-rcd-espanyol-de-barcelona-getafe-cf-14) · [義甲賽報](https://www.legaseriea.it/serie-a/news/lecce-atalanta-1-2-bergamaschi-corsari-al-via-del-mare) · [法甲賽報](https://ligue1.com/fr/articles/l1_article_6146-j12-les-enseignements-du-week-end-ligue-1-2026-2027)
