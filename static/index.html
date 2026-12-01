@@ -3,42 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Matchday Lab Research | V7.5.12</title>
-  <link rel="stylesheet" href="/style.css?v=7.5.9">
-  <script defer src="/dashboard.js?v=7.5.12"></script>
+  <title>Matchday Lab Research | V7.5.13</title>
+  <link rel="stylesheet" href="/style.css?v=7.5.13">
+  <script defer src="/dashboard.js?v=7.5.13"></script>
 </head>
 <body>
-  <header><div class="shell masthead"><strong>Matchday Lab</strong><small>Research / V7.5.12</small></div></header>
-  <main class="shell">
-    <h1>足球賽事研究</h1>
-    <p>五大聯賽與歐冠的比分分布、歷史回測和賽前預測紀錄。</p>
-    <section aria-labelledby="match-controls">
+  <header><div class="shell masthead"><strong>Matchday Lab</strong><small>Research / V7.5.13</small></div></header>
+  <div class="shell app-layout">
+    <aside class="sidebar">
+      <button type="button" id="nav-toggle" aria-controls="app-nav" aria-expanded="false">☰ 功能選單 <span id="nav-current">比分預測</span></button>
+      <nav id="app-nav" aria-label="功能選單">
+        <p class="nav-heading">工作區</p>
+        <button type="button" class="nav-button" id="nav-prediction" data-view="prediction" aria-controls="view-prediction" aria-current="page">比分預測</button>
+        <button type="button" class="nav-button" id="nav-standings" data-view="standings" aria-controls="view-standings">聯賽積分榜</button>
+        <button type="button" class="nav-button" id="nav-tiers" data-view="tiers" aria-controls="view-tiers">球隊 Tier List</button>
+        <button type="button" class="nav-button" id="nav-backtest" data-view="backtest" aria-controls="view-backtest">歷史回測</button>
+        <button type="button" class="nav-button" id="nav-records" data-view="records" aria-controls="view-records">預測紀錄</button>
+      </nav>
+    </aside>
+    <main id="workspace" class="workspace">
+      <div class="workspace-header"><div><h1 id="page-title">比分預測</h1><p id="page-description">選隊、傷停與比分分析集中在同一頁。</p></div><label class="global-league">聯賽<select id="league"></select></label></div>
+      <div class="workspace-pane" id="view-prediction" data-pane="prediction">
+        <section aria-labelledby="match-controls">
       <h2 id="match-controls">選擇對戰</h2>
       <div class="controls">
-        <label>聯賽<select id="league"></select></label>
         <label>主隊<select id="home"></select></label>
         <label>客隊<select id="away"></select></label>
         <label>預測日期<input type="date" id="date"></label>
       </div>
       <div id="match-crests" class="match-crests" aria-label="主客隊識別"></div>
       <label id="fixture-label" hidden>來源快照中的對戰<select id="fixture"></select></label>
-      <div class="actions">
+    </section>
+        <section aria-labelledby="squad-heading">
+      <h2 id="squad-heading">球員名單與傷停</h2>
+      <p>選擇對戰後自動查閱雙方名單；點選球員可加入缺席情境。名單不等於本場先發，傷停仍需核對。</p>
+      <div id="squads" class="grid" aria-live="polite"></div>
+      <h3>缺席球員（直接下拉選擇）</h3>
+      <p>按新增缺席球員，選擇主隊或客隊，再從球員姓名下拉選單選擇；位置預設自動填入，也可依實際出賽位置自行修改。球員姓名不受位置限制。調整權重後以獨立 Poisson 情境估計，基準模型和回測維持原值。</p>
+      <div id="absences"></div>
+      <div class="actions"><button id="add" class="secondary">新增缺席球員</button><button id="clear" class="secondary">清除缺席設定</button></div>
+    </section>
+        <section aria-label="執行預測"><div class="actions">
         <button id="predict" disabled>分析對戰</button>
         <button id="save" class="secondary" disabled>保存賽前基準預測</button>
         <button id="refresh" class="secondary">重新載入</button>
       </div>
       <label id="token-label" hidden>管理員權杖（寫入用）<input id="record-token" type="password" autocomplete="off"></label>
-      <p id="status" class="notice" role="status">載入模型狀態…</p>
-    </section>
-
-    <section id="standings-section">
+      <p id="status" class="notice" role="status">載入模型狀態…</p></section>
+        <div id="results" hidden>
+      <section class="score-panel"><h2 id="match"></h2><div id="score" class="score"></div><div id="prob" class="prob"></div><p id="details"></p><div id="top"></div></section>
+      <div class="grid">
+        <section><h2>比分熱力圖</h2><p id="heat-coverage"></p><div id="heat" class="scroll"></div></section>
+        <section><h2>各模型本場預測</h2><div id="models" class="scroll"></div></section>
+      </div>
+      <section><h2>球隊表現與 Elo</h2><div id="recent" class="grid"></div></section>
+      <section id="match-context"><h2>歷史交手與對手強度</h2><p id="context-scope"></p><div id="h2h" class="scroll"></div><div id="season-stats" class="scroll"></div><details><summary>近期對手賽前 Elo 明細</summary><div id="opponent-elo" class="grid"></div></details></section>
+    </div>
+      </div>
+      <div class="workspace-pane" id="view-standings" data-pane="standings" hidden><section id="standings-section">
       <div class="section-heading"><h2>聯賽積分排名</h2><button id="standings-refresh" class="secondary" type="button">更新排名</button></div>
       <p id="standings-status" role="status">載入中…</p>
       <p><a id="standings-source" target="_blank" rel="noopener noreferrer">前往 ESPN 查看即時排名</a></p>
       <div id="standings-table" class="scroll"></div>
       <p><small>積分排名不等於 Elo 實力排名，亦不影響預測模型。</small></p>
-    </section>
-    <section id="tier-section" hidden>
+    </section></div>
+      <div class="workspace-pane" id="view-tiers" data-pane="tiers" hidden><section id="tier-section" hidden>
       <h2>球隊實力 Tier List</h2>
       <p id="tier-context"></p>
       <div class="tier-grid">
@@ -49,42 +78,21 @@
       <p id="tier-save-status" role="status"></p>
       <details id="tier-edit"><summary>編輯我的分級（S–E）</summary><div id="tier-editor" class="tier-editor"></div></details>
       <p><small>不同聯賽的 Elo 各自計算，不宜直接跨聯賽比較。個人分級僅供主觀比較，不改變比分預測。</small></p>
-    </section>
-
-    <div id="results" hidden>
-      <section class="score-panel"><h2 id="match"></h2><div id="score" class="score"></div><div id="prob" class="prob"></div><p id="details"></p><div id="top"></div></section>
-      <div class="grid">
-        <section><h2>比分熱力圖</h2><p id="heat-coverage"></p><div id="heat" class="scroll"></div></section>
-        <section><h2>各模型本場預測</h2><div id="models" class="scroll"></div></section>
-      </div>
-      <section><h2>球隊表現與 Elo</h2><div id="recent" class="grid"></div></section>
-      <section id="match-context"><h2>歷史交手與對手強度</h2><p id="context-scope"></p><div id="h2h" class="scroll"></div><div id="season-stats" class="scroll"></div><details><summary>近期對手賽前 Elo 明細</summary><div id="opponent-elo" class="grid"></div></details></section>
-    </div>
-
-    <section id="evaluation" hidden>
+    </section></div>
+      <div class="workspace-pane" id="view-backtest" data-pane="backtest" hidden><section id="evaluation" hidden>
       <div class="section-heading">
         <h2>歷史回測</h2>
         <label>資料區間<select id="split"><option value="test">獨立測試集</option><option value="validation">驗證集</option></select></label>
       </div>
       <p id="evaluation-context"></p><div id="backtest" class="scroll"></div>
       <details><summary>來源及缺漏</summary><div id="sources"></div></details>
-    </section>
-
-    <section>
-      <h2>球員名單與傷停</h2>
-      <p>選擇對戰後自動查閱一隊名單；點選球員可加入缺席情境。名單不等於本場先發，傷停仍需核對。</p>
-      <div id="squads" class="grid" aria-live="polite"></div>
-      <h3>缺席球員（直接下拉選擇）</h3>
-      <p>按新增缺席球員，選擇主隊或客隊，再從球員姓名下拉選單選擇；位置預設自動填入，也可依實際出賽位置自行修改。球員姓名不受位置限制。調整權重後以獨立 Poisson 情境估計，基準模型和回測維持原值。</p>
-      <div id="absences"></div>
-      <div class="actions"><button id="add" class="secondary">新增缺席球員</button><button id="clear" class="secondary">清除缺席設定</button></div>
-    </section>
-
-    <section>
+    </section></div>
+      <div class="workspace-pane" id="view-records" data-pane="records" hidden><section>
       <div class="section-heading"><h2>預測紀錄</h2><button id="records-btn" class="secondary">更新紀錄</button></div>
       <p id="record-stats" role="status"></p><div id="records" class="scroll"></div>
-    </section>
-    <footer>隊徽來源：<a href="/api/crest-credits">隊徽來源（Wikimedia Commons 與使用者提供素材）</a>；僅供球隊識別，無官方背書。缺少圖檔或載入失敗時顯示縮寫。<br>90 分鐘比分研究 · <a href="https://www.openligadb.de/en/license">OpenLigaDB（ODbL 1.0）</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">維基百科（CC BY-SA 4.0）</a> · <a href="/docs">API 文件</a></footer>
-  </main>
+    </section></div>
+      <footer>隊徽來源：<a href="/api/crest-credits">隊徽來源（Wikimedia Commons 與使用者提供素材）</a>；僅供球隊識別，無官方背書。缺少圖檔或載入失敗時顯示縮寫。<br>90 分鐘比分研究 · <a href="https://www.openligadb.de/en/license">OpenLigaDB（ODbL 1.0）</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">維基百科（CC BY-SA 4.0）</a> · <a href="/docs">API 文件</a></footer>
+    </main>
+  </div>
 </body>
 </html>
