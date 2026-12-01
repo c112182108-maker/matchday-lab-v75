@@ -32,7 +32,7 @@ def main():
         expect(page.locator('#backtest tbody tr.selected')).to_have_count(1)
         page.locator('#fixture').select_option(str(fixture_index))
         expect(page.locator('#squads button[data-absence]')).to_have_count(4)
-        page.locator('#squads button[data-absence]').first.click()
+        page.locator('#squads select[data-roster-select]').first.select_option(index=1)
         expect(page.locator('#absences .name')).to_have_value('Test Keeper')
         expect(page.locator('#absences .position')).to_have_value('gk')
         page.locator('#clear').click()
