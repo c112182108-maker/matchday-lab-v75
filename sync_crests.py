@@ -25,6 +25,12 @@ AGENT = 'MatchdayLabResearch/7.5.9 (https://github.com/c112182108-maker/matchday
 ALLOWED = {'Public domain', 'CC0', 'CC0 1.0', 'CC BY 2.0', 'CC BY 2.5', 'CC BY 3.0', 'CC BY 4.0',
            'CC BY-SA 2.0', 'CC BY-SA 2.5', 'CC BY-SA 3.0', 'CC BY-SA 4.0'}
 MAX_BYTES = 512 * 1024
+# Additional reviewed Commons candidates; they still require live metadata validation.
+# Keep separate from FILES so the expansion gate compares against the original baseline.
+REVIEWED = {
+    '1. FSV Mainz 05': '1. FSV Mainz 05 logo.svg',
+    'VfL Wolfsburg': 'VfL Wolfsburg logo 2026.svg',
+}
 
 def chunks(items, n):
     for start in range(0, len(items), n):
@@ -39,7 +45,8 @@ def query(client, url, **params):
     return data
 
 def text_value(metadata, name):
-    return BeautifulSoup(str(metadata.get(name, {}).get('value', '')), 'html.parser').get_text(' ', strip=True)
+    raw = str(metadata.get(name, {}).get('value', ''))
+    return BeautifulSoup(raw, 'html.parser').get_text(' ', strip=True) if '<' in raw else raw.strip()
 
 def get_logos(entity):
     # Preferred current logo first; reject statements explicitly ended or deprecated.
@@ -54,39 +61,63 @@ def image_record(client, info, file, key):
     meta = info.get('extmetadata', {})
     license_name = text_value(meta, 'LicenseShortName')
     if license_name not in ALLOWED or 'non-free' in text_value(meta,'UsageTerms').casefold():
+        print(f'{file}: rejected license {license_name!r}', flush=True)
         return None
     if (license_name.startswith('CC BY') or text_value(meta, 'AttributionRequired').casefold() == 'true') and (not text_value(meta, 'Artist') or not text_value(meta, 'LicenseUrl')):
+        print(f'{file}: missing required attribution or license link', flush=True)
         return None
     restrictions = text_value(meta, 'Restrictions')
     if re.search(r'noncommercial|non-commercial|fair use|no derivatives|permission required', restrictions, re.I):
+        print(f'{file}: incompatible restrictions {restrictions!r}', flush=True)
         return None
     # Only raster content served on our origin; never serve third-party SVG as active content.
-    url = info.get('thumburl') or info.get('url')
-    if not url or urlsplit(url).scheme != 'https' or urlsplit(url).hostname != 'upload.wikimedia.org':
+    source = info.get('descriptionurl') or ''
+    if source.startswith('//'):
+        source = 'https:' + source
+    parsed = urlsplit(source)
+    if parsed.scheme != 'https' or parsed.hostname != 'commons.wikimedia.org' or not parsed.path.startswith('/wiki/File:'):
+        print(f'{file}: rejected source URL {source!r}', flush=True)
         return None
-    with client.stream('GET', url, follow_redirects=False) as res:
-        res.raise_for_status()
-        mime = res.headers.get('content-type', '').split(';')[0].strip()
-        if mime not in ('image/png', 'image/jpeg'):
-            return None
-        buf = bytearray()
-        for part in res.iter_bytes():
-            buf.extend(part)
+    urls = [info.get('thumburl')]
+    if info.get('mime') in ('image/png', 'image/jpeg'):
+        urls.append(info.get('url'))
+    for url in dict.fromkeys(urls):
+        if not url:
+            continue
+        if url.startswith('//'):
+            url = 'https:' + url
+        if urlsplit(url).scheme != 'https' or urlsplit(url).hostname != 'upload.wikimedia.org':
+            continue
+        try:
+            with client.stream('GET', url, follow_redirects=False, headers={'Accept':'image/png,image/jpeg'}) as res:
+                res.raise_for_status()
+                mime = res.headers.get('content-type', '').split(';')[0].strip().lower()
+                if mime not in ('image/png', 'image/jpeg'):
+                    print(f'{file}: unsupported response MIME {mime!r}', flush=True)
+                    continue
+                buf = bytearray()
+                for part in res.iter_bytes():
+                    buf.extend(part)
+                    if len(buf) > MAX_BYTES:
+                        break
             if len(buf) > MAX_BYTES:
-                return None
-    if mime == 'image/png':
-        if not buf.startswith(b'\x89PNG\r\n\x1a\n'):
-            return None
-        ext = 'png'
+                print(f'{file}: raster exceeds byte limit', flush=True)
+                continue
+            if mime == 'image/png' and buf.startswith(b'\x89PNG\r\n\x1a\n'):
+                ext = 'png'
+            elif mime == 'image/jpeg' and buf.startswith(b'\xff\xd8\xff'):
+                ext = 'jpg'
+            else:
+                print(f'{file}: invalid raster signature', flush=True)
+                continue
+            break
+        except httpx.HTTPError as exc:
+            print(f'{file}: download failed: {exc}', flush=True)
     else:
-        if not buf.startswith(b'\xff\xd8\xff'):
-            return None
-        ext = 'jpg'
+        print(f'{file}: no acceptable raster', flush=True)
+        return None
     filename = hashlib.sha256(buf).hexdigest()[:24] + '.' + ext
     atomic_write(MANIFEST.parent / filename, bytes(buf))
-    source = info.get('descriptionurl')
-    if not source or urlsplit(source).scheme != 'https' or urlsplit(source).hostname != 'commons.wikimedia.org':
-        return None
     return {'url': '/crests/'+filename, 'source': source, 'file': file,
             'license': license_name, 'license_url': text_value(meta,'LicenseUrl'),
             'artist': text_value(meta,'Artist'), 'credit': text_value(meta,'Credit'),
@@ -135,6 +166,8 @@ def build():
             except (httpx.HTTPError, ValueError, KeyError) as exc:
                 print('Wikidata batch failed:', type(exc).__name__, flush=True)
         known = {club_key(team): file for team,file in FILES.items()}
+        reviewed = {club_key(team): file for team,file in REVIEWED.items()}
+        print(f'Resolved {len(ids)} exact club IDs and {len(entities)} entities', flush=True)
         files = {}
         for key, team in teams.items():
             entity = entities.get(ids.get(key), {})
@@ -150,13 +183,15 @@ def build():
             choices = get_logos(entity) if accepted and valid_club else []
             if key in known:
                 choices.append(known[key])
-            files[key] = list(dict.fromkeys(choices))[:3]
+            if key in reviewed:
+                choices.append(reviewed[key])
+            files[key] = list(dict.fromkeys(choices))
         names = list(dict.fromkeys('File:'+file.replace('_',' ') for v in files.values() for file in v))
         infos = {}
         for batch in chunks(names, 20):
             try:
                 response = query(client, COMMONS, action='query', titles='|'.join(batch),
-                                 prop='imageinfo', iiprop='url|mime|extmetadata', iiurlwidth=120,
+                                 prop='imageinfo', iiprop='url|mime|extmetadata', iiurlwidth=250,
                                  redirects=1)
                 q = response.get('query',{})
                 aliases = {x['from']:x['to'] for x in q.get('normalized',[])+q.get('redirects',[])}
@@ -168,10 +203,12 @@ def build():
                         infos[name] = by_title[resolved]
             except (httpx.HTTPError, ValueError, KeyError) as exc:
                 print('Commons batch failed:', type(exc).__name__, flush=True)
+        print(f'Commons returned metadata for {len(infos)}/{len(names)} requested files', flush=True)
         def fetch(key):
             for file in files[key]:
                 info = infos.get('File:'+file.replace('_',' '))
                 if not info:
+                    print(f'{teams[key]}: no Commons metadata for {file}', flush=True)
                     continue
                 try:
                     record = image_record(client, info, file, key)
