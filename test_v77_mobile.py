@@ -37,6 +37,15 @@ try:
                     page.locator("#m").click()
                     assert "梅西" in page.locator("#vote").inner_text()
                     assert page.locator("#xi select").count()==11
+                    weights=page.locator("#goatmetrics input[type=range]")
+                    assert weights.count()==8
+                    weights.evaluate_all("(xs)=>xs.forEach(x=>{x.value=0;x.dispatchEvent(new Event('input'))})")
+                    assert "請設定至少一項權重" in page.locator("#score").inner_text()
+                    weights.nth(4).evaluate("(x)=>{x.value=100;x.dispatchEvent(new Event('input'))}")
+                    assert "梅西 92.14" in page.locator("#score").inner_text()
+                    assert "C羅 100.00" in page.locator("#score").inner_text()
+                    page.locator("#resetWeights").click()
+                    assert weights.evaluate_all("(xs)=>xs.every(x=>x.value==='50')")
                 if path=="learn.html":
                     page.locator("#play").click()
                     page.locator("#pause").click()
