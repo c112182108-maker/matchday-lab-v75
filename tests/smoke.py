@@ -32,6 +32,31 @@ def request(method, path, **kwargs):
 
 
 class RealDataSmoke(unittest.TestCase):
+    def test_standings_contract(self):
+        from standings import CODES, parse_groups, parse_logos, safe_logo
+        logo='https://a.espncdn.com/i/teamlogos/soccer/500/359.png'
+        team={'id':'359','displayName':'Arsenal','logos':[{'href':logo}]}
+        self.assertEqual(safe_logo(logo),logo)
+        self.assertIsNone(safe_logo('https://a.espncdn.com.evil.test/i/teamlogos/soccer/500/359.png'))
+        self.assertEqual(parse_logos({'sports':[{'leagues':[{'teams':[{'team':team}]}]}]}, ['Arsenal FC'])['Arsenal FC']['url'],logo)
+        stats=[{'name':'rank','value':1},{'name':'points','value':3}]
+        self.assertEqual(parse_groups({'children':[{'name':'League','standings':{'entries':[{'team':team,'stats':stats}]}}]})[0]['rows'][0]['points'],3)
+        with patch.dict(os.environ, {'MATCHDAY_ESPN_DISPLAY_AUTHORIZED':'0'}):
+            with patch('standings.fetch_espn', side_effect=AssertionError('disabled provider called')):
+                for league in CODES:
+                    result=request('GET','/api/standings',params={'league':league}).raise_for_status().json()
+                    self.assertFalse(result['live'])
+                    self.assertEqual(result['logos'],{})
+                    self.assertIn(CODES[league],result['source_url'])
+                    if league=='UCL':
+                        self.assertEqual(result['groups'],[])
+                    else:
+                        rows=result['groups'][0]['rows']
+                        self.assertTrue(rows)
+                        for r in rows:
+                            self.assertEqual(r['played'],r['wins']+r['draws']+r['losses'])
+                            self.assertEqual(r['points'],3*r['wins']+r['draws'])
+
     def test_wikimedia_results_overlay(self):
         evidence = {
             'LaLiga': (date(2026,11,30), 'Espanyol', 'Getafe', 0, 0),

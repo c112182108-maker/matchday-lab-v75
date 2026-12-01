@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Matchday Lab Research | V7.5</title>
   <link rel="stylesheet" href="/style.css?v=7.5.9">
-  <script defer src="/dashboard.js?v=7.5.9"></script>
+  <script defer src="/dashboard.js?v=7.5.10"></script>
 </head>
 <body>
   <header><div class="shell masthead"><strong>Matchday Lab</strong><small>Research / V7.5.9</small></div></header>
@@ -31,6 +31,13 @@
       <p id="status" class="notice" role="status">載入模型狀態…</p>
     </section>
 
+    <section id="standings-section">
+      <div class="section-heading"><h2>聯賽積分排名</h2><button id="standings-refresh" class="secondary" type="button">更新排名</button></div>
+      <p id="standings-status" role="status">載入中…</p>
+      <p><a id="standings-source" target="_blank" rel="noopener noreferrer">前往 ESPN 查看即時排名</a></p>
+      <div id="standings-table" class="scroll"></div>
+      <p><small>積分排名不等於 Elo 實力排名，亦不影響預測模型。</small></p>
+    </section>
     <section id="tier-section" hidden>
       <h2>球隊實力 Tier List</h2>
       <p id="tier-context"></p>
