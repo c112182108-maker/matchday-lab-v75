@@ -25,3 +25,13 @@ class ModerationTests(unittest.TestCase):
                 submit(Comment(body="test"))
             with self.assertRaises(HTTPException):
                 queue("")
+
+    def test_privacy_and_unicode_auth(self):
+        with patch.dict(os.environ, {"BANTER_ADMIN_TOKEN":"test-token","BANTER_SUBMISSIONS_ENABLED":"1"}):
+            for body in ("email: test@example.org", "電話 0912-345-678", "https://example.org"):
+                with self.assertRaises(HTTPException) as e:
+                    submit(Comment(body=body))
+                self.assertEqual(e.exception.status_code,400)
+            with self.assertRaises(HTTPException) as e:
+                queue("Bearer 錯誤")
+            self.assertEqual(e.exception.status_code,403)
