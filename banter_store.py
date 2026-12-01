@@ -1,6 +1,7 @@
 import os
 import sqlite3
 import secrets
+import re
 from contextlib import contextmanager
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
@@ -22,6 +23,7 @@ def db():
                 sql = sql.replace("comments", "v77_banter_comments").replace("?", "%s")
                 return self.conn.execute(sql, params)
         with psycopg.connect(url, connect_timeout=5, row_factory=dict_row) as conn:
+            conn.execute("SELECT pg_advisory_xact_lock(770078)")
             conn.execute("CREATE TABLE IF NOT EXISTS v77_banter_comments (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, body TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending', created TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP)")
             yield Adapter(conn)
         return
@@ -31,7 +33,7 @@ def db():
     conn = sqlite3.connect(path, timeout=5)
     conn.row_factory = sqlite3.Row
     try:
-        conn.execute("CREATE TABLE IF NOT EXISTS comments (id INTEGER PRIMARY KEY, body TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending', created TEXT DEFAULT CURRENT_TIMESTAMP)")
+        conn.execute("CREATE TABLE IF NOT EXISTS comments (id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending', created TEXT DEFAULT CURRENT_TIMESTAMP)")
         yield conn
         conn.commit()
     finally:
@@ -39,7 +41,7 @@ def db():
 
 def admin(auth):
     token = os.getenv("BANTER_ADMIN_TOKEN")
-    if not token or not secrets.compare_digest(auth or "", "Bearer " + token):
+    if not token or not secrets.compare_digest((auth or "").encode("utf-8"), ("Bearer " + token).encode("utf-8")):
         raise HTTPException(403, "需要站長權限")
 
 class Comment(BaseModel):
@@ -57,6 +59,8 @@ def submit(req: Comment):
     body = req.body.strip()
     if not body:
         raise HTTPException(400, "留言不可空白")
+    if re.search(r"https?://|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?<!\d)09(?:[\s-]?\d){8}(?!\d)", body, re.I):
+        raise HTTPException(400, "請移除連結及聯絡資訊")
     with db() as c:
         c.execute("BEGIN IMMEDIATE")
         if c.execute("SELECT count(*) AS total FROM comments WHERE state='pending'").fetchone()["total"] >= 100:
