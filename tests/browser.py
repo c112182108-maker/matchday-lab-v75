@@ -15,6 +15,9 @@ def main():
         epl = client.get('/api/teams?league=EPL').raise_for_status().json()
         upcoming = epl['fixtures']
         ratings = epl['elo_rankings']
+        assert set(epl['crests']) == set(epl['teams'])
+        credits = client.get('/api/crest-credits').raise_for_status().json()
+        assert 'FC Bayern München' in credits and credits['FC Bayern München']['source'].startswith('https://commons.wikimedia.org/wiki/File:')
         assert len(ratings) == len(epl['teams']) and {r['team'] for r in ratings} == set(epl['teams'])
         scored = [r for r in ratings if r['elo'] is not None]
         assert scored and scored[0]['tier'] == 'S'
@@ -36,11 +39,14 @@ def main():
         page.goto(base, wait_until='domcontentloaded')
         expect(page.locator('#backtest tbody tr')).to_have_count(6)
         expect(page.locator('#elo-tier-board .tier-team')).to_have_count(len(ratings))
+        expect(page.locator('#elo-tier-board .club-crest')).to_have_count(len(ratings))
+        expect(page.locator('#match-crests .club-crest')).to_have_count(2)
         page.locator('#tier-edit summary').click()
         own = page.locator('#tier-editor select').first
         team = own.get_attribute('data-team')
         own.select_option('E')
         expect(page.locator('#personal-tier-board .tier-row').nth(5)).to_contain_text(team)
+        expect(page.locator('#personal-tier-board .tier-team .club-crest')).to_have_count(len(ratings))
         page.reload(wait_until='domcontentloaded')
         expect(page.locator('#personal-tier-board .tier-row').nth(5)).to_contain_text(team)
         page.locator('#split').select_option('validation')
@@ -53,6 +59,8 @@ def main():
         page.locator('#clear').click()
         page.locator('#predict').click()
         expect(page.locator('#results')).to_be_visible()
+        expect(page.locator('#match .club-crest')).to_have_count(2)
+        expect(page.locator('#squads h3 .club-crest')).to_have_count(2)
         expect(page.locator('#heat td')).to_have_count(36)
         expect(page.locator('#models tbody tr')).to_have_count(6)
         expect(page.locator('#recent svg')).to_have_count(2)

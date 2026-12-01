@@ -16,6 +16,7 @@ import joblib
 from pydantic import BaseModel, Field, HttpUrl
 
 from history_data import club_key
+from crests import crest_for
 from records_store import StoreUnavailable, open_store
 from research import DATA, LEAGUES, MODELS, ROOT, TIMEZONE, VERSION, congestion, distributions, features, history, matrix, summarize
 from squad_data import Name, Position, load_squads, squad_view
@@ -145,7 +146,14 @@ def teams(league: str):
         row['tier'] = 'SABCDE'[min(5, ((rank - 1) * 6) // len(eligible))]
     for row in elo_rows[len(eligible):]:
         row.update(rank=None, tier=None)
-    return {'teams': artifact['teams'], 'fixtures': fixtures, 'report': artifact['report'], 'elo_rankings': elo_rows}
+    return {'teams': artifact['teams'], 'fixtures': fixtures, 'report': artifact['report'], 'elo_rankings': elo_rows,
+            'crests': {t: crest_for(t) for t in artifact['teams']}}
+
+
+@app.get('/api/crest-credits')
+def crest_credits():
+    from crests import FILES
+    return {team: crest_for(team) for team in FILES}
 
 
 @app.get('/api/backtest')

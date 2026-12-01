@@ -98,3 +98,6 @@ MATCHDAY_DATA_DIR="$(mktemp -d)" .venv/bin/python -m uvicorn \
 
 ### V7.5.7 雙球隊 Tier List
 每個賽事按服務中模型的 Elo（小數一位）由高到低排序，依名次平均劃分 S/A/B/C/D/E 六級，同分同級；無歷史 Elo 者不分級。各賽事 Elo 獨立計算，不能直接跨聯賽比較。個人分級可以空白開始或複製理論分級再調整，按賽事保存在瀏覽器 localStorage；不需管理員權杖，不影響模型或寫入 Neon，也不跨裝置同步。
+
+### V7.5.8 球隊識別圖示
+雙 Tier List、主客隊選擇、比分結果與球員名單顯示隊徽。固定清單 `crests.py` 首批採用 9 個 Wikimedia Commons 標示 public domain 的球隊識別圖檔；仍可能有商標限制，只作識別，不代表官方合作。完整清單可由 `/api/crest-credits` 查閱。沒有可核對圖檔或圖片載入失敗時顯示隊名縮寫，不假造圖案。尚未覆蓋所有球隊，不需要付費 API 或新增資料庫。
