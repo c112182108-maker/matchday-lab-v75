@@ -69,3 +69,5 @@ body.intel{max-width:1160px;margin:0 auto;padding:24px clamp(14px,3vw,36px) 56px
 .intel .demo-legend{display:flex;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px}
 .intel .demo-legend span{border:1px solid var(--line);border-radius:7px;background:#0e1e2d;padding:4px 8px}
 .intel .demo-legend span:nth-child(1){color:#9ad0ff}.intel .demo-legend span:nth-child(2){color:#ff9fa6}.intel .demo-legend span:nth-child(3){color:#ffe08a}.intel .demo-legend span:nth-child(4){color:#82edb4}
+
+.intel .demo-chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}.intel .demo-chapters button{font-size:12px;text-align:left;margin:0;line-height:1.5;min-height:58px;background:#0e2030;border-color:var(--line)}.intel .demo-chapters button[aria-pressed=true]{background:#1f493a;color:#b7ffda;border-color:#68dba9}.intel #clubPitch{max-width:900px}.intel #pitch{max-width:900px}.intel #demoNote,.intel #clubNote{color:var(--muted);min-height:2.8em}@media(max-width:600px){.intel .demo-chapters{grid-template-columns:repeat(2,minmax(0,1fr))}}
