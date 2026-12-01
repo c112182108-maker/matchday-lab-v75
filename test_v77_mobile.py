@@ -122,6 +122,8 @@ try:
                             }
                             for(let i=0;i<=100;i++){
                                 const v=E.sample(k,i/100);
+                                if(k==='psg'&&i===50&&dist(v.a[9],E.sample('narrow',.5).a[9])<5)return 'PSG striker lacks distinct drop';
+                                if(k==='psg'&&i===100&&(v.holder[0]!=='blue'||v.holder[1]!==8||v.a[10][1]<85||v.a[2][0]>40))return 'PSG width or rest defence missing';
                                 if(k==='arsenal'&&i===100&&(v.holder[0]!=='blue'||v.holder[1]!==6))return 'missing Arsenal recovery outlet';
                                 if(k==='arsenal'&&i===75&&dist(v.a[1],E.sample('press',.75).a[1])<5)return 'Arsenal fullback lacks distinct support';
                                 if(v.a.length!==11||v.b.length!==11||!v.cover.length)return 'bad shape '+k;
