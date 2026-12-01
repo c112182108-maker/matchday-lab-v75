@@ -1,4 +1,4 @@
-"""Only locally cached, source-attributed club marks with checked Commons metadata."""
+"""Locally stored club identification marks and their source credits."""
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -6,6 +6,10 @@ from history_data import club_key
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / 'static' / 'crests' / 'manifest.json'
+USER_MANIFEST = MANIFEST.with_name('user_crests.json')
+EDITORIAL_MANIFEST = MANIFEST.with_name('editorial_crests.json')
+FOOTBALL_LOGOS = 'https://football-logos.cc/'
+FOOTBALL_LOGOS_LICENSE = FOOTBALL_LOGOS + 'license/'
 FILES = {
     "Liverpool FC": "Logo Liverpool FC (2024).png",
     "FC Bayern München": "FC Bayern München logo (2024).svg",
@@ -30,16 +34,18 @@ def crest_for(team):
 
 @lru_cache(maxsize=1)
 def combined_manifest():
-    base=manifest()
-    clubs=dict(base['clubs'])
-    missing=list(base['missing'])
-    # User-provided assets are identified separately from Commons licensing.
-    assets=json.loads((MANIFEST.parent/'user_crests.json').read_text(encoding='utf-8'))
-    for record in assets:
-        key=club_key(record['team'])
-        if key in {club_key(t) for t in missing}:
-            clubs[key]=record
-            missing=[t for t in missing if club_key(t)!=key]
-    return {**base,'clubs':clubs,'missing':missing,'commons_count':len(base['clubs']),
-            'user_supplied_count':len(clubs)-len(base['clubs'])}
+    base = manifest()
+    clubs = dict(base['clubs'])
+    missing = {club_key(team): team for team in base['missing']}
+    counts = {'commons_count': len(clubs)}
+    for path, count in [(USER_MANIFEST, 'user_supplied_count'),
+                        (EDITORIAL_MANIFEST, 'editorial_count')]:
+        previous = len(clubs)
+        for record in json.loads(path.read_text(encoding='utf-8')):
+            key = club_key(record['team'])
+            if key in missing:
+                clubs[key] = record
+                del missing[key]
+        counts[count] = len(clubs) - previous
+    return {**base, **counts, 'clubs': clubs, 'missing': list(missing.values())}
 

@@ -155,7 +155,9 @@ def teams(league: str):
 @app.get('/api/standings')
 def standings(league: str):
     report = report_for(league)
-    return standings_view(league, standings_input(league, report['serving_data_end']), today())
+    data = standings_view(league, standings_input(league, report['serving_data_end']), today())
+    data['crests'] = {row['team']: crest_for(row['team']) for group in data['groups'] for row in group['rows']}
+    return data
 
 
 @app.get('/api/crest-credits')
