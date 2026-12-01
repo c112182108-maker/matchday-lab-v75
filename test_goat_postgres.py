@@ -52,6 +52,7 @@ class GoatIntegration(unittest.TestCase):
         api=TestClient(app)
         with db() as c:
             c.execute("DELETE FROM comments")
+            c.execute("DELETE FROM v77_banter_events")
         with patch.dict(os.environ, {"BANTER_ADMIN_TOKEN":"ci-moderator","BANTER_SUBMISSIONS_ENABLED":"1"}):
             auth={"Authorization":"Bearer ci-moderator"}
             self.assertEqual(api.post("/api/banter/comments",json={"body":"球技討論"}).status_code,201)
@@ -64,5 +65,9 @@ class GoatIntegration(unittest.TestCase):
             self.assertEqual(len(api.get("/api/banter/comments").json()),1)
             self.assertEqual(api.delete(path,headers=auth).status_code,200)
             self.assertEqual(api.get("/api/banter/comments").json(),[])
+            self.assertEqual(api.post("/api/banter/comments",json={"body":"球技討論"}).status_code,409)
+            for i in range(4):
+                self.assertEqual(api.post("/api/banter/comments",json={"body":"觀點"+str(i)}).status_code,201)
+            self.assertEqual(api.post("/api/banter/comments",json={"body":"額外留言"}).status_code,429)
 if __name__=="__main__":
     unittest.main()
