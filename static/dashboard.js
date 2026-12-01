@@ -181,9 +181,9 @@ async function loadSquads() {
     if (requestId !== squadGeneration) return;
     $('squads').innerHTML = Object.entries(sides).map(([side, s]) => {
       const roster = s.snapshot ? `<p>${link(s.snapshot.source_url, s.snapshot.provider)} · ${esc(s.snapshot.as_of)} 快照${s.snapshot.stale ? ' · 已逾 30 天' : ''}${s.snapshot.stats_scope ? ` · ${esc(s.snapshot.stats_scope)}` : ''}</p>` : '';
-      const players = s.players.length ? `<details open><summary>${s.players.length} 位球員（點選加入缺席情境）</summary><div class="scroll"><table><thead><tr><th>背號</th><th>球員</th><th>位置</th><th>分鐘</th><th>進球</th><th>助攻</th><th>操作</th></tr></thead><tbody>${s.players.map(p => {
+      const players = s.players.length ? `<details open><summary>${s.players.length} 位球員（點選加入缺席情境）</summary><div class="scroll"><table><thead><tr><th>背號</th><th>球員</th><th>位置</th><th>分鐘</th><th>進球</th><th>助攻</th><th>進球＋助攻 / 90 分鐘</th><th>操作</th></tr></thead><tbody>${s.players.map(p => {
         const id = suggested.push({name: p.name, position: p.position, side}) - 1;
-        return `<tr><td>${esc(p.jersey)}</td><td>${esc(p.name)}</td><td>${esc(positionLabels[p.position])}</td><td>${esc(p.minutes)}</td><td>${esc(p.goals)}</td><td>${esc(p.assists)}</td><td><button type="button" class="secondary" data-absence="${id}">加入情境</button></td></tr>`;
+        return `<tr><td>${esc(p.jersey)}</td><td>${esc(p.name)}</td><td>${esc(positionLabels[p.position])}</td><td>${esc(p.minutes)}</td><td>${esc(p.goals)}</td><td>${esc(p.assists)}</td><td>${esc(p.goal_contributions_per_90?.toFixed(2))}</td><td><button type="button" class="secondary" data-absence="${id}">加入情境</button></td></tr>`;
       }).join('')}</tbody></table></div></details>` : '<p>目前無可核對的名單（來源暫時不可用或未支援此隊）。可查閱 ESPN 或手動新增缺席球員。</p>';
       const absences = s.availability.map(item => {
         const id = suggested.push({...item, side}) - 1;

@@ -173,7 +173,8 @@ class RealDataSmoke(unittest.TestCase):
                 self.assertTrue(result['saved'] and result['fixture_in_snapshot'])
                 self.assertEqual(set(result['models']), MODELS)
                 self.assertEqual(request('POST', '/api/predict', json=payload, headers=headers).status_code, 409)
-                squad = request('GET', '/api/squads', params={k: v for k, v in payload.items() if k != 'save'}).json()
+                with patch.object(app, 'current_roster', return_value=None):
+                    squad = request('GET', '/api/squads', params={k: v for k, v in payload.items() if k != 'save'}).json()
                 self.assertTrue(squad['home']['espn_url'].startswith('https://www.espn.com/'))
                 # Dwight McNeil played for Everton. This is a manual what-if, not an injury claim.
                 absence = {'name': 'Dwight McNeil', 'side': 'home', 'position': 'attack', 'importance': .18, 'availability': 1}

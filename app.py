@@ -163,7 +163,9 @@ def squads(league: str, home: Name, away: Name, match_date: date):
     for side, t in [('home', h), ('away', a)]:
         squad = data.get(club_key(t))
         if (squad is None or not squad.players) and os.getenv('MATCHDAY_WIKI_SQUADS', '1') == '1':
-            squad = current_roster(t, match_date, now) or squad
+            fallback = current_roster(t, match_date, now)
+            if fallback is not None:
+                squad = fallback.model_copy(update={'availability': squad.availability}) if squad else fallback
         out[side] = squad_view(squad, league, t, match_date, now)
     return out
 
