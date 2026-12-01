@@ -32,6 +32,52 @@ def request(method, path, **kwargs):
 
 
 class RealDataSmoke(unittest.TestCase):
+    def test_restored_v55_context_real_matches(self):
+        from match_context import match_context
+        for league in research.LEAGUES:
+            a=app.model(league)
+            rows=a['rows']
+            # Use a real observed match from the current dataset; history must exclude it.
+            day,h,t,hg,ag=rows[-1]
+            c=match_context(rows,h,t,day)
+            self.assertEqual(c,match_context(rows[:-1],h,t,day))
+            self.assertTrue(all(m['date']<day for m in c['h2h']))
+            self.assertLessEqual(len(c['h2h']),5)
+            self.assertEqual(sum(c['h2h_summary'].values()),len(c['h2h']))
+            for name,p in ((h,c['home']),(t,c['away'])):
+                s=p['season']
+                self.assertEqual(s['played'],s['wins']+s['draws']+s['losses'])
+                self.assertEqual(s['points'],3*s['wins']+s['draws'])
+                self.assertLessEqual(p['opponent_sample'],10)
+                self.assertTrue(all(r['date']<day for r in p['opponents']))
+                if p['opponents']:
+                    self.assertAlmostEqual(p['opponent_elo_mean'],sum(r['pre_match_elo'] for r in p['opponents'])/len(p['opponents']),delta=.11)
+
+    def test_context_does_not_change_predictions(self):
+        # Exercise a real six-model fixture and compare output with context disabled.
+        with patch('app.clock',return_value=datetime(2026,12,1,10,tzinfo=timezone.utc)):
+            for league in research.LEAGUES:
+                a=app.model(league)
+                for d,h,t in a['fixtures']:
+                    if not AS_OF<=d<=AS_OF+__import__('datetime').timedelta(days=90):
+                        continue
+                    payload={'league':league,'home':h,'away':t,'match_date':d.isoformat()}
+                    before=request('POST','/api/predict',json=payload)
+                    if before.status_code!=200:
+                        continue
+                    with patch('app.match_context',return_value={}):
+                        after=request('POST','/api/predict',json=payload).raise_for_status().json()
+                    original=before.json()
+                    self.assertIn('h2h',original['match_context'])
+                    for k in ('models','prediction','baseline','model','report'):
+                        self.assertEqual(original[k],after[k])
+                    break
+                else:
+                    # Some domestic snapshots contain no future fixtures. Their
+                    # real history is covered by test_restored_v55_context_real_matches.
+                    self.assertTrue(a['rows'])
+
+
     def test_standings_contract(self):
         from standings import CODES, parse_groups, parse_logos, safe_logo
         logo='https://a.espncdn.com/i/teamlogos/soccer/500/359.png'

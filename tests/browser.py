@@ -85,7 +85,12 @@ def main():
         expect(page.locator('#heat td')).to_have_count(36)
         expect(page.locator('#models tbody tr')).to_have_count(6)
         expect(page.locator('#recent svg')).to_have_count(2)
+        expect(page.locator('#match-context')).to_be_visible()
+        expect(page.locator('#season-stats')).to_contain_text('近期對手平均 Elo')
+        expect(page.locator('#h2h')).to_contain_text('最近五次交手')
+        expect(page.locator('#season-stats tbody tr')).to_have_count(9)
         page.set_viewport_size({'width': 390, 'height': 844})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         for code,slug,count in [('LaLiga','esp.1',20),('SerieA','ita.1',20),('Bundesliga','ger.1',18),('Ligue1','fra.1',18),('UCL','uefa.champions',36),('EPL','eng.1',len(ratings))]:
             page.locator('#league').select_option(code)
             expect(page.locator('#standings-source')).to_have_attribute('href','https://www.espn.com/soccer/standings/_/league/'+slug)

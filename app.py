@@ -22,6 +22,7 @@ from research import DATA, LEAGUES, MODELS, ROOT, TIMEZONE, VERSION, congestion,
 from squad_data import Name, Position, load_squads, squad_view
 from wiki_squads import current_roster
 from standings import view as standings_view, standings_input
+from match_context import match_context
 
 app = FastAPI(title='Matchday Lab Research', version=VERSION)
 DB = DATA / 'predictions.sqlite3'
@@ -276,6 +277,7 @@ def predict(req: PredictionRequest, authorization: str | None = Header(None)):
         'away': team_profile(state, away, d, x, False), 'match_date': d, 'data_end': data_end,
         'model': chosen, 'prediction': result, 'baseline': baseline, 'scenario': bool(req.absences),
         'models': models, 'report': report, 'saved': False, 'fixture_in_snapshot': fixture,
+        'match_context': match_context(artifact['rows'], home, away, d),
         'warning': ('對戰可在來源快照中查到，開賽時間請以賽事方公告為準。' if fixture else
                     '此日期與對戰為自訂分析。') + ' 賽果可能有延遲。',
     }
