@@ -64,3 +64,16 @@ svg.chart { width: 100%; height: auto; display: block; }
 .absence .roster-note { display: block; margin-top: 4px; }
 .absence > label { min-width: 0; }
 .absence .name { max-width: 100%; }
+
+.tier-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.tier-row { display:grid; grid-template-columns:44px minmax(0,1fr); border-bottom:1px solid var(--line); min-height:48px; }
+.tier-label { display:grid; place-items:center; text-align:center; font-size:16px; padding:4px; color:#17251f; }
+.tier-0 { background:#ff9393; } .tier-1 { background:#ffc299; } .tier-2 { background:#ffdf95; } .tier-3 { background:#d4e6a1; } .tier-4 { background:#a8dbd0; } .tier-5 { background:#b4cdf0; } .tier-6 { background:#e1e5e1; font-size:11px; }
+.tier-members { display:flex; flex-wrap:wrap; gap:6px; align-content:center; padding:6px; min-width:0; }
+.tier-team { border:1px solid var(--line); border-radius:5px; padding:3px 7px; font-size:12px; overflow-wrap:anywhere; max-width:100%; background:var(--paper); }
+.tier-team small { display:block; font-variant-numeric:tabular-nums; }
+.tier-empty { color:var(--muted); }
+.tier-editor { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+.tier-editor-row { display:grid; grid-template-columns:minmax(0,1fr) 98px; align-items:center; gap:8px; margin:0!important; }
+.tier-editor-row span { overflow-wrap:anywhere; }
+@media(max-width:720px){ .tier-grid,.tier-editor { grid-template-columns:minmax(0,1fr); } }

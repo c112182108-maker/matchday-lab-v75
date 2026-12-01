@@ -12,7 +12,14 @@ def main():
     with httpx.Client(base_url=base, timeout=10) as client:
         health = client.get('/api/ready').raise_for_status().json()
         assert len(health['trained']) == 6
-        upcoming = client.get('/api/teams?league=EPL').raise_for_status().json()['fixtures']
+        epl = client.get('/api/teams?league=EPL').raise_for_status().json()
+        upcoming = epl['fixtures']
+        ratings = epl['elo_rankings']
+        assert len(ratings) == len(epl['teams']) and {r['team'] for r in ratings} == set(epl['teams'])
+        scored = [r for r in ratings if r['elo'] is not None]
+        assert scored and scored[0]['tier'] == 'S'
+        assert all(a['elo'] >= b['elo'] for a,b in zip(scored, scored[1:]))
+        assert all(r['tier'] in 'SABCDE' for r in scored)
         fixture_index = next((i for i, f in enumerate(upcoming) if date.fromisoformat(f['date']) > date.fromisoformat(health['today'])
                               and client.post('/api/predict', json={'league': 'EPL', 'home': f['home'], 'away': f['away'], 'match_date': f['date']}).is_success), None)
         assert fixture_index is not None, 'requires a real upcoming EPL fixture in the snapshot'
@@ -28,6 +35,14 @@ def main():
         page.on('pageerror', lambda exc: errors.append(str(exc)))
         page.goto(base, wait_until='domcontentloaded')
         expect(page.locator('#backtest tbody tr')).to_have_count(6)
+        expect(page.locator('#elo-tier-board .tier-team')).to_have_count(len(ratings))
+        page.locator('#tier-edit summary').click()
+        own = page.locator('#tier-editor select').first
+        team = own.get_attribute('data-team')
+        own.select_option('E')
+        expect(page.locator('#personal-tier-board .tier-row').nth(5)).to_contain_text(team)
+        page.reload(wait_until='domcontentloaded')
+        expect(page.locator('#personal-tier-board .tier-row').nth(5)).to_contain_text(team)
         page.locator('#split').select_option('validation')
         expect(page.locator('#backtest tbody tr.selected')).to_have_count(1)
         page.locator('#fixture').select_option(str(fixture_index))

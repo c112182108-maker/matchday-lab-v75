@@ -17,6 +17,10 @@ let fixtures = [];
 let suggested = [];
 let rosterSides = {};
 let rosterLoading = false;
+const tierCodes = ['S','A','B','C','D','E'];
+const personalTiers = new Map();
+let tierRows = [];
+let tierLeague = '';
 
 function link(url, text) {
   try {
@@ -101,6 +105,7 @@ async function loadTeams() {
   report = null;
   pending = true;
   $('evaluation').hidden = true;
+  $('tier-section').hidden = true;
   $('results').hidden = true;
   $('fixture-label').hidden = true;
   for (const id of ['home', 'away', 'squads', 'absences']) $(id).replaceChildren();
@@ -119,6 +124,7 @@ async function loadTeams() {
     const age = Math.round((Date.parse(today) - Date.parse(dataEnd)) / 86400000);
     notice(`預測資料截至 ${dataEnd}｜${matchCount.toLocaleString()} 場已完成｜${report.selected} 為驗證集選定模型${age > 14 ? `｜賽果快照距今 ${age} 天` : ''}`);
     renderBacktest();
+    loadTiers(data);
     loadSquads();
   } catch (err) {
     if (requestId === generation) notice(err.message, true);
@@ -138,6 +144,72 @@ function changeMatch(keepFixture = false) {
   $('absences').replaceChildren();
   syncButtons();
   loadSquads();
+}
+
+function personalTierKey() { return 'matchday.personal-tiers.v1.' + tierLeague; }
+
+function loadPersonalTiers() {
+  if (personalTiers.has(tierLeague)) return personalTiers.get(tierLeague);
+  const data = Object.create(null);
+  try {
+    const raw = JSON.parse(localStorage.getItem(personalTierKey()) || '{}');
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      for (const [team, tier] of Object.entries(raw)) if (tierCodes.includes(tier)) data[team] = tier;
+    }
+  } catch { /* Browser storage unavailable or invalid. */ }
+  personalTiers.set(tierLeague, data);
+  return data;
+}
+
+function savePersonalTiers() {
+  try {
+    localStorage.setItem(personalTierKey(), JSON.stringify(loadPersonalTiers()));
+    $('tier-save-status').textContent = '個人分級已保存在此瀏覽器。';
+  } catch {
+    $('tier-save-status').textContent = '瀏覽器無法儲存，分級僅保留於本頁。';
+  }
+}
+
+function renderTiers() {
+  const own = loadPersonalTiers();
+  const groups = [...tierCodes, '未分級'];
+  function board(personal) {
+    return groups.map((tier, i) => {
+      const members = tierRows.filter(row => ((personal ? own[row.team] : row.tier) || '未分級') === tier);
+      return `<div class="tier-row"><strong class="tier-label tier-${i}">${tier}</strong><div class="tier-members">${members.length ? members.map(row =>
+        `<span class="tier-team">${esc(row.team)}${personal ? '' : ' <small>' + (row.elo == null ? '—' : esc(row.elo.toFixed(1))) + '</small>'}</span>`).join('') : '<span class="tier-empty">—</span>'}</div></div>`;
+    }).join('');
+  }
+  $('elo-tier-board').innerHTML = board(false);
+  $('personal-tier-board').innerHTML = board(true);
+  $('tier-editor').replaceChildren(...tierRows.map(row => {
+    const label = document.createElement('label');
+    label.className = 'tier-editor-row';
+    const name = document.createElement('span');
+    name.textContent = row.team;
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', row.team + ' 個人分級');
+    select.dataset.team = row.team;
+    select.replaceChildren(option('', '未分級'), ...tierCodes.map(t => option(t, t)));
+    select.value = own[row.team] || '';
+    select.onchange = () => {
+      if (tierCodes.includes(select.value)) own[row.team] = select.value;
+      else delete own[row.team];
+      savePersonalTiers();
+      $('personal-tier-board').innerHTML = board(true);
+    };
+    label.append(name, select);
+    return label;
+  }));
+}
+
+function loadTiers(data) {
+  tierLeague = $('league').value;
+  tierRows = data.elo_rankings || [];
+  $('tier-context').textContent = `${$('league').selectedOptions[0]?.textContent || tierLeague} · Elo 賽果截至 ${data.report.serving_data_end} · 依該賽事內名次平均劃分六級（同分同級）；未有 Elo 的球隊不分級。`;
+  $('tier-save-status').textContent = '個人分級僅存於此瀏覽器，不影響模型。';
+  renderTiers();
+  $('tier-section').hidden = false;
 }
 
 function renderBacktest() {
@@ -353,6 +425,19 @@ $('squads').onchange = event => {
 $('squads').onclick = event => {
   const index = event.target.closest('button[data-absence]')?.dataset.absence;
   if (index !== undefined) addAbsence(suggested[Number(index)]);
+};
+$('tier-copy').onclick = () => {
+  const own = loadPersonalTiers();
+  if (Object.keys(own).length && !confirm('以 Elo 分級覆蓋此聯賽的個人分級？')) return;
+  for (const key of Object.keys(own)) delete own[key];
+  for (const row of tierRows) if (tierCodes.includes(row.tier)) own[row.team] = row.tier;
+  savePersonalTiers(); renderTiers();
+};
+$('tier-reset').onclick = () => {
+  if (!confirm('清除此聯賽的個人分級？')) return;
+  const own = loadPersonalTiers();
+  for (const key of Object.keys(own)) delete own[key];
+  savePersonalTiers(); renderTiers();
 };
 $('records-btn').onclick = loadRecords;
 load();

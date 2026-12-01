@@ -131,7 +131,21 @@ def teams(league: str):
     start = today()
     fixtures = [{'date': d, 'home': h, 'away': a} for d, h, a in artifact['fixtures']
                 if start <= d <= start + timedelta(days=90)]
-    return {'teams': artifact['teams'], 'fixtures': fixtures, 'report': artifact['report']}
+    ratings = artifact['state']['elo']
+    elo_rows = sorted([{'team': t, 'elo': round(float(ratings[t]), 1) if t in ratings else None}
+                       for t in artifact['teams']],
+                      key=lambda row: (row['elo'] is None, -(row['elo'] or 0), row['team'].casefold()))
+    eligible = [row for row in elo_rows if row['elo'] is not None]
+    previous, rank = None, 0
+    for i, row in enumerate(eligible):
+        if row['elo'] != previous:
+            rank = i + 1
+            previous = row['elo']
+        row['rank'] = rank
+        row['tier'] = 'SABCDE'[min(5, ((rank - 1) * 6) // len(eligible))]
+    for row in elo_rows[len(eligible):]:
+        row.update(rank=None, tier=None)
+    return {'teams': artifact['teams'], 'fixtures': fixtures, 'report': artifact['report'], 'elo_rankings': elo_rows}
 
 
 @app.get('/api/backtest')
