@@ -35,4 +35,11 @@ jobs:
           GOAT_CLICKS_ENABLED: '1'
           GOAT_RATE_SECRET: ci-only-test-secret
       - run: python test_v77_mobile.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v77-tactical-visuals
+          path: v77-visual/
+          if-no-files-found: warn
+          retention-days: 3
       - run: python -m py_compile app.py team_intelligence.py
