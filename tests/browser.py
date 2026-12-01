@@ -16,6 +16,10 @@ def main():
         fixture_index = next((i for i, f in enumerate(upcoming) if date.fromisoformat(f['date']) > date.fromisoformat(health['today'])
                               and client.post('/api/predict', json={'league': 'EPL', 'home': f['home'], 'away': f['away'], 'match_date': f['date']}).is_success), None)
         assert fixture_index is not None, 'requires a real upcoming EPL fixture in the snapshot'
+        ucl = client.get('/api/teams?league=UCL').raise_for_status().json()
+        ucl_index = next((i for i, f in enumerate(ucl['fixtures'])
+                          if client.post('/api/predict', json={'league': 'UCL', 'home': f['home'], 'away': f['away'], 'match_date': f['date']}).is_success), None)
+        assert ucl_index is not None, 'requires a real upcoming UCL fixture in the snapshot'
 
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.getenv('MATCHDAY_CHROMIUM') or None)
@@ -46,8 +50,12 @@ def main():
         page.set_viewport_size({'width': 390, 'height': 844})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.locator('#league').select_option('UCL')
-        expect(page.locator('#status')).to_contain_text('2026-05-30')
+        expect(page.locator('#status')).to_contain_text(ucl['report']['serving_data_end'])
+        expect(page.locator('#evaluation-context')).to_contain_text('2026-05-30')
         expect(page.locator('#backtest tbody tr')).to_have_count(6)
+        page.locator('#fixture').select_option(str(ucl_index))
+        page.locator('#predict').click()
+        expect(page.locator('#models tbody tr')).to_have_count(6)
         assert not errors, errors
         browser.close()
     print('Browser passed: six-model comparison, squad links, fixture selection, heatmap, Elo, saving, duplicate and mobile layout')

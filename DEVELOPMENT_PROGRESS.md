@@ -2,6 +2,18 @@
 
 截至 2026-12-01（台北時間），基準提交為 `7a2c85f81f9816a5ebaf939cae242381480ce327`。所有程式、測試與部署設定都在 `matchday-lab-v75`。
 
+## 7.5.2 近期資料補充
+
+| 賽事 | 新增實際賽果 | 預測資料截至 |
+| --- | ---: | --- |
+| 英超 | 70 | 2026-11-29 |
+| 德甲 | 63 | 2026-11-29 |
+| 歐冠 | 90 | 2026-11-25 |
+
+新增 223 場後，部署模型使用 15,879 場賽果。六項賽事的驗證、測試、選模結果及樣本數，已逐項比對與 7.5.1 完全一致。新快照選用 [OpenLigaDB 資料（ODbL 1.0）](https://www.openligadb.de/en/license)，並用 [英超](https://www.premierleague.com/en/news/4777612/what-we-learned-from-the-weekends-matches)、[德甲](https://www.bundesliga.com/en/bundesliga/news/borussia-dortmund-bayer-leverkusen-match-report-highlights-matchday-11-40220) 和 [UEFA](https://www.uefa.com/uefachampionsleague/news/02a8-2174c9e9019d-f909a77bd77a-1000--202627-champions-league-all-the-league-phase-fixtures-and-results/) 官方賽果抽查。OpenLigaDB 與原快照重疊的比分發現一處差異，已保留官方確認的 Bournemouth–Brentford 2–2。 [英超官方賽報](https://www.premierleague.com/en/news/4715192/bournemouth-2-brentford-2-schades-brace-secures-draw-on-south-coast)
+
+6 項真實資料整合測試與 Chromium 測試通過，包含目前歐冠賽程的選擇及六模型預測。介面顯示部署與回測各自的資料截止日。
+
 ## 完成與驗證
 
 | 階段 | 結果 |
@@ -31,6 +43,6 @@
 
 ## 尚待補足
 
-- 五大聯賽固定版賽果更新到 2026-09-20。歐冠資料停在 2026-05-30，來源沒有 2026/27 的新版。法甲 2019/20 賽季提前結束。2025/26 Nantes–Toulouse 中止且來源無最終 90 分鐘比分，未列入訓練。 [法甲公告](https://ligue1.com/fr/articles/l1_article_5119-j34-nantes-toulouse-definitivement-arrete)
+- 西甲、義甲與法甲的預測賽果資料更新到 2026-09-20，目前沒有接入符合授權條件的本季補充來源。法甲 2019/20 賽季提前結束。2025/26 Nantes–Toulouse 中止且來源無最終 90 分鐘比分，未列入訓練。 [法甲公告](https://ligue1.com/fr/articles/l1_article_5119-j34-nantes-toulouse-definitivement-arrete)
 - 目前無適用於此部署的 ESPN 自動擷取授權，亦無已驗證可免費公開發布的全面傷停資料。介面允許操作員匯入有權使用的名單、能力統計和傷停來源。歷史球員與傷停沒有足夠資料可訓練、校準及回測，因此缺席調整只做獨立情境分析。 [Disney／ESPN 條款](https://disneytermsofuse.com/english/)
 - 這次驗證到本機容器。正式網址須在獨立 Render 與 Neon 帳戶資源中配置。免費政策及限制以各平台公告為準。 [Render Free](https://render.com/docs/free) · [Neon Free](https://neon.com/pricing)

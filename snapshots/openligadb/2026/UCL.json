@@ -1,0 +1,1290 @@
+{
+  "competition": "UCL",
+  "season": 2026,
+  "source": "https://api.openligadb.de/getmatchdata/ucl/2026",
+  "provider": "OpenLigaDB",
+  "license": "ODbL-1.0",
+  "license_url": "https://www.openligadb.de/en/license",
+  "retrieved_at": "2026-12-01T00:23:35+00:00",
+  "raw_sha256": "ec33d2d1f95c4656ca9ca3ba140cf1aad89731d76ebbc250247d9e980db8b106",
+  "matches": [
+    {
+      "id": 87388,
+      "date": "2026-09-08",
+      "home": "FC Brügge",
+      "away": "Aston Villa",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 87389,
+      "date": "2026-09-08",
+      "home": "AEK Athen",
+      "away": "LASK",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 87390,
+      "date": "2026-09-08",
+      "home": "Real Madrid",
+      "away": "Inter Mailand",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 87391,
+      "date": "2026-09-08",
+      "home": "FC Porto",
+      "away": "Manchester City",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 87392,
+      "date": "2026-09-08",
+      "home": "Borussia Dortmund",
+      "away": "Villarreal CF",
+      "score": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": 87393,
+      "date": "2026-09-08",
+      "home": "Lille OSC",
+      "away": "Real Betis",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 87394,
+      "date": "2026-09-09",
+      "home": "FC Barcelona",
+      "away": "Feyenoord Rotterdam",
+      "score": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": 87395,
+      "date": "2026-09-09",
+      "home": "VfB Stuttgart",
+      "away": "Viking",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 87396,
+      "date": "2026-09-09",
+      "home": "FC Liverpool",
+      "away": "Atletico Madrid",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 87397,
+      "date": "2026-09-09",
+      "home": "Paris St. Germain",
+      "away": "Slovan Bratislava",
+      "score": [
+        6,
+        1
+      ]
+    },
+    {
+      "id": 87398,
+      "date": "2026-09-09",
+      "home": "SSC Napoli ",
+      "away": "FC Arsenal",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 87399,
+      "date": "2026-09-09",
+      "home": "Sporting CP",
+      "away": "Galatasaray Istanbul",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 87400,
+      "date": "2026-09-10",
+      "home": "PSV Eindhoven",
+      "away": "Shakhtar Donetsk",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 87401,
+      "date": "2026-09-10",
+      "home": "FC Bayern München",
+      "away": "FK Bodö/Glimt",
+      "score": [
+        5,
+        0
+      ]
+    },
+    {
+      "id": 87402,
+      "date": "2026-09-10",
+      "home": "Manchester United FC",
+      "away": "Sabah",
+      "score": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": 87403,
+      "date": "2026-09-10",
+      "home": "Como 1907",
+      "away": "RB Leipzig",
+      "score": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": 87404,
+      "date": "2026-09-10",
+      "home": "Slavia Prag",
+      "away": "RC Lens",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 87405,
+      "date": "2026-09-10",
+      "home": "Fenerbahçe SK",
+      "away": "AS Rom",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 87406,
+      "date": "2026-10-13",
+      "home": "RC Lens",
+      "away": "Sporting CP",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 87407,
+      "date": "2026-10-13",
+      "home": "Sabah",
+      "away": "Slavia Prag",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 87408,
+      "date": "2026-10-13",
+      "home": "Inter Mailand",
+      "away": "FC Brügge",
+      "score": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": 87409,
+      "date": "2026-10-13",
+      "home": "Galatasaray Istanbul",
+      "away": "FC Barcelona",
+      "score": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": 87410,
+      "date": "2026-10-13",
+      "home": "Atletico Madrid",
+      "away": "Manchester United FC",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 87411,
+      "date": "2026-10-13",
+      "home": "FC Arsenal",
+      "away": "Lille OSC",
+      "score": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": 87412,
+      "date": "2026-10-13",
+      "home": "Viking",
+      "away": "FC Bayern München",
+      "score": [
+        3,
+        3
+      ]
+    },
+    {
+      "id": 87413,
+      "date": "2026-10-13",
+      "home": "RB Leipzig",
+      "away": "PSV Eindhoven",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 87414,
+      "date": "2026-10-13",
+      "home": "Villarreal CF",
+      "away": "SSC Napoli ",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 87415,
+      "date": "2026-10-14",
+      "home": "LASK",
+      "away": "FC Liverpool",
+      "score": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": 87416,
+      "date": "2026-10-14",
+      "home": "Feyenoord Rotterdam",
+      "away": "Como 1907",
+      "score": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": 87417,
+      "date": "2026-10-14",
+      "home": "AS Rom",
+      "away": "Real Madrid",
+      "score": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": 87418,
+      "date": "2026-10-14",
+      "home": "Manchester City",
+      "away": "Paris St. Germain",
+      "score": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": 87419,
+      "date": "2026-10-14",
+      "home": "FK Bodö/Glimt",
+      "away": "Borussia Dortmund",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 87420,
+      "date": "2026-10-14",
+      "home": "Aston Villa",
+      "away": "Fenerbahçe SK",
+      "score": [
+        6,
+        0
+      ]
+    },
+    {
+      "id": 87421,
+      "date": "2026-10-14",
+      "home": "Real Betis",
+      "away": "FC Porto",
+      "score": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": 87422,
+      "date": "2026-10-14",
+      "home": "Shakhtar Donetsk",
+      "away": "AEK Athen",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 87423,
+      "date": "2026-10-14",
+      "home": "Slovan Bratislava",
+      "away": "VfB Stuttgart",
+      "score": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": 87424,
+      "date": "2026-10-20",
+      "home": "Sabah",
+      "away": "Borussia Dortmund",
+      "score": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 87425,
+      "date": "2026-10-20",
+      "home": "Fenerbahçe SK",
+      "away": "Slavia Prag",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 87426,
+      "date": "2026-10-20",
+      "home": "Manchester City",
+      "away": "AEK Athen",
+      "score": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": 87427,
+      "date": "2026-10-20",
+      "home": "VfB Stuttgart",
+      "away": "Atletico Madrid",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 87428,
+      "date": "2026-10-20",
+      "home": "FC Liverpool",
+      "away": "Villarreal CF",
+      "score": [
+        4,
+        3
+      ]
+    },
+    {
+      "id": 87429,
+      "date": "2026-10-20",
+      "home": "AS Rom",
+      "away": "Slovan Bratislava",
+      "score": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": 87430,
+      "date": "2026-10-20",
+      "home": "FC Porto",
+      "away": "PSV Eindhoven",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 87431,
+      "date": "2026-10-20",
+      "home": "SSC Napoli ",
+      "away": "FK Bodö/Glimt",
+      "score": [
+        4,
+        3
+      ]
+    },
+    {
+      "id": 87432,
+      "date": "2026-10-20",
+      "home": "Paris St. Germain",
+      "away": "FC Barcelona",
+      "score": [
+        4,
+        2
+      ]
+    },
+    {
+      "id": 87433,
+      "date": "2026-10-21",
+      "home": "Como 1907",
+      "away": "Manchester United FC",
+      "score": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": 87434,
+      "date": "2026-10-21",
+      "home": "Lille OSC",
+      "away": "Galatasaray Istanbul",
+      "score": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": 87435,
+      "date": "2026-10-21",
+      "home": "Real Madrid",
+      "away": "RB Leipzig",
+      "score": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": 87436,
+      "date": "2026-10-21",
+      "home": "Inter Mailand",
+      "away": "Shakhtar Donetsk",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 87437,
+      "date": "2026-10-21",
+      "home": "FC Bayern München",
+      "away": "FC Arsenal",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 87438,
+      "date": "2026-10-21",
+      "home": "FC Brügge",
+      "away": "RC Lens",
+      "score": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": 87439,
+      "date": "2026-10-21",
+      "home": "Aston Villa",
+      "away": "Viking",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 87440,
+      "date": "2026-10-21",
+      "home": "Sporting CP",
+      "away": "LASK",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 87441,
+      "date": "2026-10-21",
+      "home": "Real Betis",
+      "away": "Feyenoord Rotterdam",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 87442,
+      "date": "2026-11-03",
+      "home": "Shakhtar Donetsk",
+      "away": "Sporting CP",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 87443,
+      "date": "2026-11-03",
+      "home": "Galatasaray Istanbul",
+      "away": "VfB Stuttgart",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 87444,
+      "date": "2026-11-03",
+      "home": "Feyenoord Rotterdam",
+      "away": "Inter Mailand",
+      "score": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": 87445,
+      "date": "2026-11-03",
+      "home": "FC Barcelona",
+      "away": "Aston Villa",
+      "score": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": 87446,
+      "date": "2026-11-03",
+      "home": "Atletico Madrid",
+      "away": "FC Bayern München",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 87447,
+      "date": "2026-11-03",
+      "home": "Villarreal CF",
+      "away": "Paris St. Germain",
+      "score": [
+        0,
+        6
+      ]
+    },
+    {
+      "id": 87448,
+      "date": "2026-11-03",
+      "home": "Manchester United FC",
+      "away": "AS Rom",
+      "score": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": 87449,
+      "date": "2026-11-03",
+      "home": "FK Bodö/Glimt",
+      "away": "Lille OSC",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 87450,
+      "date": "2026-11-03",
+      "home": "LASK",
+      "away": "Slovan Bratislava",
+      "score": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": 87451,
+      "date": "2026-11-04",
+      "home": "AEK Athen",
+      "away": "Real Madrid",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 87452,
+      "date": "2026-11-04",
+      "home": "Fenerbahçe SK",
+      "away": "FC Liverpool",
+      "score": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": 87453,
+      "date": "2026-11-04",
+      "home": "RB Leipzig",
+      "away": "Manchester City",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 87454,
+      "date": "2026-11-04",
+      "home": "Slavia Prag",
+      "away": "FC Arsenal",
+      "score": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 87455,
+      "date": "2026-11-04",
+      "home": "PSV Eindhoven",
+      "away": "FC Brügge",
+      "score": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 87456,
+      "date": "2026-11-04",
+      "home": "Borussia Dortmund",
+      "away": "Real Betis",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 87457,
+      "date": "2026-11-04",
+      "home": "FC Porto",
+      "away": "SSC Napoli ",
+      "score": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": 87458,
+      "date": "2026-11-04",
+      "home": "RC Lens",
+      "away": "Como 1907",
+      "score": [
+        1,
+        9
+      ]
+    },
+    {
+      "id": 87459,
+      "date": "2026-11-04",
+      "home": "Viking",
+      "away": "Sabah",
+      "score": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": 87460,
+      "date": "2026-11-24",
+      "home": "Galatasaray Istanbul",
+      "away": "Aston Villa",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 87461,
+      "date": "2026-11-24",
+      "home": "FK Bodö/Glimt",
+      "away": "LASK",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 87462,
+      "date": "2026-11-24",
+      "home": "Real Madrid",
+      "away": "PSV Eindhoven",
+      "score": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": 87463,
+      "date": "2026-11-24",
+      "home": "Manchester City",
+      "away": "SSC Napoli ",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 87464,
+      "date": "2026-11-24",
+      "home": "FC Arsenal",
+      "away": "Borussia Dortmund",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 87465,
+      "date": "2026-11-24",
+      "home": "Feyenoord Rotterdam",
+      "away": "FC Porto",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 87466,
+      "date": "2026-11-24",
+      "home": "Slovan Bratislava",
+      "away": "Real Betis",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 87467,
+      "date": "2026-11-24",
+      "home": "RB Leipzig",
+      "away": "RC Lens",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 87468,
+      "date": "2026-11-24",
+      "home": "Como 1907",
+      "away": "AEK Athen",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 87469,
+      "date": "2026-11-25",
+      "home": "Sabah",
+      "away": "FC Barcelona",
+      "score": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": 87470,
+      "date": "2026-11-25",
+      "home": "Slavia Prag",
+      "away": "Villarreal CF",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 87471,
+      "date": "2026-11-25",
+      "home": "Inter Mailand",
+      "away": "VfB Stuttgart",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 87472,
+      "date": "2026-11-25",
+      "home": "Atletico Madrid",
+      "away": "Viking",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 87473,
+      "date": "2026-11-25",
+      "home": "Paris St. Germain",
+      "away": "AS Rom",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 87474,
+      "date": "2026-11-25",
+      "home": "FC Brügge",
+      "away": "FC Liverpool",
+      "score": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": 87475,
+      "date": "2026-11-25",
+      "home": "Lille OSC",
+      "away": "FC Bayern München",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 87476,
+      "date": "2026-11-25",
+      "home": "Sporting CP",
+      "away": "Manchester United FC",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 87477,
+      "date": "2026-11-25",
+      "home": "Shakhtar Donetsk",
+      "away": "Fenerbahçe SK",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 87478,
+      "date": "2026-12-08",
+      "home": "Villarreal CF",
+      "away": "Sabah",
+      "score": null
+    },
+    {
+      "id": 87479,
+      "date": "2026-12-08",
+      "home": "Viking",
+      "away": "Feyenoord Rotterdam",
+      "score": null
+    },
+    {
+      "id": 87480,
+      "date": "2026-12-08",
+      "home": "FC Barcelona",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 87481,
+      "date": "2026-12-08",
+      "home": "Aston Villa",
+      "away": "Paris St. Germain",
+      "score": null
+    },
+    {
+      "id": 87482,
+      "date": "2026-12-08",
+      "home": "FC Bayern München",
+      "away": "Slavia Prag",
+      "score": null
+    },
+    {
+      "id": 87483,
+      "date": "2026-12-08",
+      "home": "SSC Napoli ",
+      "away": "FC Brügge",
+      "score": null
+    },
+    {
+      "id": 87484,
+      "date": "2026-12-08",
+      "home": "AS Rom",
+      "away": "Sporting CP",
+      "score": null
+    },
+    {
+      "id": 87485,
+      "date": "2026-12-08",
+      "home": "Manchester United FC",
+      "away": "RB Leipzig",
+      "score": null
+    },
+    {
+      "id": 87486,
+      "date": "2026-12-08",
+      "home": "AEK Athen",
+      "away": "Galatasaray Istanbul",
+      "score": null
+    },
+    {
+      "id": 87487,
+      "date": "2026-12-09",
+      "home": "Real Betis",
+      "away": "Como 1907",
+      "score": null
+    },
+    {
+      "id": 87488,
+      "date": "2026-12-09",
+      "home": "Slovan Bratislava",
+      "away": "Shakhtar Donetsk",
+      "score": null
+    },
+    {
+      "id": 87489,
+      "date": "2026-12-09",
+      "home": "FC Arsenal",
+      "away": "Real Madrid",
+      "score": null
+    },
+    {
+      "id": 87490,
+      "date": "2026-12-09",
+      "home": "Borussia Dortmund",
+      "away": "Inter Mailand",
+      "score": null
+    },
+    {
+      "id": 87491,
+      "date": "2026-12-09",
+      "home": "PSV Eindhoven",
+      "away": "Atletico Madrid",
+      "score": null
+    },
+    {
+      "id": 87492,
+      "date": "2026-12-09",
+      "home": "FC Liverpool",
+      "away": "FC Porto",
+      "score": null
+    },
+    {
+      "id": 87493,
+      "date": "2026-12-09",
+      "home": "RC Lens",
+      "away": "FK Bodö/Glimt",
+      "score": null
+    },
+    {
+      "id": 87494,
+      "date": "2026-12-09",
+      "home": "LASK",
+      "away": "Fenerbahçe SK",
+      "score": null
+    },
+    {
+      "id": 87495,
+      "date": "2026-12-09",
+      "home": "VfB Stuttgart",
+      "away": "Lille OSC",
+      "score": null
+    },
+    {
+      "id": 87496,
+      "date": "2027-01-19",
+      "home": "FK Bodö/Glimt",
+      "away": "Atletico Madrid",
+      "score": null
+    },
+    {
+      "id": 87497,
+      "date": "2027-01-19",
+      "home": "Galatasaray Istanbul",
+      "away": "Feyenoord Rotterdam",
+      "score": null
+    },
+    {
+      "id": 87498,
+      "date": "2027-01-19",
+      "home": "Real Madrid",
+      "away": "LASK",
+      "score": null
+    },
+    {
+      "id": 87499,
+      "date": "2027-01-19",
+      "home": "Inter Mailand",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 87500,
+      "date": "2027-01-19",
+      "home": "VfB Stuttgart",
+      "away": "FC Brügge",
+      "score": null
+    },
+    {
+      "id": 87501,
+      "date": "2027-01-19",
+      "home": "Aston Villa",
+      "away": "Borussia Dortmund",
+      "score": null
+    },
+    {
+      "id": 87502,
+      "date": "2027-01-19",
+      "home": "AEK Athen",
+      "away": "AS Rom",
+      "score": null
+    },
+    {
+      "id": 87503,
+      "date": "2027-01-19",
+      "home": "FC Porto",
+      "away": "Slavia Prag",
+      "score": null
+    },
+    {
+      "id": 87504,
+      "date": "2027-01-19",
+      "home": "Lille OSC",
+      "away": "Slovan Bratislava",
+      "score": null
+    },
+    {
+      "id": 87505,
+      "date": "2027-01-20",
+      "home": "Fenerbahçe SK",
+      "away": "Villarreal CF",
+      "score": null
+    },
+    {
+      "id": 87506,
+      "date": "2027-01-20",
+      "home": "Sabah",
+      "away": "SSC Napoli ",
+      "score": null
+    },
+    {
+      "id": 87507,
+      "date": "2027-01-20",
+      "home": "RC Lens",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 87508,
+      "date": "2027-01-20",
+      "home": "Sporting CP",
+      "away": "FC Barcelona",
+      "score": null
+    },
+    {
+      "id": 87509,
+      "date": "2027-01-20",
+      "home": "Como 1907",
+      "away": "Paris St. Germain",
+      "score": null
+    },
+    {
+      "id": 87510,
+      "date": "2027-01-20",
+      "home": "Real Betis",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 87511,
+      "date": "2027-01-20",
+      "home": "Manchester United FC",
+      "away": "FC Bayern München",
+      "score": null
+    },
+    {
+      "id": 87512,
+      "date": "2027-01-20",
+      "home": "Viking",
+      "away": "PSV Eindhoven",
+      "score": null
+    },
+    {
+      "id": 87513,
+      "date": "2027-01-20",
+      "home": "RB Leipzig",
+      "away": "Shakhtar Donetsk",
+      "score": null
+    },
+    {
+      "id": 87514,
+      "date": "2027-01-27",
+      "home": "Shakhtar Donetsk",
+      "away": "Real Madrid",
+      "score": null
+    },
+    {
+      "id": 87515,
+      "date": "2027-01-27",
+      "home": "Manchester City",
+      "away": "Sporting CP",
+      "score": null
+    },
+    {
+      "id": 87516,
+      "date": "2027-01-27",
+      "home": "Slovan Bratislava",
+      "away": "Inter Mailand",
+      "score": null
+    },
+    {
+      "id": 87517,
+      "date": "2027-01-27",
+      "home": "FC Barcelona",
+      "away": "Como 1907",
+      "score": null
+    },
+    {
+      "id": 87518,
+      "date": "2027-01-27",
+      "home": "Atletico Madrid",
+      "away": "Fenerbahçe SK",
+      "score": null
+    },
+    {
+      "id": 87519,
+      "date": "2027-01-27",
+      "home": "Paris St. Germain",
+      "away": "Galatasaray Istanbul",
+      "score": null
+    },
+    {
+      "id": 87520,
+      "date": "2027-01-27",
+      "home": "FC Liverpool",
+      "away": "RC Lens",
+      "score": null
+    },
+    {
+      "id": 87521,
+      "date": "2027-01-27",
+      "home": "FC Arsenal",
+      "away": "Sabah",
+      "score": null
+    },
+    {
+      "id": 87522,
+      "date": "2027-01-27",
+      "home": "FC Bayern München",
+      "away": "Real Betis",
+      "score": null
+    },
+    {
+      "id": 87523,
+      "date": "2027-01-27",
+      "home": "FC Brügge",
+      "away": "FK Bodö/Glimt",
+      "score": null
+    },
+    {
+      "id": 87524,
+      "date": "2027-01-27",
+      "home": "Borussia Dortmund",
+      "away": "AEK Athen",
+      "score": null
+    },
+    {
+      "id": 87525,
+      "date": "2027-01-27",
+      "home": "Slavia Prag",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 87526,
+      "date": "2027-01-27",
+      "home": "AS Rom",
+      "away": "Lille OSC",
+      "score": null
+    },
+    {
+      "id": 87527,
+      "date": "2027-01-27",
+      "home": "LASK",
+      "away": "FC Porto",
+      "score": null
+    },
+    {
+      "id": 87528,
+      "date": "2027-01-27",
+      "home": "Villarreal CF",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 87529,
+      "date": "2027-01-27",
+      "home": "PSV Eindhoven",
+      "away": "VfB Stuttgart",
+      "score": null
+    },
+    {
+      "id": 87530,
+      "date": "2027-01-27",
+      "home": "Feyenoord Rotterdam",
+      "away": "RB Leipzig",
+      "score": null
+    },
+    {
+      "id": 87531,
+      "date": "2027-01-27",
+      "home": "SSC Napoli ",
+      "away": "Viking",
+      "score": null
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 以真實賽果研究英超、西甲、義甲、德甲、法甲與歐冠。平台提供六模型的 90 分鐘比分分布、勝和負機率、時間順序回測、球隊表現和預測紀錄。此專案可獨立運行，所有端點由同一個 FastAPI 服務提供。
 
-截至 2026-12-01 的可重建快照共收錄 15,656 場賽果。六項賽事獨立測試集共 2,189 場。實測數字及覆蓋範圍見 [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md)，技術細節見 [ARCHITECTURE.md](ARCHITECTURE.md)。
+截至 2026-12-01，部署模型使用 15,879 場賽果；獨立回測使用固定的 15,656 場歷史資料，測試集共 2,189 場。實測數字及覆蓋範圍見 [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md)，技術細節見 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
 ## 啟動
 
@@ -30,8 +30,17 @@ Docker 會在建置時下載固定版資料、訓練與執行整合測試。受�
 
 - `research.py download --years 8` 下載八個已完結賽季和來源中可取得的本季資料。`train` 使用本地快照，`all` 依序執行兩者。`--league EPL` 等可限定單一賽事。完整六項快照可提供較廣的賽程密集度計算。
 - [五大聯賽 JSON](https://github.com/openfootball/football.json/blob/master/LICENSE.md) 和 [歐冠 football.txt](https://github.com/openfootball/champions-league/blob/master/LICENSE.md) 均為 OpenFootball CC0。每季報告包含固定 Git revision 的網址與原始檔 SHA-256。西甲和義甲 2024/25 末輪以相同授權的 [西甲原始庫](https://github.com/openfootball/espana) 與 [義甲原始庫](https://github.com/openfootball/italy) 補齊。
-- 固定版本資料可重現。此版五大聯賽最新賽果為 2026-09-20，歐冠為 2026-05-30。快照中的未來賽程會作為選單，日期與開賽時間應向賽事主辦方核對。新賽果須匯入更新快照並重訓。管理員亦可放入獲准使用的 `data/<聯賽代碼>/*.csv`（欄位 `Date,HomeTeam,AwayTeam,FTHG,FTAG`，日期為 ISO，比分為 90 分鐘，未來賽程的比分兩欄可留空）並執行 `research.py train --include-local`。同場比分若互相衝突，程式會停止並報錯。
+- 英超及德甲預測資料截至 2026-11-29，歐冠截至 2026-11-25，西甲、義甲及法甲截至 2026-09-20。快照中的未來賽程會作為選單，日期與開賽時間應向賽事主辦方核對。管理員亦可放入獲准使用的 `data/<聯賽代碼>/*.csv`（欄位 `Date,HomeTeam,AwayTeam,FTHG,FTAG`，日期為 ISO，比分為 90 分鐘，未來賽程的比分兩欄可留空）並執行 `research.py train --include-local`。同場比分若互相衝突，程式會停止，除非已有賽事官方核對紀錄。
+- [OpenLigaDB 快照](snapshots/openligadb/README.md) 以 ODbL 1.0 提供英超、德甲與歐冠的當季補充賽果與賽程。建置使用版本庫中的快照。預測、近期戰績及紀錄核對使用最新快照。驗證、選模和測試保持原固定資料，因此仍可重現回測成績。
 - [Football-Data](https://www.football-data.co.uk/data.php) 當前條款限制自動化資料訓練用途。預設管線使用 CC0 來源；本地匯入只接受操作者有權使用的資料。
+
+若要更新 OpenLigaDB，操作者可執行下列指令，檢視快照差異及來源後提交。`--league` 可限單一支援賽事。此流程由操作者低頻觸發，網站查詢直接讀取快照。API 暫時不可用時，既有快照和部署可繼續使用。`research.py train --baseline-only` 只建置 CC0 基準。 [OpenLigaDB 使用規範](https://www.openligadb.de/en/terms-of-use)
+
+```sh
+.venv/bin/python openliga.py --season 2026
+.venv/bin/python research.py train --years 8
+.venv/bin/python tests/smoke.py
+```
 
 ### ESPN、球員數據與傷停
 

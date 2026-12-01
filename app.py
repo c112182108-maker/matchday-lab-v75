@@ -215,11 +215,12 @@ def predict(req: PredictionRequest, authorization: str | None = Header(None)):
         check_write(authorization)
     artifact = model(req.league)
     state, report, d = artifact['state'], artifact['report'], req.match_date
+    data_end = report['serving_data_end']
     home, away = match_teams(artifact, req.home, req.away)
     now = today()
     if d < now or d > now + timedelta(days=90):
         raise HTTPException(400, '請選擇今天到未來 90 天內日期')
-    if d <= date.fromisoformat(report['data_end']):
+    if d <= date.fromisoformat(data_end):
         raise HTTPException(400, '預測日期必須晚於歷史資料截止日')
     if req.save and (req.absences or d == now):
         raise HTTPException(400, '只保存明日或更晚的基準模型預測')
@@ -234,14 +235,14 @@ def predict(req: PredictionRequest, authorization: str | None = Header(None)):
     fixture = (d, home, away) in artifact['fixtures']
     output = {
         'league': req.league, 'home': team_profile(state, home, d, x, True),
-        'away': team_profile(state, away, d, x, False), 'match_date': d, 'data_end': report['data_end'],
+        'away': team_profile(state, away, d, x, False), 'match_date': d, 'data_end': data_end,
         'model': chosen, 'prediction': result, 'baseline': baseline, 'scenario': bool(req.absences),
         'models': models, 'report': report, 'saved': False, 'fixture_in_snapshot': fixture,
         'warning': ('對戰可在來源快照中查到，開賽時間請以賽事方公告為準。' if fixture else
                     '此日期與對戰為自訂分析。') + ' 賽果可能有延遲。',
     }
     if req.save:
-        payload = {**result, 'model_version': VERSION, 'data_end': report['data_end'], 'fixture_in_snapshot': fixture}
+        payload = {**result, 'model_version': VERSION, 'data_end': data_end, 'fixture_in_snapshot': fixture}
         with open_store(DB) as store:
             cursor = store.execute('''INSERT INTO predictions(league,home,away,match_date,created,model,score,payload)
                                       VALUES(?,?,?,?,?,?,?,?) ON CONFLICT (league,home,away,match_date,model) DO NOTHING''',

@@ -109,8 +109,10 @@ async function loadTeams() {
     $('fixture').replaceChildren(option('', '自訂對戰'), ...fixtures.map((f, i) => option(i, `${f.date} · ${f.home} – ${f.away}`)));
     $('fixture-label').hidden = !fixtures.length;
     report = data.report;
-    const age = Math.round((Date.parse(today) - Date.parse(report.data_end)) / 86400000);
-    notice(`賽果截至 ${report.data_end}｜${report.matches.toLocaleString()} 場已完成｜${report.selected} 為驗證集選定模型${age > 14 ? `｜賽果快照距今 ${age} 天` : ''}`);
+    const dataEnd = report.serving_data_end ?? report.data_end;
+    const matchCount = report.serving_matches ?? report.matches;
+    const age = Math.round((Date.parse(today) - Date.parse(dataEnd)) / 86400000);
+    notice(`預測資料截至 ${dataEnd}｜${matchCount.toLocaleString()} 場已完成｜${report.selected} 為驗證集選定模型${age > 14 ? `｜賽果快照距今 ${age} 天` : ''}`);
     renderBacktest();
     loadSquads();
   } catch (err) {
@@ -136,12 +138,14 @@ function changeMatch(keepFixture = false) {
 function renderBacktest() {
   if (!report) return;
   const split = $('split').value;
-  $('evaluation-context').textContent = `訓練 ${report.train_n} 場 · 驗證 ${report.validation_n} 場（${report.validation_start} 起） · 測試 ${report.test_n} 場（${report.test_start} 起）。以驗證集比分 Log Loss 選模。`;
+  $('evaluation-context').textContent = `回測資料截至 ${report.data_end} · 訓練 ${report.train_n} 場 · 驗證 ${report.validation_n} 場（${report.validation_start} 起） · 測試 ${report.test_n} 場（${report.test_start} 起）。以驗證集比分 Log Loss 選模。`;
   $('backtest').innerHTML = table(['模型', '勝和負', '精確比分', '前五比分', '比分 Log Loss', '勝和負 Log Loss'],
     Object.entries(report[split]).map(([n, m]) => [n, pct(m.outcome), pct(m.exact), pct(m.top5), m.score_log_loss.toFixed(3), m.wdl_log_loss.toFixed(3)]), report.selected);
   const sources = report.sources.map(s => `<li>${s.url ? link(s.url, `${s.season}/${s.season + 1} · ${s.license}`) : esc(s.file)}${s.unscored_past_fixtures ? ` · ${esc(s.unscored_past_fixtures)} 筆過往賽程無比分` : ''}${(s.supplements ?? []).map(x => ` · ${link(x.url, `補齊 ${x.filled} 場`)}`).join('')}</li>`);
-  const coverage = Object.entries(report.calendar_coverage).map(([l, end]) => `${esc(l)} 至 ${esc(end)}`).join('、');
-  $('sources').innerHTML = `<p>賽程密度涵蓋以下已匯入賽事。${coverage}</p><ul>${sources.join('')}</ul>`;
+  const coverage = Object.entries(report.serving_calendar_coverage ?? report.calendar_coverage).map(([l, end]) => `${esc(l)} 至 ${esc(end)}`).join('、');
+  const live = report.live_source;
+  const recent = live ? `<p>補充 ${esc(live.additional_results)} 場近期賽果。${link(live.source, live.provider)} · ${link(live.license_url, live.license)}</p>` : '';
+  $('sources').innerHTML = `${recent}<p>預測賽程密度涵蓋以下賽事。${coverage}</p><ul>${sources.join('')}</ul>`;
   $('evaluation').hidden = false;
 }
 

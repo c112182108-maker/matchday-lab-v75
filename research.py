@@ -11,11 +11,12 @@ from scipy.optimize import minimize
 from scipy.special import gammaln, softmax
 import joblib
 from history_data import LEAGUES, atomic_write, club_key, club_name, download, valid_score
+from openliga import overlay
 
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.getenv('MATCHDAY_DATA_DIR', ROOT/'data'))
 MODELS=Path(os.getenv('MATCHDAY_MODEL_DIR', ROOT/'models'))
-VERSION='7.5.1'
+VERSION='7.5.2'
 TIMEZONE=ZoneInfo(os.getenv('MATCHDAY_TIMEZONE', 'Asia/Taipei'))
 FEATURES=['home_elo','away_elo','home_gf','home_ga','away_gf','away_ga','home_ppg','away_ppg','home_venue_gf','home_venue_ga','away_venue_gf','away_venue_ga','home_rest','away_rest','home_14d','away_14d','home_n','away_n']
 
@@ -264,14 +265,15 @@ def fit_models(X,Y):
         models[name]=pair
     return models
 
-def train(league, as_of=None, competitions=None, *, quiet=False):
+def train(league, as_of=None, competitions=None, *, quiet=False, serving_competitions=None):
     as_of=as_of or datetime.now(TIMEZONE).date()
     if competitions is None:
         competitions={l:read_competition(l,as_of) for l in LEAGUES}
     selected_data=competitions[league]
     rows=selected_data['rows']
     min_history=3 if league=='UCL' else 5
-    X,Y,dates,st=dataset(rows,calendar_from(competitions),min_history)
+    evaluation_calendar=calendar_from(competitions)
+    X,Y,dates,st=dataset(rows,evaluation_calendar,min_history)
     if len(X)<300: raise ValueError(f'{league}: require at least 300 eligible real matches; got {len(X)}')
     unique=sorted(set(dates));cut1=unique[int(len(unique)*.70)];cut2=unique[int(len(unique)*.85)]
     tr=dates<cut1;va=(dates>=cut1)&(dates<cut2);te=dates>=cut2
@@ -280,24 +282,34 @@ def train(league, as_of=None, competitions=None, *, quiet=False):
     val={n:metrics(p,Y[va]) for n,p in pv.items()};chosen=min(val,key=lambda n:val[n]['score_log_loss'])
     del pv
     test={n:metrics(p,Y[te]) for n,p in distributions(models,X[te]).items()}
-    # Keep evaluation separate from refit for future predictions.
-    live=fit_models(X,Y)
-    latest=rows[-1][0]
-    fixtures=selected_data['fixtures']
+    # Supplemental data can influence serving models only after selection and testing.
+    serving_competitions=serving_competitions or competitions
+    serving_data=serving_competitions[league]
+    serving_rows=serving_data['rows']
+    serving_calendar=calendar_from(serving_competitions)
+    if serving_rows != rows or serving_calendar != evaluation_calendar:
+        live_X,live_Y,_,st=dataset(serving_rows,serving_calendar,min_history)
+    else:
+        live_X,live_Y=X,Y
+    live=fit_models(live_X,live_Y)
+    latest=serving_rows[-1][0]
+    fixtures=serving_data['fixtures']
     current=as_of.year-(as_of.month<7)
     current_start=date(current,7,1)
-    current_teams={t for d,h,a,*_ in [*rows,*fixtures] if d>=current_start for t in (h,a)}
+    current_teams={t for d,h,a,*_ in [*serving_rows,*fixtures] if d>=current_start for t in (h,a)}
     latest_season_start=date(latest.year-(latest.month<7),7,1)
-    active=sorted(current_teams or {t for d,h,a,*_ in rows if d>=latest_season_start for t in (h,a)})
+    active=sorted(current_teams or {t for d,h,a,*_ in serving_rows if d>=latest_season_start for t in (h,a)})
     # Keep only this competition's team calendars in the serving artifact.
     st['calendar']={k:v for k,v in st['calendar'].items() if k in {club_key(t) for t in st['games']}}
     report={'version':VERSION,'league':league,'matches':len(rows),'eligible':len(X),'rejected':selected_data['rejected'],
-            'data_start':str(rows[0][0]),'data_end':str(latest),'as_of':str(as_of),'min_history':min_history,
+            'data_start':str(rows[0][0]),'data_end':str(rows[-1][0]),'as_of':str(as_of),'min_history':min_history,
+            'serving_data_end':str(latest),'serving_matches':len(serving_rows),'live_source':serving_data.get('live_source'),
             'train_n':int(tr.sum()),'validation_n':int(va.sum()),'test_n':int(te.sum()),
             'validation_start':str(cut1),'test_start':str(cut2),'selected':chosen,'validation':val,'test':test,
             'selection_metric':'validation score log loss','sources':selected_data['sources'],
-            'calendar_coverage':{l:str(c['rows'][-1][0]) for l,c in competitions.items() if c['rows']},'features':FEATURES}
-    artifact={'version':VERSION,'models':live,'state':st,'report':report,'teams':active,'rows':rows,'fixtures':fixtures}
+            'calendar_coverage':{l:str(c['rows'][-1][0]) for l,c in competitions.items() if c['rows']},
+            'serving_calendar_coverage':{l:str(c['rows'][-1][0]) for l,c in serving_competitions.items() if c['rows']},'features':FEATURES}
+    artifact={'version':VERSION,'models':live,'state':st,'report':report,'teams':active,'rows':serving_rows,'fixtures':fixtures}
     MODELS.mkdir(parents=True,exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=MODELS,delete=False) as stream:
         tmp=Path(stream.name)
@@ -308,7 +320,7 @@ def train(league, as_of=None, competitions=None, *, quiet=False):
         tmp.unlink(missing_ok=True)
     atomic_write(MODELS/f'{league}.json',json.dumps(report,ensure_ascii=False,indent=2).encode())
     if not quiet:
-        print(f'{league}: {len(rows)} matches through {latest}; selected {chosen} using validation ({int(te.sum())} test matches)',flush=True)
+        print(f'{league}: {len(serving_rows)} serving matches through {latest}; selected {chosen} using validation ({int(te.sum())} test matches)',flush=True)
 
 def main():
     today=datetime.now(TIMEZONE).date()
@@ -316,6 +328,7 @@ def main():
     p.add_argument('--years',type=int,choices=range(5,11),default=8,help='completed seasons plus available current-season results')
     p.add_argument('--as-of',type=date.fromisoformat,default=today,help='exclude this day and later from all features and results')
     p.add_argument('--include-local',action='store_true',help='include operator-authorized CSVs')
+    p.add_argument('--baseline-only',action='store_true',help='build without the supplemental OpenLigaDB season cache')
     args=p.parse_args()
     current=args.as_of.year-(args.as_of.month<7)
     leagues=list(LEAGUES) if args.league=='all' else [args.league]
@@ -328,9 +341,13 @@ def main():
     if args.command in ('train','all'):
         failed=[]
         competitions={c:read_competition(c,args.as_of,current-args.years,args.include_local) for c in LEAGUES}
+        try:
+            serving=competitions if args.baseline_only else {c:overlay(data,c,args.as_of) for c,data in competitions.items()}
+        except (ValueError, OSError, KeyError) as exc:
+            p.exit(1,f'{exc}\n')
         for l in leagues:
             try:
-                train(l,args.as_of,competitions)
+                train(l,args.as_of,competitions,serving_competitions=serving)
             except (ValueError, OSError, RuntimeError) as e:
                 failed.append(l);print(f'{l}: not trained: {e}',flush=True)
         if failed: print('Not trained: '+', '.join(failed),flush=True)

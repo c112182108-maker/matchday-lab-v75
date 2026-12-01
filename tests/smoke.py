@@ -14,6 +14,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import app
 from history_data import club_key
+from openliga import overlay
 import research
 from squad_data import Squad, normalize_espn_roster, squad_view
 
@@ -30,6 +31,31 @@ def request(method, path, **kwargs):
 
 
 class RealDataSmoke(unittest.TestCase):
+    def test_current_season_overlay(self):
+        evidence = {
+            'EPL': (date(2026, 11, 29), 'Arsenal', 'Manchester City', 2, 2),
+            'Bundesliga': (date(2026, 11, 29), 'Borussia Dortmund', 'Bayer 04 Leverkusen', 1, 2),
+            'UCL': (date(2026, 11, 25), 'Sporting CP', 'Manchester United', 2, 2),
+        }
+        for league, (day, home, away, gh, ga) in evidence.items():
+            baseline = research.read_competition(league, AS_OF, 2018)
+            merged = overlay(baseline, league, AS_OF)
+            self.assertGreater(len(merged['rows']), len(baseline['rows']))
+            self.assertLess(baseline['rows'][-1][0], day)
+            self.assertEqual(merged['live_source']['license'], 'ODbL-1.0')
+            self.assertTrue(all(d < AS_OF for d, *_ in merged['rows']))
+            key = day, club_key(home), club_key(away)
+            matches = {(d, club_key(h), club_key(a)): (x,y) for d,h,a,x,y in merged['rows']}
+            self.assertEqual(matches[key], (gh, ga))
+            self.assertEqual(len(matches), len(merged['rows']))
+            if league == 'EPL':
+                disagreement = date(2026, 9, 12), club_key('Bournemouth'), club_key('Brentford')
+                self.assertEqual(matches[disagreement], (2, 2))
+                if merged['live_source']['reconciled']:
+                    with patch('openliga.VERIFIED_DISAGREEMENTS', {}):
+                        with self.assertRaisesRegex(ValueError, 'conflicting full-time scores'):
+                            overlay(baseline, league, AS_OF)
+
     def test_authorized_squad_contract(self):
         # A minimal offline export shape for a real ESPN club and goalkeeper.
         roster = normalize_espn_roster({'team': {'id': '359', 'displayName': 'Arsenal'},
@@ -86,6 +112,8 @@ class RealDataSmoke(unittest.TestCase):
             self.assertEqual(report['selected'], min(MODELS, key=lambda m: report['validation'][m]['score_log_loss']))
             self.assertLess(report['validation_start'], report['test_start'])
             self.assertEqual(sum(report[k] for k in ('train_n', 'validation_n', 'test_n')), report['eligible'])
+            self.assertEqual(report['serving_matches'], len(app.model(league)['rows']))
+            self.assertGreaterEqual(report['serving_data_end'], report['data_end'])
             self.assertGreaterEqual(len(report['sources']), 8)
             artifact = app.model(league)
             match = next(r for r in reversed(artifact['rows']) if r[1] in artifact['teams'] and r[2] in artifact['teams'])
