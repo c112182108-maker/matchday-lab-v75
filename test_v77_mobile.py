@@ -24,10 +24,15 @@ try:
             page.route("**/api/banter/admin/comments",lambda r:r.fulfill(json=[{"id":1,"body":"球迷測試留言","state":"approved","created":"2026-12-01","report_count":1,"can_mute":1,"muted_until":None}]))
             page.route("**/api/banter/admin/comments/1/reports",lambda r:r.fulfill(json=[{"reason":"attack","total":1}]))
             page.route("**/api/banter/admin/mutes",lambda r:r.fulfill(json=[{"mute_id":"a"*64,"until_stamp":4102444800}]))
-            for path in ("learn.html","roles.html","team.html","banter.html","banter-admin.html","goat.html"):
+            page.route("**/api/preview-status",lambda r:r.fulfill(json={"edition":"7.7-rc1","community_configured":False,"global_goat_configured":False}))
+            for path in ("preview.html","learn.html","roles.html","team.html","banter.html","banter-admin.html","goat.html"):
                 page.goto(base+"/"+path)
                 assert page.locator("h1").is_visible(),path
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),(width,path)
+                if path=="preview.html":
+                    page.get_by_text("公開留言：未開放",exact=True).wait_for()
+                    assert page.get_by_text("全球助力：未開放",exact=True).is_visible()
+                    assert page.get_by_role("link",name="42種角色百科").is_visible()
                 if path=="goat.html":
                     page.locator("#mute").check()
                     page.locator("#messi").click()
