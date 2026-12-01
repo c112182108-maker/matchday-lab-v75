@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Matchday Lab | V7.6 Tactical Edition</title>
-  <link rel="stylesheet" href="/style.css?v=7.6.1">
-  <script defer src="/tactics.js?v=7.6.1"></script>
-  <script defer src="/dashboard.js?v=7.6.1"></script>
+  <link rel="stylesheet" href="/style.css?v=7.6.1b">
+  <script defer src="/tactics.js?v=7.6.1b"></script>
+  <script defer src="/dashboard.js?v=7.6.1b"></script>
 </head>
 <body>
   <header><div class="shell masthead"><strong>Matchday Lab</strong><small>V7.6 Tactical Edition</small></div></header>
@@ -23,7 +23,7 @@
       </nav>
     </aside>
     <main id="workspace" class="workspace">
-      <div class="workspace-header"><div><h1 id="page-title">比分預測</h1><p id="page-description">選隊、傷停與比分分析集中在同一頁。</p></div><label class="global-league">聯賽<select id="league"></select></label></div>
+      <div class="workspace-header"><div><h1 id="page-title" tabindex="-1">比分預測</h1><p id="page-description">選隊、傷停與比分分析集中在同一頁。</p></div><label class="global-league">聯賽<select id="league"></select></label></div>
       <div class="workspace-pane" id="view-prediction" data-pane="prediction">
         <section aria-labelledby="match-controls">
       <h2 id="match-controls">選擇對戰</h2>
@@ -34,6 +34,7 @@
       </div>
       <div id="match-crests" class="match-crests" aria-label="主客隊識別"></div>
       <label id="fixture-label" hidden>來源快照中的對戰<select id="fixture"></select></label>
+      <div class="actions"><button id="open-tactics" type="button" class="secondary" aria-controls="view-tactics">開啟陣容戰術板</button></div>
     </section>
         <section aria-labelledby="squad-heading">
       <h2 id="squad-heading">球員名單與傷停</h2>

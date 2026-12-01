@@ -60,6 +60,17 @@ def main():
             expect(page.locator('#view-'+view)).to_be_visible()
             expect(page.locator('#nav-'+view)).to_have_attribute('aria-current','page')
             assert page.locator('[data-pane]:visible').count()==1
+
+        def check_crest_size(images, size):
+            assert images.evaluate_all("""(images, size) => images.length > 0 && images.every(img => {
+                const frame = img.parentElement.getBoundingClientRect();
+                const art = img.getBoundingClientRect();
+                return img.naturalWidth > 0 && getComputedStyle(img).objectFit === 'contain' &&
+                    frame.width === size && frame.height === size &&
+                    art.width === size - 6 && art.height === size - 6 &&
+                    art.left === frame.left + 3 && art.top === frame.top + 3;
+            })""", size)
+
         page.goto(base, wait_until='domcontentloaded')
         expect(page.locator('#view-prediction')).to_be_visible()
         expect(page.locator('#view-prediction #squads')).to_be_visible()
@@ -72,9 +83,13 @@ def main():
         expect(page.locator('#elo-tier-board .tier-team')).to_have_count(len(ratings))
         expect(page.locator('#elo-tier-board .club-crest')).to_have_count(len(ratings))
         expect(page.locator('#match-crests .club-crest')).to_have_count(2)
-        navigate('tactics')
+        page.locator('#open-tactics').click()
+        expect(page.locator('#page-title')).to_be_focused()
+        expect(page.locator('#nav-tactics')).to_have_attribute('aria-current','page')
         home_board = page.locator('#tactics-boards [data-side="home"]')
         away_board = page.locator('#tactics-boards [data-side="away"]')
+        expect(page.locator('#tactics-boards .tactical-pitch:visible')).to_have_count(2)
+        expect(page.locator('#tactics-boards .pitch-box:visible')).to_have_count(4)
         expect(home_board.locator('h2')).to_contain_text(page.locator('#home').input_value())
         expect(away_board.locator('h2')).to_contain_text(page.locator('#away').input_value())
         layouts = home_board.locator('[data-formation] option').all_text_contents()
@@ -120,7 +135,13 @@ def main():
         own.select_option('E')
         expect(page.locator('#personal-tier-board .tier-row').nth(5)).to_contain_text(team)
         expect(page.locator('#personal-tier-board .tier-team .club-crest')).to_have_count(len(ratings))
-        page.reload(wait_until='domcontentloaded')
+        page.goto(base + '/?view=tactics', wait_until='domcontentloaded')
+        expect(page.locator('#nav-tactics')).to_have_attribute('aria-current','page')
+        expect(page.locator('#tactics-boards .tactical-pitch:visible')).to_have_count(2)
+        navigate('prediction')
+        desktop_crests = page.locator('#match-crests .crest-loaded img')
+        expect(desktop_crests).to_have_count(2)
+        check_crest_size(desktop_crests, 36)
         navigate('tiers')
         expect(page.locator('#personal-tier-board .tier-row').nth(5)).to_contain_text(team)
         navigate('backtest')
@@ -163,6 +184,7 @@ def main():
         page.locator('#away').select_option('Arsenal FC')
         expect(page.locator('#match-crests img.club-crest-image')).to_have_count(2)
         expect(page.locator('#match-crests .crest-loaded')).to_have_count(2)
+        check_crest_size(page.locator('#match-crests .crest-loaded img'), 32)
         assert page.locator('#match-crests img').evaluate_all('(imgs) => imgs.every(i=>i.complete && i.naturalWidth>0)')
         page.locator('#home').select_option('Chelsea FC')
         page.locator('#away').select_option('Manchester City FC')
@@ -247,6 +269,7 @@ def main():
         crest_image = team_tile.locator('img.club-crest-image')
         expect(crest_image).to_have_attribute('src', image_url)
         expect(crest_image.locator('..')).to_have_class('club-crest has-image crest-loaded')
+        check_crest_size(crest_image, 24)
         assert crest_image.evaluate('(img) => img.complete && img.naturalWidth > 0')
         print(f'Browser loaded actual crest for {crest_team} at 390px', flush=True)
 

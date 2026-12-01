@@ -53,7 +53,11 @@ const tacticalBoard = (() => {
     return `<section data-side="${side}" aria-labelledby="tactics-${side}">
       <div class="section-heading"><h2 id="tactics-${side}"><small>${sideNames[side]}</small> ${clubMarkup(match[side])}</h2>
         <label>陣型<select data-formation>${formations.map(f => '<option' + (f === draft.formation ? ' selected' : '') + '>' + f + '</option>').join('')}</select></label></div>
-      <div class="tactical-pitch" role="group" aria-label="${sideNames[side]}位置，向上進攻">${field}</div>
+      <div class="tactical-pitch" role="group" aria-label="${sideNames[side]}位置，向上進攻">
+        <span class="pitch-box pitch-box-attack" aria-hidden="true"></span>
+        <span class="pitch-box pitch-box-defense" aria-hidden="true"></span>
+        ${field}
+      </div>
       <label>${esc(roles[draft.active])} · 安排球員<select data-player ${!players.length ? 'disabled' : ''}><option value="">空位</option>${options}</select></label>
       <small>${info}</small></section>`;
   }

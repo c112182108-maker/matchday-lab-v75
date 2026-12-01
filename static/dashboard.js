@@ -540,6 +540,10 @@ $('tactics-match').onclick = () => {
   showView('prediction');
   $('home').focus();
 };
+$('open-tactics').onclick = () => {
+  showView('tactics');
+  $('page-title').focus({preventScroll: true});
+};
 
 const viewDescriptions = {
   tactics: '點選位置編排主客隊。此處為手動戰術草稿，正式預測沿用原模型。',
@@ -565,7 +569,8 @@ function showView(view, scroll = true) {
 for (const button of document.querySelectorAll('.nav-button')) {
   button.onclick = () => showView(button.dataset.view);
 }
-showView('prediction', false);
+const initialView = new URLSearchParams(location.search).get('view');
+showView(initialView === 'tactics' ? 'tactics' : 'prediction', false);
 $('league').onchange = loadTeams;
 for (const id of ['home', 'away', 'date']) $(id).onchange = () => changeMatch();
 $('fixture').onchange = () => {
