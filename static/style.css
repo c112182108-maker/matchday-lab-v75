@@ -85,8 +85,13 @@ svg.chart { width: 100%; height: auto; display: block; }
   display: inline-grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
+  box-sizing: border-box;
   width: var(--crest-size);
   height: var(--crest-size);
+  min-width: var(--crest-size);
+  max-width: var(--crest-size);
+  min-height: var(--crest-size);
+  max-height: var(--crest-size);
   flex: 0 0 var(--crest-size);
   border-radius: 6px;
   overflow: hidden;
@@ -94,8 +99,12 @@ svg.chart { width: 100%; height: auto; display: block; }
 }
 .club-crest-image {
   grid-area: 1 / 1;
-  width: calc(100% - 6px);
-  height: calc(100% - 6px);
+  display: block;
+  width: calc(var(--crest-size) - 6px);
+  height: calc(var(--crest-size) - 6px);
+  max-width: calc(var(--crest-size) - 6px);
+  max-height: calc(var(--crest-size) - 6px);
+  object-position: center;
   min-width: 0;
   min-height: 0;
   object-fit: contain;
@@ -161,3 +170,8 @@ svg.chart { width: 100%; height: auto; display: block; }
   #app-nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;}
   .nav-button {text-align:center;min-height:44px;font-size:13px;margin:0;padding:4px;}
 }
+
+.tactical-player-card { margin:8px 0; padding:10px; background:var(--paper); border:1px solid var(--line); border-radius:6px; overflow-wrap:anywhere; }
+.tactical-player-card p { margin:4px 0; }
+.tactical-availability { display:block; font-size:11px; color:#ffefb5; }
+.pitch-slot[aria-pressed=true] .tactical-availability { color:#704900; }
