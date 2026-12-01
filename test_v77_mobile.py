@@ -32,11 +32,20 @@ try:
                     assert "C羅 1" in page.locator("#personal").inner_text()
                 if path=="roles.html":
                     assert page.locator("#out article").count()==42
-                    for button in page.locator("#out article button").all():
+                    for button in page.locator("#out article .role-play").all():
                         button.click()
                     assert page.locator("#out article svg animateMotion").count()==42
                     page.locator("#q").fill("False Nine")
                     assert page.locator("#out article").count()==1
+                    page.locator("#roleSpeed").select_option("6")
+                    page.locator(".role-play").click()
+                    assert page.locator("animateMotion").get_attribute("dur")=="6s"
+                    page.get_by_role("button",name="暫停",exact=True).click()
+                    svg=page.locator("#out svg")
+                    assert svg.evaluate("(s)=>s.animationsPaused()")
+                    assert svg.evaluate("""s=>{const c=s.querySelector('animateMotion').parentNode;s.setCurrentTime(0);const a=c.getCTM().e;s.setCurrentTime(3);return Math.abs(c.getCTM().e-a)>1}""")
+                    page.get_by_role("button",name="重播",exact=True).click()
+                    assert not svg.evaluate("(s)=>s.animationsPaused()")
                 if path=="banter.html":
                     page.locator("#m").click()
                     assert "梅西" in page.locator("#vote").inner_text()
@@ -64,6 +73,25 @@ try:
                         page.locator("#phase").select_option("1")
                         after=page.locator("#clubPitch [data-player]").evaluate_all("(xs)=>xs.map(x=>[x.getAttribute('cx'),x.getAttribute('cy')])")
                         assert before!=after
+                    page.locator("#clubReset").click()
+                    page.locator("#clubPlay").click()
+                    page.wait_for_function("Number(document.getElementById('clubProgress').value)>10")
+                    page.locator("#clubPause").click()
+                    value=page.locator("#clubProgress").input_value()
+                    page.wait_for_timeout(100)
+                    assert page.locator("#clubProgress").input_value()==value
+                    page.locator("#clubReset").click()
+                    assert float(page.locator("#clubProgress").input_value())==0
+                    page.locator("#player").select_option("cam")
+                    page.locator("#position").select_option("LB")
+                    assert "公開證據" in page.locator("#positionFit").inner_text()
+                    page.locator("#player").select_option("stones")
+                    page.locator("#position").select_option("CB")
+                    assert "公開證據" in page.locator("#positionFit").inner_text()
+                    page.locator("#lessonAnswers button").first.click()
+                    assert "答對了" in page.locator("#lessonFeedback").inner_text()
+                    page.locator("#lessonNext").click()
+                    assert "2 / 4" in page.locator("#lessonQuestion").inner_text()
                     page.locator("#player").select_option("val")
                     page.locator("#position").select_option("RB")
                     assert "公開證據" in page.locator("#positionFit").inner_text()
