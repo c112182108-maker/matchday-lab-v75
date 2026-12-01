@@ -1,5 +1,6 @@
 import os
 import unittest
+from urllib.parse import urlsplit
 from uuid import uuid4
 from concurrent.futures import ThreadPoolExecutor
 from fastapi import FastAPI
@@ -9,6 +10,12 @@ from goat_clicks import router, database
 @unittest.skipUnless(os.getenv("GOAT_TEST_DATABASE") == "1", "isolated CI database required")
 class GoatIntegration(unittest.TestCase):
     def setUp(self):
+        url = urlsplit(os.getenv("BANTER_DATABASE_URL", ""))
+        if (url.hostname, url.path, url.username) not in {
+            ("localhost", "/goat_test", "goat_test"),
+            ("127.0.0.1", "/goat_test", "goat_test"),
+        }:
+            self.fail("Destructive integration tests require the isolated local goat_test database")
         app = FastAPI()
         app.include_router(router)
         self.api = TestClient(app)
