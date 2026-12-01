@@ -55,7 +55,7 @@ def image_record(client, info, file, key):
     license_name = text_value(meta, 'LicenseShortName')
     if license_name not in ALLOWED or 'non-free' in text_value(meta,'UsageTerms').casefold():
         return None
-    if text_value(meta, 'AttributionRequired').casefold() == 'true' and not text_value(meta, 'Artist'):
+    if (license_name.startswith('CC BY') or text_value(meta, 'AttributionRequired').casefold() == 'true') and (not text_value(meta, 'Artist') or not text_value(meta, 'LicenseUrl')):
         return None
     restrictions = text_value(meta, 'Restrictions')
     if re.search(r'noncommercial|non-commercial|fair use|no derivatives|permission required', restrictions, re.I):
@@ -85,7 +85,7 @@ def image_record(client, info, file, key):
     filename = hashlib.sha256(buf).hexdigest()[:24] + '.' + ext
     atomic_write(MANIFEST.parent / filename, bytes(buf))
     source = info.get('descriptionurl')
-    if not source or urlsplit(source).hostname != 'commons.wikimedia.org':
+    if not source or urlsplit(source).scheme != 'https' or urlsplit(source).hostname != 'commons.wikimedia.org':
         return None
     return {'url': '/crests/'+filename, 'source': source, 'file': file,
             'license': license_name, 'license_url': text_value(meta,'LicenseUrl'),
