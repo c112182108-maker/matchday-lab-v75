@@ -71,8 +71,11 @@ class GoatIntegration(unittest.TestCase):
             self.assertEqual(api.post(path+"/mute").status_code,403)
             self.assertEqual(api.post(path+"/mute",headers=auth).status_code,200)
             self.assertEqual(api.post("/api/banter/comments",json={"body":"禁言測試"}).status_code,403)
-            self.assertEqual(api.post(path+"/unmute",headers=auth).status_code,200)
             self.assertEqual(api.delete(path,headers=auth).status_code,200)
+            self.assertEqual(api.get("/api/banter/admin/mutes").status_code,403)
+            mutes=api.get("/api/banter/admin/mutes",headers=auth).json()
+            self.assertEqual(len(mutes),1)
+            self.assertEqual(api.delete("/api/banter/admin/mutes/"+mutes[0]["mute_id"],headers=auth).status_code,200)
             self.assertEqual(api.get("/api/banter/comments").json(),[])
             self.assertEqual(api.post("/api/banter/comments",json={"body":"球技討論"}).status_code,409)
             for i in range(4):
