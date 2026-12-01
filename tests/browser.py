@@ -17,7 +17,25 @@ def main():
         ratings = epl['elo_rankings']
         assert set(epl['crests']) == set(epl['teams'])
         credits = client.get('/api/crest-credits').raise_for_status().json()
-        assert 'FC Bayern München' in credits and credits['FC Bayern München']['source'].startswith('https://commons.wikimedia.org/wiki/File:')
+        assert len(credits['clubs']) >= 5 and credits['total'] == len(credits['clubs']) + len(credits['missing'])
+        for crest in credits['clubs'].values():
+            assert crest['source'].startswith('https://commons.wikimedia.org/wiki/File:')
+            assert crest['license'] and crest['url'].startswith('/crests/')
+            asset = client.get(crest['url']).raise_for_status()
+            assert asset.headers['content-type'].split(';')[0] in ('image/png','image/jpeg')
+            assert asset.content.startswith((b'\x89PNG\r\n\x1a\n', b'\xff\xd8\xff'))
+        crest_league = crest_team = image_url = None
+        for code in ('EPL','LaLiga','SerieA','Bundesliga','Ligue1','UCL'):
+            data = client.get('/api/teams', params={'league':code}).raise_for_status().json()
+            for row in data['elo_rankings']:
+                team = row['team']
+                crest = data['crests'].get(team)
+                if crest and crest.get('url'):
+                    crest_league, crest_team, image_url = code, team, crest['url']
+                    break
+            if crest_league:
+                break
+        assert crest_league and crest_team and image_url, 'requires a real crest in an Elo tier'
         assert len(ratings) == len(epl['teams']) and {r['team'] for r in ratings} == set(epl['teams'])
         scored = [r for r in ratings if r['elo'] is not None]
         assert scored and scored[0]['tier'] == 'S'
@@ -102,6 +120,43 @@ def main():
         page.locator('#fixture').select_option(str(ucl_index))
         page.locator('#predict').click()
         expect(page.locator('#models tbody tr')).to_have_count(6)
+        def target_tile():
+            # A league change replaces the entire board asynchronously. Match the
+            # real API team, wait for its league response and for the board to show.
+            league = page.locator('#league')
+            expect(page.locator('#tier-section')).to_be_visible()
+            if league.input_value() != crest_league:
+                with page.expect_response(lambda res: res.url.endswith('/api/teams?league=' + crest_league) and res.ok):
+                    league.select_option(crest_league)
+            expect(league).to_have_value(crest_league)
+            expect(page.locator('#tier-section')).to_be_visible()
+            tile = page.locator('#elo-tier-board .tier-team').filter(
+                has=page.get_by_text(crest_team, exact=True))
+            expect(tile).to_have_count(1)
+            expect(tile).to_be_visible()
+            return tile
+
+        team_tile = target_tile()
+        team_tile.scroll_into_view_if_needed()
+        crest_image = team_tile.locator('img.club-crest-image')
+        expect(crest_image).to_have_attribute('src', image_url)
+        expect(crest_image.locator('..')).to_have_class('club-crest has-image crest-loaded')
+        assert crest_image.evaluate('(img) => img.complete && img.naturalWidth > 0')
+        print(f'Browser loaded actual crest for {crest_team} at 390px', flush=True)
+
+        aborted = []
+        def fail_crest(route):
+            aborted.append(route.request.url)
+            route.abort()
+        page.route('**'+image_url, fail_crest)
+        page.reload(wait_until='domcontentloaded')
+        failed_tile = target_tile()
+        failed_tile.scroll_into_view_if_needed()
+        expect(failed_tile.locator('.crest-fallback')).to_be_visible()
+        expect(failed_tile.locator('img')).to_have_count(0)
+        assert aborted, 'the actual crest request must have been intercepted'
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        print(f'Browser verified actual image failure fallback for {crest_team} at 390px', flush=True)
         assert not errors, errors
         browser.close()
     print('Browser passed: six-model comparison, squad links, fixture selection, heatmap, Elo, saving, duplicate and mobile layout')

@@ -6,3 +6,5 @@ data/**/*.json
 data/*.sqlite3*
 models/*.joblib
 models/*.json
+
+static/crests/

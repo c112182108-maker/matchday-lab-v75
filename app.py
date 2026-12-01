@@ -152,8 +152,8 @@ def teams(league: str):
 
 @app.get('/api/crest-credits')
 def crest_credits():
-    from crests import FILES
-    return {team: crest_for(team) for team in FILES}
+    from crests import manifest
+    return manifest()
 
 
 @app.get('/api/backtest')

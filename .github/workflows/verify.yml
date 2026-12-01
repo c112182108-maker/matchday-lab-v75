@@ -41,6 +41,8 @@ jobs:
             requirements-test.txt
       - run: pip install -r requirements-test.txt
       - run: python research.py all --years 8 --as-of 2026-12-01
+      - name: Discover and download verified club crests
+        run: python sync_crests.py
       - run: python tests/smoke.py
       - name: Verify real external roster source (no mock)
         run: python tests/live_rosters.py

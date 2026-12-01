@@ -1,9 +1,11 @@
-"""Reviewed Wikimedia Commons club marks; no invented crest URLs or private API keys."""
-from urllib.parse import quote
+"""Only locally cached, source-attributed club marks with checked Commons metadata."""
+from functools import lru_cache
+import json
+from pathlib import Path
 from history_data import club_key
 
-# These files are marked public domain on Commons; trademark rights may still apply.
-# Club marks are used solely for identification, not to imply endorsement.
+ROOT = Path(__file__).resolve().parent
+MANIFEST = ROOT / 'static' / 'crests' / 'manifest.json'
 FILES = {
     "Liverpool FC": "Logo Liverpool FC (2024).png",
     "FC Bayern München": "FC Bayern München logo (2024).svg",
@@ -15,13 +17,13 @@ FILES = {
     "Olympique de Marseille": "Olympique de Marseille 2026 logo.svg",
     "Real Madrid CF": "Logo Real Madrid (España).jpg"
 }
-MAPPING = {club_key(team): file for team, file in FILES.items()}
+
+@lru_cache(maxsize=1)
+def manifest():
+    try:
+        return json.loads(MANIFEST.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {'clubs': {}, 'total': 0, 'missing': []}
 
 def crest_for(team):
-    file = MAPPING.get(club_key(team))
-    if not file:
-        return None
-    encoded = quote(file.replace(' ', '_'), safe='')
-    return {'url': 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encoded,
-            'source': 'https://commons.wikimedia.org/wiki/File:' + encoded,
-            'license': 'Public domain (Commons designation); trademark restrictions may apply'}
+    return manifest()['clubs'].get(club_key(team))
