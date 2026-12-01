@@ -2,8 +2,12 @@ import os
 import sqlite3
 import secrets
 import re
+import time
+import hmac
+import hashlib
+import unicodedata
 from contextlib import contextmanager
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/banter")
@@ -25,6 +29,8 @@ def db():
         with psycopg.connect(url, connect_timeout=5, row_factory=dict_row) as conn:
             conn.execute("SELECT pg_advisory_xact_lock(770078)")
             conn.execute("CREATE TABLE IF NOT EXISTS v77_banter_comments (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, body TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending', created TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP)")
+            conn.execute("CREATE TABLE IF NOT EXISTS v77_banter_events (source TEXT NOT NULL, fingerprint TEXT NOT NULL, stamp BIGINT NOT NULL)")
+            conn.execute("CREATE INDEX IF NOT EXISTS v77_banter_events_stamp ON v77_banter_events(stamp)")
             yield Adapter(conn)
         return
     path = os.getenv("BANTER_DB_PATH")
@@ -34,6 +40,8 @@ def db():
     conn.row_factory = sqlite3.Row
     try:
         conn.execute("CREATE TABLE IF NOT EXISTS comments (id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending', created TEXT DEFAULT CURRENT_TIMESTAMP)")
+        conn.execute("CREATE TABLE IF NOT EXISTS v77_banter_events (source TEXT NOT NULL, fingerprint TEXT NOT NULL, stamp INTEGER NOT NULL)")
+        conn.execute("CREATE INDEX IF NOT EXISTS v77_banter_events_stamp ON v77_banter_events(stamp)")
         yield conn
         conn.commit()
     finally:
@@ -53,7 +61,7 @@ def public_comments():
         return [dict(r) for r in c.execute("SELECT id,body,created FROM comments WHERE state='approved' ORDER BY id DESC LIMIT 100")]
 
 @router.post("/comments", status_code=201)
-def submit(req: Comment):
+def submit(req: Comment, request: Request = None):
     if os.getenv("BANTER_SUBMISSIONS_ENABLED") != "1":
         raise HTTPException(503, "留言尚未開放")
     body = req.body.strip()
@@ -61,8 +69,25 @@ def submit(req: Comment):
         raise HTTPException(400, "留言不可空白")
     if re.search(r"https?://|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?<!\d)09(?:[\s-]?\d){8}(?!\d)", body, re.I):
         raise HTTPException(400, "請移除連結及聯絡資訊")
+    secret = os.getenv("BANTER_RATE_SECRET") or os.getenv("BANTER_ADMIN_TOKEN")
+    if not secret:
+        raise HTTPException(503, "留言安全設定尚未完成")
+    host = request.client.host if request and request.client else "local"
+    digest = lambda v: hmac.new(secret.encode(), v.encode(), hashlib.sha256).hexdigest()
+    source = digest("source:"+host)
+    normalized = " ".join(unicodedata.normalize("NFKC",body).casefold().split())
+    fingerprint = digest("body:"+normalized)
+    now = int(time.time())
     with db() as c:
         c.execute("BEGIN IMMEDIATE")
+        c.execute("DELETE FROM v77_banter_events WHERE stamp < ?", (now-600,))
+        if c.execute("SELECT count(*) AS total FROM v77_banter_events WHERE source=? AND stamp>=?", (source,now-60)).fetchone()["total"] >= 5:
+            raise HTTPException(429, "留言太頻繁，請稍後再試")
+        if c.execute("SELECT count(*) AS total FROM v77_banter_events WHERE stamp>=?", (now-60,)).fetchone()["total"] >= 30:
+            raise HTTPException(429, "留言流量過高，請稍後再試")
+        if c.execute("SELECT count(*) AS total FROM v77_banter_events WHERE fingerprint=?", (fingerprint,)).fetchone()["total"]:
+            raise HTTPException(409, "近期已有相同留言")
+        c.execute("INSERT INTO v77_banter_events(source,fingerprint,stamp) VALUES (?,?,?)", (source,fingerprint,now))
         if c.execute("SELECT count(*) AS total FROM comments WHERE state='pending'").fetchone()["total"] >= 100:
             raise HTTPException(429, "待審核佇列已滿")
         c.execute("INSERT INTO comments(body) VALUES (?)", (body,))
