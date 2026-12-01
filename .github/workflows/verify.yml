@@ -18,9 +18,12 @@ jobs:
       - name: Verify the deployment image starts
         run: |
           docker run -d --name matchday-ci --memory 512m -p 127.0.0.1:3101:10000 matchday-lab-v75:ci
-          trap 'docker rm -f matchday-ci' EXIT
-          curl --fail --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:3101/api/ready \
+          trap 'status=$?; if [ "$status" -ne 0 ]; then docker logs matchday-ci; fi; docker rm -f matchday-ci' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors --retry-max-time 30 \
+            http://127.0.0.1:3101/api/ready \
             | jq --exit-status '(.trained | length) == 6'
+          curl --fail --silent --show-error http://127.0.0.1:3101/api/teams?league=UCL \
+            | jq --exit-status '(.teams | length) > 1'
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15
