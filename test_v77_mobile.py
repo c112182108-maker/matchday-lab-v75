@@ -118,6 +118,8 @@ try:
                             }
                             for(let i=0;i<=100;i++){
                                 const v=E.sample(k,i/100);
+                                if(k==='arsenal'&&i===100&&(v.holder[0]!=='blue'||v.holder[1]!==6))return 'missing Arsenal recovery outlet';
+                                if(k==='arsenal'&&i===75&&dist(v.a[1],E.sample('press',.75).a[1])<5)return 'Arsenal fullback lacks distinct support';
                                 if(v.a.length!==11||v.b.length!==11||!v.cover.length)return 'bad shape '+k;
                                 if([...v.a,...v.b,v.ball].some(p=>p.some(x=>!Number.isFinite(x)||x<0||x>100)))return 'out of bounds '+k;
                                 if(!v.active&&dist(v.ball,(v.holder[0]==='blue'?v.a:v.b)[v.holder[1]])>.001)return 'ball not attached '+k;
