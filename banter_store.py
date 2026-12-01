@@ -57,8 +57,17 @@ def moderation_schema(c):
     c.execute("CREATE TABLE IF NOT EXISTS v77_banter_reports (comment_id BIGINT NOT NULL, source TEXT NOT NULL, reason TEXT NOT NULL, stamp BIGINT NOT NULL, PRIMARY KEY(comment_id,source))")
     c.execute("CREATE INDEX IF NOT EXISTS v77_banter_reports_stamp ON v77_banter_reports(stamp)")
 
+def rate_secret():
+    secret = os.getenv("BANTER_RATE_SECRET")
+    if os.getenv("MATCHDAY_CLOUD") == "1":
+        if not (secret and os.getenv("BANTER_ADMIN_TOKEN") and os.getenv("BANTER_DATABASE_URL")):
+            raise HTTPException(503,"正式社群安全設定尚未完成")
+        if secret == os.getenv("BANTER_ADMIN_TOKEN"):
+            raise HTTPException(503,"正式社群需獨立限流密鑰")
+    return secret or os.getenv("BANTER_ADMIN_TOKEN")
+
 def source_digest(request):
-    secret = os.getenv("BANTER_RATE_SECRET") or os.getenv("BANTER_ADMIN_TOKEN")
+    secret = rate_secret()
     if not secret:
         raise HTTPException(503, "留言安全設定尚未完成")
     host = request.client.host if request and request.client else "local"
@@ -86,7 +95,7 @@ def submit(req: Comment, request: Request = None):
         raise HTTPException(400, "留言不可空白")
     if re.search(r"https?://|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?<!\d)09(?:[\s-]?\d){8}(?!\d)", body, re.I):
         raise HTTPException(400, "請移除連結及聯絡資訊")
-    secret = os.getenv("BANTER_RATE_SECRET") or os.getenv("BANTER_ADMIN_TOKEN")
+    secret = rate_secret()
     if not secret:
         raise HTTPException(503, "留言安全設定尚未完成")
     digest = lambda v: hmac.new(secret.encode(), v.encode(), hashlib.sha256).hexdigest()
