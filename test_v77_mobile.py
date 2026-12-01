@@ -27,6 +27,10 @@ try:
                     assert "梅西 1" in page.locator("#personal").inner_text()
                     assert "C羅 1" in page.locator("#personal").inner_text()
                 if path=="roles.html":
+                    assert page.locator("#out article").count()==42
+                    for button in page.locator("#out article button").all():
+                        button.click()
+                    assert page.locator("#out article svg animateMotion").count()==42
                     page.locator("#q").fill("False Nine")
                     assert page.locator("#out article").count()==1
                 if path=="banter.html":
