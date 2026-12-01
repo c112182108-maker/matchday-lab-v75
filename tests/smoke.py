@@ -93,6 +93,8 @@ class RealDataSmoke(unittest.TestCase):
         players = parse_players(html)
         self.assertEqual([(p.name, p.position, p.jersey) for p in players], [('Example Keeper', 'gk', 1), ('Example Forward', 'attack', 7)])
         self.assertEqual(roster_date(html, AS_OF), date(2026, 11, 20))
+        full = '<h2>History</h2><h2>Players</h2><h3>First-team squad</h3>' + html + '<h2>Staff</h2>'
+        self.assertEqual([p.name for p in parse_players(full, full_article=True)], ['Example Keeper', 'Example Forward'])
 
     def test_sources_and_regulation(self):
         epl = research.read_competition('EPL', AS_OF, 2018)
