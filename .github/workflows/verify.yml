@@ -42,26 +42,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
       - run: pip install -r requirements-test.txt
       - run: python research.py all --years 8 --as-of 2026-12-01
-      - name: Discover and download verified club crests
-        run: python sync_crests.py
-      - name: Export verified crest snapshot for pinning
-        if: github.event_name == 'pull_request' && github.head_ref == 'fix/v759-pinned-crests'
-        run: |
-          python - <<'PY'
-          import base64, json, pathlib, re
-          root = pathlib.Path('static/crests')
-          manifest = json.loads((root / 'manifest.json').read_text())
-          paths = [root / 'manifest.json']
-          for record in manifest['clubs'].values():
-              filename = record['url'].removeprefix('/crests/')
-              assert re.fullmatch(r'[0-9a-f]{24}\.(png|jpg)', filename)
-              paths.append(root / filename)
-          for path in sorted(set(paths)):
-              data = base64.b64encode(path.read_bytes()).decode('ascii')
-              for i in range(0, len(data), 2048):
-                  print(f'CREST_SNAPSHOT {path.name} {i//2048} {data[i:i+2048]}', flush=True)
-              print(f'CREST_END {path.name} {len(data)}', flush=True)
-          PY
+      - name: Verify pinned crest snapshot and coverage
+        run: python verify_crests.py
       - run: python tests/smoke.py
       - name: Verify real external roster source (no mock)
         run: python tests/live_rosters.py

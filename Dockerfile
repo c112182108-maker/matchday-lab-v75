@@ -20,7 +20,7 @@ ARG MATCHDAY_AS_OF=2026-12-01
 RUN --mount=type=secret,id=proxy_ca,mode=0444 \
     if [ -s /run/secrets/proxy_ca ]; then export SSL_CERT_FILE=/run/secrets/proxy_ca; fi; \
     python research.py all --years 8 --as-of "$MATCHDAY_AS_OF" \
-    && python sync_crests.py \
+    && python verify_crests.py \
     && python tests/smoke.py
 
 EXPOSE 10000
