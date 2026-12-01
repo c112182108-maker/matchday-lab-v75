@@ -28,6 +28,13 @@ try:
             for path in ("preview.html","learn.html","roles.html","team.html","banter.html","banter-admin.html","goat.html"):
                 page.goto(base+"/"+path)
                 assert page.locator("h1").is_visible(),path
+                assert page.locator("body.intel").count()==1,path
+                assert page.locator(".intel-hero h1").is_visible(),path
+                assert page.locator(".intel-nav a").count()==7,path
+                assert page.locator(".intel-nav a[href=\"/\"]").is_visible(),path
+                assert page.locator(".intel-hero").evaluate("(e)=>getComputedStyle(e).borderRadius") in ("16px","20px"),path
+                if path!="banter-admin.html":
+                    assert page.locator(".intel-nav a[aria-current=page]").count()==1,path
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),(width,path)
                 if path=="preview.html":
                     page.get_by_text("公開留言：未開放",exact=True).wait_for()
