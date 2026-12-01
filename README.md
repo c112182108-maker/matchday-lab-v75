@@ -81,7 +81,7 @@ Docker 會在建置時下載固定版資料、訓練與執行整合測試。受�
 
 Render Free 有閒置休眠、冷啟動、每 workspace 每月 750 免費 instance-hours 及資源用量限制。Neon Free 也有運算、儲存與流量配額。在各供應商使用免費方案及免費配額，超過配額時維持免費並接受暫停或限流。
 
-若使用已連接 GitHub 的 Vercel FastAPI 專案，`vercel.json` 會在建置時用相同的歷史快照訓練六項賽事、檢查固定隊徽，並將模型、報告及積分榜快照打包。部署後確認 `/api/ready` 回傳 6 個已就緒賽事，再試用球隊選擇和預測。 [Vercel FastAPI 建置說明](https://vercel.com/docs/frameworks/backend/fastapi)
+目前的 Vercel 網址提供介面與隊徽，`vercel.json` 把同網域的 `/api/*` 轉送至本專案的獨立 Render 服務。Docker 建置負責下載資料、訓練模型和驗證圖檔。有新版本時，先部署 Render 並確認 `/api/ready` 回傳 6 個賽事，再更新 Vercel 並檢查球隊選擇、預測和積分榜。自建分支可把轉送目的地改成該分支自己的 Render 網址。 [Vercel 轉送規則](https://vercel.com/docs/rewrites#rewrites-to-external-origins)
 
 ## 測試
 

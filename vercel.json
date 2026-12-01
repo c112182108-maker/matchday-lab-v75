@@ -1,11 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "fastapi",
-  "buildCommand": "export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 && python research.py all --years 8 --as-of 2026-12-01 && python verify_crests.py",
-  "functions": {
-    "app.py": {
-      "includeFiles": "models/*",
-      "excludeFiles": "{data/**,tests/**}"
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://matchday-lab-v75-research.onrender.com/api/:path*"
     }
-  }
+  ]
 }
