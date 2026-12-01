@@ -37,5 +37,25 @@ class GoatIntegration(unittest.TestCase):
         self.assertEqual(self.post(self.batch(count=1,client=client)).status_code,429)
         self.assertEqual(self.post(self.batch(count=31)).status_code,422)
         self.assertEqual(self.api.get("/api/goat/totals").json()["messi"],120)
+    def test_banter_postgres_lifecycle(self):
+        from unittest.mock import patch
+        from banter_store import router as banter_router, db
+        app=FastAPI()
+        app.include_router(banter_router)
+        api=TestClient(app)
+        with db() as c:
+            c.execute("DELETE FROM comments")
+        with patch.dict(os.environ, {"BANTER_ADMIN_TOKEN":"ci-moderator","BANTER_SUBMISSIONS_ENABLED":"1"}):
+            auth={"Authorization":"Bearer ci-moderator"}
+            self.assertEqual(api.post("/api/banter/comments",json={"body":"球技討論"}).status_code,201)
+            self.assertEqual(api.get("/api/banter/comments").json(),[])
+            self.assertEqual(api.get("/api/banter/admin/comments").status_code,403)
+            rows=api.get("/api/banter/admin/comments",headers=auth).json()
+            self.assertEqual(len(rows),1)
+            path="/api/banter/admin/comments/"+str(rows[0]["id"])
+            self.assertEqual(api.post(path+"/approve",headers=auth).status_code,200)
+            self.assertEqual(len(api.get("/api/banter/comments").json()),1)
+            self.assertEqual(api.delete(path,headers=auth).status_code,200)
+            self.assertEqual(api.get("/api/banter/comments").json(),[])
 if __name__=="__main__":
     unittest.main()
