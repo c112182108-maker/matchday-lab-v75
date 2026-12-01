@@ -64,3 +64,16 @@ Vercel 的預設建置缺少模型檔。嘗試在建置時訓練並將 18 個產
 - 法甲 2019/20 賽季提前結束。2025/26 Nantes–Toulouse 中止且來源無最終 90 分鐘比分，未列入訓練。 [法甲公告](https://ligue1.com/fr/articles/l1_article_5119-j34-nantes-toulouse-definitivement-arrete)
 - 目前無適用於此部署的 ESPN 自動擷取授權，亦無已驗證可免費公開發布的全面傷停資料。介面允許操作員匯入有權使用的名單、能力統計和傷停來源。歷史球員與傷停沒有足夠資料可訓練、校準及回測，因此缺席調整只做獨立情境分析。 [Disney／ESPN 條款](https://disneytermsofuse.com/english/)
 - 這次驗證到本機容器。正式網址須在獨立 Render 與 Neon 帳戶資源中配置。免費政策及限制以各平台公告為準。 [Render Free](https://render.com/docs/free) · [Neon Free](https://neon.com/pricing)
+
+## V7.6 Tactical Edition — Phase 0（2026-12-01）
+
+本次從 main 的 `417f487` 開始。該提交包含 V7.5.13 左側導覽（`da8a1dd`）、後續隊徽及舊網址修正。開始前 GitHub 沒有開啟的 PR，也沒有同名 V7.6 分支。沿用現有 FastAPI、靜態前端、名單來源及預測引擎。前端版本與模型報告版本分開管理。
+
+| 基準 | 實測結果 |
+| --- | --- |
+| main CI | container 與 smoke 通過。[工作流程](https://github.com/c112182108-maker/matchday-lab-v75/actions/runs/46593763405) |
+| 本機既有模型與圖檔 | 六項賽事可載入，`python verify_crests.py` 驗證 111/111 張隊徽 |
+| 本機回歸 | `python tests/smoke.py` 通過 12 項，`python tests/browser.py` 通過既有 Chromium 流程。使用暫存資料目錄及既有瀏覽器測試伺服器。該伺服器提供的測試名單僅用於 UI 回歸。 |
+| 指定正式站 | 唯讀檢查 `https://matchday-lab-v75-research-2k8t.onrender.com/api/ready`，HTTP 200、模型版本 7.5.9、六項賽事就緒。此檢查只涵蓋既有站。 |
+
+Phase 1 在 `feature/v76-tactical-edition` 建立雙方球場、位置與手機導覽。Phase 2 核對球員與傷停，Phase 3 擴充拖曳、替補、客製陣型、球員卡與戰術控制，Phase 4 實作 PWA 與保存，Phase 5 查核 StatsBomb 資料及事件視覺化，Phase 6 以時序回測驗證戰術引擎與比分矩陣。各階段以 PR 留下測試結果，驗收後才合併。Phase 7 的目標為 workspace `tea-dc7200m7bikc73clqi9g` 的服務 `srv-dc724bq9lscs739og8i0`。本階段無部署。
