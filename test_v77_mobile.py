@@ -51,6 +51,8 @@ try:
                     for button in page.locator("#out article .role-play").all():
                         button.click()
                     assert page.locator("#out article svg animateMotion").count()==42
+                    assert page.locator("#out svg [data-highlight]").count()==42
+                    assert page.locator("#out svg [data-opponent]").count()==42*11
                     page.locator("#q").fill("False Nine")
                     assert page.locator("#out article").count()==1
                     page.locator("#roleSpeed").select_option("6")
@@ -95,14 +97,26 @@ try:
                     assert "近期走勢" in page.locator("#details").inner_text()
                     assert "單場進球分布" in page.locator("#details").inner_text()
                 if path=="learn.html":
+                    for term in ("counter","press","wide","narrow","utility"):
+                        page.locator("#term").select_option(term)
+                        for sport in ("soccer","basket","base"):
+                            page.locator("#sport").select_option(sport)
+                            page.locator("#demoProgress").evaluate("(e)=>{e.value=65;e.dispatchEvent(new Event(\"input\"))}")
+                            assert "階段 3 / 4" in page.locator("#demoPhase").inner_text()
+                    page.locator("#reset").click()
+                    assert "階段 1 / 4" in page.locator("#demoPhase").inner_text()
                     for club in ("psg","city","real","arsenal"):
                         page.locator("#club").select_option(club)
                         page.locator("#phase").select_option("0")
                         assert page.locator("#clubPitch [data-player]").count()==11
+                        assert page.locator("#clubPitch [data-opponent]").count()==11
+                        assert page.locator("#clubPitch [data-ball]").count()==1
+                        assert "階段 1 / 4" in page.locator("#clubStep").inner_text()
                         before=page.locator("#clubPitch [data-player]").evaluate_all("(xs)=>xs.map(x=>[x.getAttribute('cx'),x.getAttribute('cy')])")
                         page.locator("#phase").select_option("1")
                         after=page.locator("#clubPitch [data-player]").evaluate_all("(xs)=>xs.map(x=>[x.getAttribute('cx'),x.getAttribute('cy')])")
                         assert before!=after
+                        assert "階段 4 / 4" in page.locator("#clubStep").inner_text()
                     page.locator("#clubReset").click()
                     page.locator("#clubPlay").click()
                     page.wait_for_function("Number(document.getElementById('clubProgress').value)>10")
