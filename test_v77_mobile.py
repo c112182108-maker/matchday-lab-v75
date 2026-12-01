@@ -101,6 +101,9 @@ try:
                     assert "雙方進球率" in page.locator("#details").inner_text()
                     assert "近期走勢" in page.locator("#details").inner_text()
                     assert "單場進球分布" in page.locator("#details").inner_text()
+                    assert "零封取勝率" in page.locator("#details").inner_text()
+                    assert page.locator(".team-form-strip .form-result").count()==4
+                    assert page.get_by_role("img",name="選定樣本累計場均積分曲線").count()==2
                 if path=="learn.html":
                     assert page.locator("#sport").input_value()=="soccer"
                     page.locator("#demoChapters button").nth(2).click()
@@ -146,6 +149,9 @@ try:
                     if width==390:
                         Path("v77-visual").mkdir(exist_ok=True)
                         page.locator("#basics").screenshot(path="v77-visual/academy-counter-mobile.png")
+                        for pct in (0,22,38,64,100):
+                            page.locator("#demoProgress").evaluate("(e,n)=>{e.value=n;e.dispatchEvent(new Event(\"input\"))}",pct)
+                            page.locator("#pitch").screenshot(path=f"v77-visual/counter-{pct:03d}.png")
                     page.locator("#demoSpeed").select_option("2")
                     for term in ("counter","press","wide","narrow","utility"):
                         page.locator("#term").select_option(term)
