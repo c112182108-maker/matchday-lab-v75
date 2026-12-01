@@ -9,6 +9,22 @@ router = APIRouter(prefix="/api/banter")
 
 @contextmanager
 def db():
+    url = os.getenv("BANTER_DATABASE_URL")
+    if url:
+        import psycopg
+        from psycopg.rows import dict_row
+        class Adapter:
+            def __init__(self, conn):
+                self.conn = conn
+            def execute(self, sql, params=()):
+                if sql == "BEGIN IMMEDIATE":
+                    return self.conn.execute("LOCK TABLE v77_banter_comments IN SHARE ROW EXCLUSIVE MODE")
+                sql = sql.replace("comments", "v77_banter_comments").replace("?", "%s")
+                return self.conn.execute(sql, params)
+        with psycopg.connect(url, connect_timeout=5, row_factory=dict_row) as conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS v77_banter_comments (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, body TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending', created TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP)")
+            yield Adapter(conn)
+        return
     path = os.getenv("BANTER_DB_PATH")
     if not path:
         raise HTTPException(503, "社群資料庫尚未啟用")
@@ -43,7 +59,7 @@ def submit(req: Comment):
         raise HTTPException(400, "留言不可空白")
     with db() as c:
         c.execute("BEGIN IMMEDIATE")
-        if c.execute("SELECT count(*) FROM comments WHERE state='pending'").fetchone()[0] >= 100:
+        if c.execute("SELECT count(*) AS total FROM comments WHERE state='pending'").fetchone()["total"] >= 100:
             raise HTTPException(429, "待審核佇列已滿")
         c.execute("INSERT INTO comments(body) VALUES (?)", (body,))
     return {"state":"pending"}
