@@ -1,10 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "fastapi",
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/api/:path*",
-      "destination": "https://matchday-lab-v75-research.onrender.com/api/:path*"
+      "source": "/:path*",
+      "destination": "https://matchday-lab-v75-research.onrender.com/:path*",
+      "permanent": false
     }
   ]
 }

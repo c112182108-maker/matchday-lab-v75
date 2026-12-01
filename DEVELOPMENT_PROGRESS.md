@@ -10,7 +10,7 @@
 
 PR #14 的容器與瀏覽器檢查通過。更新已上線至 Matchday Lab 的獨立免費 Render 服務。公開站的 111 個圖檔通過雜湊比對，各賽事球隊與積分榜名單都有對應圖檔。也在 390 像素觸控版面確認主客隊和積分榜的隊徽，並用真實英超及歐冠賽程跑通六模型預測。 [隊徽提交與測試](https://github.com/c112182108-maker/matchday-lab-v75/pull/14) · [Render 公開站](https://matchday-lab-v75-research.onrender.com/)
 
-Vercel 的預設建置缺少模型檔。嘗試在建置時訓練並將 18 個產物包入後，公開站可以讀取回測和積分榜，但球隊 API 仍因模型反序列化失敗回傳 503，無法存取受保護的執行記錄以確認細節。Vercel 改用同網域規則將 API 請求轉送到已驗證的 Matchday Lab Render 服務。 [Vercel 模型打包測試](https://github.com/c112182108-maker/matchday-lab-v75/pull/15) · [轉送規則](https://vercel.com/docs/rewrites#rewrites-to-external-origins)
+Vercel 的預設建置缺少模型檔。嘗試在建置時訓練並將 18 個產物包入後，公開站可以讀取回測和積分榜，但球隊 API 仍因模型載入失敗回傳 503，無法存取受保護的執行記錄以確認細節。之後試用 API rewrite，確認實際發布只轉送讀取請求，預測 POST 仍進入 Vercel 函式。採用 307 將舊 Vercel 連結導向已驗證的 Matchday Lab Render 站，讓瀏覽器從同一服務載入圖檔和使用 API。 [Vercel 模型打包測試](https://github.com/c112182108-maker/matchday-lab-v75/pull/15) · [API 轉送測試](https://github.com/c112182108-maker/matchday-lab-v75/pull/16) · [Vercel 重新導向說明](https://vercel.com/docs/redirects)
 
 ## 7.5.3 新增近期賽果
 
