@@ -173,6 +173,7 @@ async function loadTeams() {
   $('fixture-label').hidden = true;
   for (const id of ['home', 'away', 'squads', 'absences']) $(id).replaceChildren();
   syncButtons();
+  renderTactics();
   try {
     const data = await api('/api/teams?league=' + encodeURIComponent($('league').value));
     if (requestId !== generation) return;
@@ -395,14 +396,16 @@ async function loadSquads() {
   rosterLoading = false;
   $('squads').replaceChildren();
   const match = selection();
-  if (!report || !match.home || match.home === match.away || !match.match_date) return;
-  rosterLoading = true;
+  rosterLoading = Boolean(report && match.home && match.away && match.home !== match.away && match.match_date);
+  renderTactics();
+  if (!rosterLoading) return;
   $('squads').textContent = '正在載入球員名單…';
   try {
     const sides = await api('/api/squads?' + new URLSearchParams(match));
     if (requestId !== squadGeneration) return;
     rosterSides = sides;
     rosterLoading = false;
+    renderTactics();
     for (const row of $('absences').children) syncAbsencePlayer(row, row.querySelector('.name').value, row.querySelector('.position').value);
     syncButtons();
     $('squads').innerHTML = Object.entries(sides).map(([side, s]) => {
@@ -421,6 +424,7 @@ async function loadSquads() {
   } catch (err) {
     if (requestId === squadGeneration) {
       rosterLoading = false;
+      renderTactics();
       $('squads').textContent = err.message;
       for (const row of $('absences').children) syncAbsencePlayer(row, row.querySelector('.name').value, row.querySelector('.position').value);
       syncButtons();
@@ -528,7 +532,17 @@ async function loadRecords() {
   }
 }
 
+function renderTactics() {
+  tacticalBoard.update(selection(), rosterSides, rosterLoading);
+}
+
+$('tactics-match').onclick = () => {
+  showView('prediction');
+  $('home').focus();
+};
+
 const viewDescriptions = {
+  tactics: '點選位置編排主客隊。此處為手動戰術草稿，正式預測沿用原模型。',
   prediction: '選隊、傷停與比分分析集中在同一頁。',
   standings: '查看所選聯賽的積分排名及資料日期。',
   tiers: '比較理論 Elo 分級及自己的球隊分級。',
@@ -544,15 +558,10 @@ function showView(view, scroll = true) {
     else button.removeAttribute('aria-current');
   }
   $('page-title').textContent = selected.textContent;
-  $('nav-current').textContent = selected.textContent;
   $('page-description').textContent = viewDescriptions[view];
-  $('nav-toggle').setAttribute('aria-expanded','false');
+  if (view === 'tactics') renderTactics();
   if (scroll) window.scrollTo(0,0);
 }
-$('nav-toggle').onclick = () => {
-  const open = $('nav-toggle').getAttribute('aria-expanded') === 'true';
-  $('nav-toggle').setAttribute('aria-expanded', String(!open));
-};
 for (const button of document.querySelectorAll('.nav-button')) {
   button.onclick = () => showView(button.dataset.view);
 }

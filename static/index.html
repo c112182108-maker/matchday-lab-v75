@@ -2,19 +2,20 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Matchday Lab Research | V7.5.13</title>
-  <link rel="stylesheet" href="/style.css?v=7.5.13">
-  <script defer src="/dashboard.js?v=7.5.14"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Matchday Lab | V7.6 Tactical Edition</title>
+  <link rel="stylesheet" href="/style.css?v=7.6.1">
+  <script defer src="/tactics.js?v=7.6.1"></script>
+  <script defer src="/dashboard.js?v=7.6.1"></script>
 </head>
 <body>
-  <header><div class="shell masthead"><strong>Matchday Lab</strong><small>Research / V7.5.13</small></div></header>
+  <header><div class="shell masthead"><strong>Matchday Lab</strong><small>V7.6 Tactical Edition</small></div></header>
   <div class="shell app-layout">
     <aside class="sidebar">
-      <button type="button" id="nav-toggle" aria-controls="app-nav" aria-expanded="false">☰ 功能選單 <span id="nav-current">比分預測</span></button>
       <nav id="app-nav" aria-label="功能選單">
         <p class="nav-heading">工作區</p>
         <button type="button" class="nav-button" id="nav-prediction" data-view="prediction" aria-controls="view-prediction" aria-current="page">比分預測</button>
+        <button type="button" class="nav-button" id="nav-tactics" data-view="tactics" aria-controls="view-tactics">陣容戰術板</button>
         <button type="button" class="nav-button" id="nav-standings" data-view="standings" aria-controls="view-standings">聯賽積分榜</button>
         <button type="button" class="nav-button" id="nav-tiers" data-view="tiers" aria-controls="view-tiers">球隊 Tier List</button>
         <button type="button" class="nav-button" id="nav-backtest" data-view="backtest" aria-controls="view-backtest">歷史回測</button>
@@ -59,6 +60,11 @@
       <section><h2>球隊表現與 Elo</h2><div id="recent" class="grid"></div></section>
       <section id="match-context"><h2>歷史交手與對手強度</h2><p id="context-scope"></p><div id="h2h" class="scroll"></div><div id="season-stats" class="scroll"></div><details><summary>近期對手賽前 Elo 明細</summary><div id="opponent-elo" class="grid"></div></details></section>
     </div>
+      </div>
+      <div class="workspace-pane" id="view-tactics" data-pane="tactics" hidden>
+        <div class="actions"><button id="tactics-match" type="button" class="secondary">更換對戰</button><span id="tactics-date"></span></div>
+        <p id="tactics-status" role="status"></p>
+        <div class="tactics-boards" id="tactics-boards"></div>
       </div>
       <div class="workspace-pane" id="view-standings" data-pane="standings" hidden><section id="standings-section">
       <div class="section-heading"><h2>聯賽積分排名</h2><button id="standings-refresh" class="secondary" type="button">更新排名</button></div>

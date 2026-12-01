@@ -77,3 +77,17 @@ Vercel 的預設建置缺少模型檔。嘗試在建置時訓練並將 18 個產
 | 指定正式站 | 唯讀檢查 `https://matchday-lab-v75-research-2k8t.onrender.com/api/ready`，HTTP 200、模型版本 7.5.9、六項賽事就緒。此檢查只涵蓋既有站。 |
 
 Phase 1 在 `feature/v76-tactical-edition` 建立雙方球場、位置與手機導覽。Phase 2 核對球員與傷停，Phase 3 擴充拖曳、替補、客製陣型、球員卡與戰術控制，Phase 4 實作 PWA 與保存，Phase 5 查核 StatsBomb 資料及事件視覺化，Phase 6 以時序回測驗證戰術引擎與比分矩陣。各階段以 PR 留下測試結果，驗收後才合併。Phase 7 的目標為 workspace `tea-dc7200m7bikc73clqi9g` 的服務 `srv-dc724bq9lscs739og8i0`。本階段無部署。
+
+## V7.6 Tactical Edition — Phase 1（2026-12-01）
+
+Phase 0 CI 的 container、smoke 均通過。[Phase 0 PR #19](https://github.com/c112182108-maker/matchday-lab-v75/pull/19) · [CI 結果](https://github.com/c112182108-maker/matchday-lab-v75/actions/runs/46595780694)
+
+「陣容戰術板」沿用預測頁的聯賽、主客隊及比賽日期。每隊可獨立選用 16 種預設陣型，點選 11 個位置中的任一個，從該隊來源名單指派或清空球員。初始陣容留白，圖上角色為手動草稿。同一球員只能佔該隊一個位置。切換頁面保留草稿，更換對戰或日期即重設。桌面沿用左側導覽，手機使用固定底部導覽。
+
+| 檢查 | 本機結果 |
+| --- | --- |
+| 真實來源及畫面 | 以一般 FastAPI 服務及 390px 觸控瀏覽器讀取兩隊名單。阿森納 23 人，切爾西 30 人。分別手動安排 David Raya 與 Emiliano Martínez 並核對球場顯示。[阿森納修訂來源](https://en.wikipedia.org/w/index.php?oldid=1388570371) · [切爾西修訂來源](https://en.wikipedia.org/w/index.php?oldid=1388357403) |
+| UI 回歸 | Chromium 逐一切換 16 種陣型，各有 11 個位置。驗證主客隊獨立、同隊重複安排限制、切頁保存、更換對戰清除、名單失敗時顯示資料不足。375／390／430px 均無頁面橫向溢出，底部導覽與位置按鈕可操作。 |
+| V7.5 回歸 | 12 項整合測試、111 個隊徽、既有瀏覽器流程及兩個前端腳本的語法檢查均通過。 |
+
+Phase 1 的 GitHub CI 隨 PR 執行。正式站維持 V7.5，尚待分階段驗收。跨次使用的儲存、拖曳交換、自訂陣型、雙向傷停、事件圖與戰術模型依後續階段實作。Phase 1 的手動佈陣只存在頁面記憶體中。
