@@ -59,3 +59,8 @@ svg.chart { width: 100%; height: auto; display: block; }
   .controls, .absence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.absence [hidden] { display: none !important; }
+.absence .roster-note { display: block; margin-top: 4px; }
+.absence > label { min-width: 0; }
+.absence .name { max-width: 100%; }

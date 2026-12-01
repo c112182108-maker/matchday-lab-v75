@@ -41,8 +41,27 @@ def main():
         expect(page.locator('#heat td')).to_have_count(36)
         expect(page.locator('#models tbody tr')).to_have_count(6)
         expect(page.locator('#recent svg')).to_have_count(2)
+        page.set_viewport_size({'width': 390, 'height': 844})
         page.locator('#add').click()
         expect(page.locator('#save')).to_be_disabled()
+        expect(page.locator('#predict')).to_be_disabled()
+        expect(page.locator('#absences select.name')).to_be_visible()
+        expect(page.locator('#absences input.manual-name')).not_to_be_visible()
+        page.locator('#absences select.name').select_option('Test Keeper')
+        expect(page.locator('#absences .position')).to_have_value('gk')
+        page.locator('#absences .side').select_option('away')
+        expect(page.locator('#absences .name')).to_have_value('')
+        page.locator('#absences select.name').select_option('Test Forward')
+        expect(page.locator('#absences .position')).to_have_value('attack')
+        # A versatile player may occupy a different role in this match.
+        page.locator('#absences .position').select_option('mid')
+        expect(page.locator('#absences .name')).to_have_value('Test Forward')
+        expect(page.locator('#absences .position')).to_have_value('mid')
+        with page.expect_request(lambda req: req.url.endswith('/api/predict') and req.method == 'POST') as sent:
+            page.locator('#predict').click()
+        actual = sent.value.post_data_json['absences'][0]
+        assert (actual['name'], actual['side'], actual['position']) == ('Test Forward', 'away', 'mid'), actual
+        expect(page.locator('#results')).to_be_visible()
         page.locator('#clear').click()
         if token:
             page.locator('#record-token').fill(token)

@@ -92,3 +92,6 @@ MATCHDAY_DATA_DIR="$(mktemp -d)" .venv/bin/python -m uvicorn \
 ```
 
 在另一個終端執行 `.venv/bin/python tests/browser.py`。瀏覽器測試固定在報告快照時間，使用已下載的真實賽程與獨立暫存 DB。若使用系統 Chromium，可指定 `MATCHDAY_CHROMIUM`。若要重播 PostgreSQL 流程，以 `SMOKE_POSTGRES_URL` 指向獨立且空白的測試資料庫，再執行 `python tests/smoke.py RealDataSmoke.test_prediction_scenarios_and_settlement`。模型產物為 `models/*.joblib`，只載入自己或可信建置所產生的產物。
+
+### V7.5.6 缺席表單
+手機版「新增缺席球員」本身提供主客隊與球員姓名下拉選單；選擇姓名自動填入位置，切換球隊清除舊選擇。只有明確選擇其他球員才顯示手動姓名欄。預測前必須選擇有效姓名。
