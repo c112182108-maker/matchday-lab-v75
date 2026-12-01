@@ -1,0 +1,15 @@
+name: V7.7 statistics
+on:
+  push:
+    branches: [feature/v77-football-intelligence]
+  pull_request:
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest test_team_intelligence -v
+      - run: python -m py_compile app.py team_intelligence.py
