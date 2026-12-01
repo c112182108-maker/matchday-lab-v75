@@ -19,6 +19,7 @@ from history_data import club_key
 from records_store import StoreUnavailable, open_store
 from research import DATA, LEAGUES, MODELS, ROOT, TIMEZONE, VERSION, congestion, distributions, features, history, matrix, summarize
 from squad_data import Name, Position, load_squads, squad_view
+from wiki_squads import current_roster
 
 app = FastAPI(title='Matchday Lab Research', version=VERSION)
 DB = DATA / 'predictions.sqlite3'
@@ -158,7 +159,13 @@ def squads(league: str, home: Name, away: Name, match_date: date):
         LOG.exception('Invalid squad snapshot')
         raise HTTPException(503, '名單快照無法讀取，請查閱 ESPN 或使用手動情境。')
     now = today()
-    return {side: squad_view(data.get(club_key(t)), league, t, match_date, now) for side, t in [('home', h), ('away', a)]}
+    out = {}
+    for side, t in [('home', h), ('away', a)]:
+        squad = data.get(club_key(t))
+        if (squad is None or not squad.players) and os.getenv('MATCHDAY_WIKI_SQUADS', '1') == '1':
+            squad = current_roster(t, match_date, now) or squad
+        out[side] = squad_view(squad, league, t, match_date, now)
+    return out
 
 
 class Absence(BaseModel):

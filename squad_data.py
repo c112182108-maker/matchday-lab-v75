@@ -18,6 +18,7 @@ ESPN_CODES = {'EPL': 'eng.1', 'LaLiga': 'esp.1', 'SerieA': 'ita.1', 'Bundesliga'
 class Player(BaseModel):
     name: Name
     position: Position
+    jersey: int | None = Field(None, ge=0, le=999)
     minutes: int | None = Field(None, ge=0, le=10_000)
     goals: int | None = Field(None, ge=0)
     assists: int | None = Field(None, ge=0)
@@ -42,7 +43,7 @@ class Squad(BaseModel):
     club: Name
     as_of: date
     source_url: HttpUrl
-    provider: Literal['ESPN', 'club', 'league', 'other']
+    provider: Literal['ESPN', 'Wikipedia', 'club', 'league', 'other']
     espn_team_id: Annotated[str, StringConstraints(pattern=r'^\d{1,10}$')] | None = None
     stats_scope: Name | None = None
     players: list[Player] = Field(default_factory=list, max_length=100)
