@@ -431,6 +431,29 @@ function trend(rows) {
     </svg><small>${esc(rows[0].date)} 至 ${esc(rows.at(-1).date)} · 按場次排列</small>`;
 }
 
+function renderMatchContext(data) {
+  const c = data.match_context;
+  $('match-context').hidden = !c;
+  if (!c) return;
+  $('context-scope').textContent = c.scope + ' 賽果截至 ' + data.data_end;
+  const w = c.h2h_summary;
+  $('h2h').innerHTML = '<h3>最近五次交手</h3><p>'+esc(data.home.name)+' '+esc(w.home_wins)+' 勝 · '+esc(w.draws)+' 和 · '+esc(data.away.name)+' '+esc(w.away_wins)+' 勝</p>' +
+    (c.h2h.length ? table(['日期','主隊','比分','客隊'], c.h2h.map(r=>[r.date,r.home,r.home_goals+' : '+r.away_goals,r.away])) : '<p>所選賽事的資料範圍內無交手紀錄。</p>');
+  const sides = [[data.home.name,c.home],[data.away.name,c.away]];
+  $('season-stats').innerHTML = '<h3>'+esc(c.season)+' 賽季表現與近期對手強度</h3>'+table(
+    ['項目',data.home.name,data.away.name],
+    [['場次',...sides.map(([,s])=>s.season.played)],
+     ['勝／和／負',...sides.map(([,s])=>[s.season.wins,s.season.draws,s.season.losses].join('／'))],
+     ['進／失球',...sides.map(([,s])=>[s.season.gf,s.season.ga].join('／'))],
+     ['積分（未計扣分）',...sides.map(([,s])=>s.season.points)],
+     ['場均積分',...sides.map(([,s])=>s.season.ppg)],
+     ['場均進球',...sides.map(([,s])=>s.season.gf_per_game)],
+     ['場均失球',...sides.map(([,s])=>s.season.ga_per_game)],
+     ['近期對手平均 Elo',...sides.map(([,s])=>s.opponent_elo_mean)],
+     ['對手樣本數',...sides.map(([,s])=>s.opponent_sample)]]);
+  $('opponent-elo').innerHTML = sides.map(([name,s])=>'<div class="scroll"><h3>'+esc(name)+'</h3>'+table(['日期','對手','賽前 Elo'],s.opponents.map(r=>[r.date,r.team,r.pre_match_elo]))+'</div>').join('');
+}
+
 function renderPrediction(data) {
   const p = data.prediction;
   $('match').innerHTML = clubMarkup(data.home.name, true) + ' <span class="crest-vs">–</span> ' + clubMarkup(data.away.name, true);
@@ -452,6 +475,7 @@ function renderPrediction(data) {
     <p>${i ? '客場' : '主場'}修正場均進／失球 ${esc(team.venue_goals_for)}／${esc(team.venue_goals_against)}<br>
     已匯入賽事 · 上次出賽距今 ${esc(team.rest_days)} 天 · 賽前 14 天 ${esc(team.matches_14d)} 場</p>
     ${trend(team.trend)}${table(['日期', '對手', '主客', '進／失球'], team.recent.map(g => [g.date, g.opponent, g.venue === 'H' ? '主' : '客', `${g.gf} : ${g.ga}`]))}</div>`).join('');
+  renderMatchContext(data);
   $('results').hidden = false;
 }
 
