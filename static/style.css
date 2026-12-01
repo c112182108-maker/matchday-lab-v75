@@ -77,3 +77,17 @@ svg.chart { width: 100%; height: auto; display: block; }
 .tier-editor-row { display:grid; grid-template-columns:minmax(0,1fr) 98px; align-items:center; gap:8px; margin:0!important; }
 .tier-editor-row span { overflow-wrap:anywhere; }
 @media(max-width:720px){ .tier-grid,.tier-editor { grid-template-columns:minmax(0,1fr); } }
+
+.club-identity { display:inline-flex; align-items:center; gap:7px; min-width:0; vertical-align:middle; }
+.club-identity > span:last-child { overflow-wrap:anywhere; min-width:0; }
+.club-crest { display:inline-grid; place-items:center; position:relative; width:28px; height:28px; flex:0 0 28px; border-radius:6px; background:white; }
+.club-crest-image { grid-area:1/1; width:100%; height:100%; object-fit:contain; }
+.crest-fallback { grid-area:1/1; border-radius:6px; width:100%; height:100%; display:grid; place-items:center; background:#e7efe9; font-size:10px; font-weight:750; color:var(--green); }
+.has-image .crest-fallback { visibility:hidden; }
+.crest-large { width:44px; height:44px; flex-basis:44px; }
+.match-crests { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; margin:12px 0; }
+.match-crests .club-identity { flex:1 1 100px; justify-content:center; text-align:center; }
+.crest-vs { color:var(--muted); font-size:12px; font-weight:650; }
+#match { display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
+.tier-team .club-identity { max-width:100%; }
+@media(max-width:720px){ .crest-large { width:36px; height:36px; flex-basis:36px; } }

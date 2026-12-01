@@ -20,6 +20,7 @@ let rosterLoading = false;
 const tierCodes = ['S','A','B','C','D','E'];
 const personalTiers = new Map();
 let tierRows = [];
+let teamCrests = Object.create(null);
 let tierLeague = '';
 
 function link(url, text) {
@@ -58,6 +59,31 @@ async function api(path, body, token = '') {
       response.status === 422 ? '請確認日期、球隊和缺席球員欄位。' : `服務暫時無法使用（HTTP ${response.status}）。`);
   }
   return data;
+}
+
+function crestMarkup(team, large = false) {
+  const item = teamCrests[team];
+  const initials = team.split(/\s+/).filter(Boolean).slice(0,3).map(s => Array.from(s)[0]).join('').toUpperCase();
+  const fallback = `<span class="crest-fallback" aria-hidden="true">${esc(initials)}</span>`;
+  const image = item?.url && item.url.startsWith('https://commons.wikimedia.org/wiki/Special:FilePath/')
+    ? `<img class="club-crest-image" src="${esc(item.url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" title="${esc(team)} — Wikimedia Commons" />` : '';
+  return `<span class="club-crest${large?' crest-large':''}${image?' has-image':''}">${fallback}${image}</span>`;
+}
+
+function clubMarkup(team, large = false) {
+  return `<span class="club-identity">${crestMarkup(team, large)}<span>${esc(team)}</span></span>`;
+}
+
+document.addEventListener('error', event => {
+  if (event.target instanceof HTMLImageElement && event.target.classList.contains('club-crest-image')) {
+    event.target.parentElement.classList.remove('has-image');
+    event.target.remove();
+  }
+}, true);
+
+function renderMatchCrests() {
+  const {home, away} = selection();
+  $('match-crests').innerHTML = home && away ? clubMarkup(home, true) + '<span class="crest-vs">VS</span>' + clubMarkup(away, true) : '';
 }
 
 function selection() {
@@ -102,6 +128,8 @@ async function loadTeams() {
   ++squadGeneration;
   rosterSides = {};
   rosterLoading = false;
+  teamCrests = Object.create(null);
+  $('match-crests').replaceChildren();
   report = null;
   pending = true;
   $('evaluation').hidden = true;
@@ -119,6 +147,8 @@ async function loadTeams() {
     $('fixture').replaceChildren(option('', '自訂對戰'), ...fixtures.map((f, i) => option(i, `${f.date} · ${f.home} – ${f.away}`)));
     $('fixture-label').hidden = !fixtures.length;
     report = data.report;
+    teamCrests = Object.assign(Object.create(null), data.crests || {});
+    renderMatchCrests();
     const dataEnd = report.serving_data_end ?? report.data_end;
     const matchCount = report.serving_matches ?? report.matches;
     const age = Math.round((Date.parse(today) - Date.parse(dataEnd)) / 86400000);
@@ -141,6 +171,7 @@ function changeMatch(keepFixture = false) {
   pending = false;
   $('results').hidden = true;
   if (!keepFixture) $('fixture').value = '';
+  renderMatchCrests();
   $('absences').replaceChildren();
   syncButtons();
   loadSquads();
@@ -177,7 +208,7 @@ function renderTiers() {
     return groups.map((tier, i) => {
       const members = tierRows.filter(row => ((personal ? own[row.team] : row.tier) || '未分級') === tier);
       return `<div class="tier-row"><strong class="tier-label tier-${i}">${tier}</strong><div class="tier-members">${members.length ? members.map(row =>
-        `<span class="tier-team">${esc(row.team)}${personal ? '' : ' <small>' + (row.elo == null ? '—' : esc(row.elo.toFixed(1))) + '</small>'}</span>`).join('') : '<span class="tier-empty">—</span>'}</div></div>`;
+        `<span class="tier-team">${clubMarkup(row.team)}${personal ? '' : ' <small>' + (row.elo == null ? '—' : esc(row.elo.toFixed(1))) + '</small>'}</span>`).join('') : '<span class="tier-empty">—</span>'}</div></div>`;
     }).join('');
   }
   $('elo-tier-board').innerHTML = board(false);
@@ -186,7 +217,7 @@ function renderTiers() {
     const label = document.createElement('label');
     label.className = 'tier-editor-row';
     const name = document.createElement('span');
-    name.textContent = row.team;
+    name.innerHTML = clubMarkup(row.team);
     const select = document.createElement('select');
     select.setAttribute('aria-label', row.team + ' 個人分級');
     select.dataset.team = row.team;
@@ -314,7 +345,7 @@ async function loadSquads() {
         const id = suggested.push({...item, side}) - 1;
         return `<p>${esc(item.name)} · ${esc(statusLabels[item.status])} · ${link(item.source_url, item.reported_on)} <button class="secondary" data-absence="${id}">加入情境</button></p>`;
       });
-      return `<div class="scroll"><h3>${esc(s.club)}</h3><p>${link(s.espn_url, '前往 ESPN 查閱名單')}</p>${roster}${s.snapshot?.provider === 'Wikipedia' ? '<p>Wikipedia 一隊名單 · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · 已轉換位置與背號；不代表本場先發或傷停。</p>' : ''}${select}${players}${absences.join('') || '<p>本場無可核對的傷停資訊。</p>'}</div>`;
+      return `<div class="scroll"><h3>${clubMarkup(s.club)}</h3><p>${link(s.espn_url, '前往 ESPN 查閱名單')}</p>${roster}${s.snapshot?.provider === 'Wikipedia' ? '<p>Wikipedia 一隊名單 · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · 已轉換位置與背號；不代表本場先發或傷停。</p>' : ''}${select}${players}${absences.join('') || '<p>本場無可核對的傷停資訊。</p>'}</div>`;
     }).join('');
   } catch (err) {
     if (requestId === squadGeneration) {
@@ -340,7 +371,7 @@ function trend(rows) {
 
 function renderPrediction(data) {
   const p = data.prediction;
-  $('match').textContent = `${data.home.name} – ${data.away.name}`;
+  $('match').innerHTML = clubMarkup(data.home.name, true) + ' <span class="crest-vs">–</span> ' + clubMarkup(data.away.name, true);
   $('score').textContent = p.score;
   $('prob').innerHTML = [['主勝', p.home_win], ['和局', p.draw], ['客勝', p.away_win]]
     .map(([label, value]) => `<div>${label}<strong>${pct(value)}</strong></div>`).join('');
