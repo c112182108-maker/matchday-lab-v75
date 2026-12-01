@@ -519,6 +519,35 @@ async function loadRecords() {
   }
 }
 
+const viewDescriptions = {
+  prediction: '選隊、傷停與比分分析集中在同一頁。',
+  standings: '查看所選聯賽的積分排名及資料日期。',
+  tiers: '比較理論 Elo 分級及自己的球隊分級。',
+  backtest: '查看各模型的獨立歷史回測與資料來源。',
+  records: '查看保存的賽前預測與已核對的賽果。',
+};
+function showView(view, scroll = true) {
+  const selected = document.querySelector('.nav-button[data-view="'+view+'"]');
+  if (!selected || !Object.hasOwn(viewDescriptions, view)) return;
+  for (const pane of document.querySelectorAll('[data-pane]')) pane.hidden = pane.dataset.pane !== view;
+  for (const button of document.querySelectorAll('.nav-button')) {
+    if (button === selected) button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  }
+  $('page-title').textContent = selected.textContent;
+  $('nav-current').textContent = selected.textContent;
+  $('page-description').textContent = viewDescriptions[view];
+  $('nav-toggle').setAttribute('aria-expanded','false');
+  if (scroll) window.scrollTo(0,0);
+}
+$('nav-toggle').onclick = () => {
+  const open = $('nav-toggle').getAttribute('aria-expanded') === 'true';
+  $('nav-toggle').setAttribute('aria-expanded', String(!open));
+};
+for (const button of document.querySelectorAll('.nav-button')) {
+  button.onclick = () => showView(button.dataset.view);
+}
+showView('prediction', false);
 $('league').onchange = loadTeams;
 for (const id of ['home', 'away', 'date']) $(id).onchange = () => changeMatch();
 $('fixture').onchange = () => {

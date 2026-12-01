@@ -54,7 +54,19 @@ def main():
         page = browser.new_page(viewport={'width': 1280, 'height': 900})
         errors = []
         page.on('pageerror', lambda exc: errors.append(str(exc)))
+        def navigate(view):
+            toggle=page.locator('#nav-toggle')
+            if toggle.is_visible() and toggle.get_attribute('aria-expanded')!='true':
+                toggle.click()
+            page.locator('#nav-'+view).click()
+            expect(page.locator('#view-'+view)).to_be_visible()
+            expect(page.locator('#nav-'+view)).to_have_attribute('aria-current','page')
+            assert page.locator('[data-pane]:visible').count()==1
         page.goto(base, wait_until='domcontentloaded')
+        expect(page.locator('#view-prediction')).to_be_visible()
+        expect(page.locator('#view-prediction #squads')).to_be_visible()
+        expect(page.locator('#view-prediction #predict')).to_be_visible()
+        expect(page.locator('#view-standings')).not_to_be_visible()
         expect(page.locator('#backtest tbody tr')).to_have_count(6)
         expect(page.locator('#standings-source')).to_have_attribute('href', 'https://www.espn.com/soccer/standings/_/league/eng.1')
         expect(page.locator('#standings-table tbody tr')).to_have_count(len(ratings))
@@ -62,6 +74,7 @@ def main():
         expect(page.locator('#elo-tier-board .tier-team')).to_have_count(len(ratings))
         expect(page.locator('#elo-tier-board .club-crest')).to_have_count(len(ratings))
         expect(page.locator('#match-crests .club-crest')).to_have_count(2)
+        navigate('tiers')
         page.locator('#tier-edit summary').click()
         own = page.locator('#tier-editor select').first
         team = own.get_attribute('data-team')
@@ -69,9 +82,12 @@ def main():
         expect(page.locator('#personal-tier-board .tier-row').nth(5)).to_contain_text(team)
         expect(page.locator('#personal-tier-board .tier-team .club-crest')).to_have_count(len(ratings))
         page.reload(wait_until='domcontentloaded')
+        navigate('tiers')
         expect(page.locator('#personal-tier-board .tier-row').nth(5)).to_contain_text(team)
+        navigate('backtest')
         page.locator('#split').select_option('validation')
         expect(page.locator('#backtest tbody tr.selected')).to_have_count(1)
+        navigate('prediction')
         page.locator('#fixture').select_option(str(fixture_index))
         expect(page.locator('#squads button[data-absence]')).to_have_count(4)
         page.locator('#squads select[data-roster-select]').first.select_option(index=1)
@@ -91,12 +107,18 @@ def main():
         expect(page.locator('#season-stats tbody tr')).to_have_count(9)
         page.set_viewport_size({'width': 390, 'height': 844})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        navigate('standings')
+        expect(page.locator('#view-prediction')).not_to_be_visible()
         for code,slug,count in [('LaLiga','esp.1',20),('SerieA','ita.1',20),('Bundesliga','ger.1',18),('Ligue1','fra.1',18),('UCL','uefa.champions',36),('EPL','eng.1',len(ratings))]:
             page.locator('#league').select_option(code)
             expect(page.locator('#standings-source')).to_have_attribute('href','https://www.espn.com/soccer/standings/_/league/'+slug)
             expect(page.locator('#standings-table tbody tr')).to_have_count(count)
+            navigate('tiers')
             expect(page.locator('#elo-tier-board')).to_be_visible()
+            assert page.locator('#league').input_value()==code
+            navigate('standings')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        navigate('prediction')
         page.locator('#home').select_option('AFC Bournemouth')
         page.locator('#away').select_option('Arsenal FC')
         expect(page.locator('#match-crests img.club-crest-image')).to_have_count(2)
@@ -119,6 +141,10 @@ def main():
         page.locator('#absences .position').select_option('mid')
         expect(page.locator('#absences .name')).to_have_value('Test Forward')
         expect(page.locator('#absences .position')).to_have_value('mid')
+        navigate('standings')
+        navigate('prediction')
+        expect(page.locator('#absences .name')).to_have_value('Test Forward')
+        expect(page.locator('#absences .position')).to_have_value('mid')
         with page.expect_request(lambda req: req.url.endswith('/api/predict') and req.method == 'POST') as sent:
             page.locator('#predict').click()
         actual = sent.value.post_data_json['absences'][0]
@@ -132,6 +158,10 @@ def main():
         expect(page.locator('#records tbody tr')).to_have_count(1)
         page.locator('#save').click()
         expect(page.locator('#status')).to_contain_text('已有相同')
+        navigate('records')
+        expect(page.locator('#records tbody tr')).to_have_count(1)
+        navigate('prediction')
+        expect(page.locator('#results')).to_be_visible()
         page.set_viewport_size({'width': 390, 'height': 844})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.locator('#league').select_option('UCL')
@@ -146,6 +176,7 @@ def main():
         page.locator('#predict').click()
         expect(page.locator('#models tbody tr')).to_have_count(6)
         def target_tile():
+            navigate('tiers')
             # A league change replaces the entire board asynchronously. Match the
             # real API team, wait for its league response and for the board to show.
             league = page.locator('#league')
