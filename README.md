@@ -45,6 +45,10 @@ Docker 會在建置時下載固定版資料、訓練與執行整合測試。受�
 
 維基百科刷新可執行 `.venv/bin/python -m pip install beautifulsoup4` 和 `.venv/bin/python wiki_results.py --as-of 2026-12-01`，日期改用要建立快照的日期。檢視文章修訂與最新比分，再重訓並執行測試。建置與網站執行階段直接使用快照，無須安裝解析工具。
 
+### V7.5.4 自動球員名單
+
+選擇兩隊後，優先使用已匯入的授權名單；若沒有名單，從 English Wikipedia 查閱目前一隊名單（CC BY-SA 4.0），附文章修訂來源及日期。僅限當日或未來賽事，不把目前陣容用於歷史回測。支援背號、位置及點選加入缺席情境，不代表已確認先發或傷停；未提供的統計保持空白。來源格式或服務無法辨識時，保留外部連結與手動輸入。伺服器以一小時快取降低請求量；可設定 `MATCHDAY_WIKI_SQUADS=0` 停用。無須新增付費 API 或變更 Neon。
+
 ### ESPN、球員數據與傷停
 
 選定兩隊後，介面會提供 [ESPN 球隊目錄](https://www.espn.com/soccer/teams/_/league/eng.1)。有 `espn_team_id` 的球隊會連到該隊 ESPN 名單。依 [Disney／ESPN 使用條款](https://disneytermsofuse.com/english/)，即時自動擷取需要適用授權。目前提供官方連結與獲授權的離線匯入，部署不需要付費名單服務。

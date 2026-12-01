@@ -87,6 +87,13 @@ class RealDataSmoke(unittest.TestCase):
         earlier = date(2026, 11, 30)
         self.assertEqual(squad_view(roster, 'EPL', 'Arsenal FC', earlier, earlier)['players'], [])
 
+    def test_wiki_roster_parser(self):
+        from wiki_squads import parse_players, roster_date
+        html = '<p>As of 20 November 2026</p><table><tr><th>1</th><td>GK</td><td>ESP</td><td>Example Keeper</td></tr><tr><td>7</td><td>FW</td><td>ENG</td><td>Example Forward (captain)</td></tr></table><h4>Out on loan</h4><table><tr><td>9</td><td>FW</td><td>ENG</td><td>Loan Player</td></tr></table>'
+        players = parse_players(html)
+        self.assertEqual([(p.name, p.position, p.jersey) for p in players], [('Example Keeper', 'gk', 1), ('Example Forward', 'attack', 7)])
+        self.assertEqual(roster_date(html, AS_OF), date(2026, 11, 20))
+
     def test_sources_and_regulation(self):
         epl = research.read_competition('EPL', AS_OF, 2018)
         self.assertEqual(len(epl['sources']), 9)
@@ -166,7 +173,8 @@ class RealDataSmoke(unittest.TestCase):
                 self.assertTrue(result['saved'] and result['fixture_in_snapshot'])
                 self.assertEqual(set(result['models']), MODELS)
                 self.assertEqual(request('POST', '/api/predict', json=payload, headers=headers).status_code, 409)
-                squad = request('GET', '/api/squads', params={k: v for k, v in payload.items() if k != 'save'}).json()
+                with patch.object(app, 'current_roster', return_value=None):
+                    squad = request('GET', '/api/squads', params={k: v for k, v in payload.items() if k != 'save'}).json()
                 self.assertTrue(squad['home']['espn_url'].startswith('https://www.espn.com/'))
                 # Dwight McNeil played for Everton. This is a manual what-if, not an injury claim.
                 absence = {'name': 'Dwight McNeil', 'side': 'home', 'position': 'attack', 'importance': .18, 'availability': 1}

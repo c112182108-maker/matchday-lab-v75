@@ -17,7 +17,7 @@ from wiki_results import overlay as overlay_wikimedia
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.getenv('MATCHDAY_DATA_DIR', ROOT/'data'))
 MODELS=Path(os.getenv('MATCHDAY_MODEL_DIR', ROOT/'models'))
-VERSION='7.5.3'
+VERSION='7.5.4'
 TIMEZONE=ZoneInfo(os.getenv('MATCHDAY_TIMEZONE', 'Asia/Taipei'))
 FEATURES=['home_elo','away_elo','home_gf','home_ga','away_gf','away_ga','home_ppg','away_ppg','home_venue_gf','home_venue_ga','away_venue_gf','away_venue_ga','home_rest','away_rest','home_14d','away_14d','home_n','away_n']
 

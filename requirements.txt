@@ -10,3 +10,5 @@ joblib==1.6.0
 httpx==0.29.0
 psycopg[binary]==3.3.9
 tzdata>=2025.2,<2027
+
+beautifulsoup4==4.13.4
