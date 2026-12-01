@@ -12,6 +12,8 @@ PR #14 的容器與瀏覽器檢查通過。更新已上線至 Matchday Lab 的�
 
 Vercel 的預設建置缺少模型檔。嘗試在建置時訓練並將 18 個產物包入後，公開站可以讀取回測和積分榜，但球隊 API 仍因模型載入失敗回傳 503，無法存取受保護的執行記錄以確認細節。之後試用 API rewrite，確認實際發布只轉送讀取請求，預測 POST 仍進入 Vercel 函式。採用 307 將舊 Vercel 連結導向已驗證的 Matchday Lab Render 站，讓瀏覽器從同一服務載入圖檔和使用 API。 [Vercel 模型打包測試](https://github.com/c112182108-maker/matchday-lab-v75/pull/15) · [API 轉送測試](https://github.com/c112182108-maker/matchday-lab-v75/pull/16) · [Vercel 重新導向說明](https://vercel.com/docs/redirects)
 
+上線檢查確認萬用路徑能導向 API 與圖檔連結，首頁使用獨立的 `/` 規則。 [舊連結導向](https://github.com/c112182108-maker/matchday-lab-v75/pull/17)
+
 ## 7.5.3 新增近期賽果
 
 透過具修訂版本和 CC BY-SA 4.0 標示的維基百科賽果，新增西甲 70 場、義甲 80 場、法甲 63 場。新截止日期為西甲和義甲 2026-11-30、法甲 2026-11-29。重疊比分與比賽日期逐場比對，最新賽果經聯賽官方資料抽查。 [西甲賽報](https://www.laliga.com/es-EG/partido/temporada-2026-2027-laliga-ea-sports-rcd-espanyol-de-barcelona-getafe-cf-14) · [義甲賽報](https://www.legaseriea.it/serie-a/news/lecce-atalanta-1-2-bergamaschi-corsari-al-via-del-mare) · [法甲賽報](https://ligue1.com/fr/articles/l1_article_6146-j12-les-enseignements-du-week-end-ligue-1-2026-2027)
