@@ -65,14 +65,20 @@ function crestMarkup(team, large = false) {
   const item = teamCrests[team];
   const initials = team.split(/\s+/).filter(Boolean).slice(0,3).map(s => Array.from(s)[0]).join('').toUpperCase();
   const fallback = `<span class="crest-fallback" aria-hidden="true">${esc(initials)}</span>`;
-  const image = item?.url && item.url.startsWith('https://commons.wikimedia.org/wiki/Special:FilePath/')
-    ? `<img class="club-crest-image" src="${esc(item.url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" title="${esc(team)} — Wikimedia Commons" />` : '';
+  const image = item?.url && /^\/crests\/[0-9a-f]{24}\.(png|jpg)$/.test(item.url)
+    ? `<img class="club-crest-image" src="${esc(item.url)}" alt="" loading="lazy" decoding="async" title="${esc(team)} — ${esc(item.license)} (Wikimedia Commons)" />` : '';
   return `<span class="club-crest${large?' crest-large':''}${image?' has-image':''}">${fallback}${image}</span>`;
 }
 
 function clubMarkup(team, large = false) {
   return `<span class="club-identity">${crestMarkup(team, large)}<span>${esc(team)}</span></span>`;
 }
+
+document.addEventListener('load', event => {
+  if (event.target instanceof HTMLImageElement && event.target.classList.contains('club-crest-image')) {
+    event.target.parentElement?.classList.add('crest-loaded');
+  }
+}, true);
 
 document.addEventListener('error', event => {
   if (event.target instanceof HTMLImageElement && event.target.classList.contains('club-crest-image')) {

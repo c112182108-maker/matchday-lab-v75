@@ -17,7 +17,16 @@ def main():
         ratings = epl['elo_rankings']
         assert set(epl['crests']) == set(epl['teams'])
         credits = client.get('/api/crest-credits').raise_for_status().json()
-        assert 'FC Bayern München' in credits and credits['FC Bayern München']['source'].startswith('https://commons.wikimedia.org/wiki/File:')
+        assert len(credits['clubs']) >= 5 and credits['total'] == len(credits['clubs']) + len(credits['missing'])
+        for crest in credits['clubs'].values():
+            assert crest['source'].startswith('https://commons.wikimedia.org/wiki/File:')
+            assert crest['license'] and crest['url'].startswith('/crests/')
+            asset = client.get(crest['url']).raise_for_status()
+            assert asset.headers['content-type'].split(';')[0] in ('image/png','image/jpeg')
+            assert asset.content.startswith((b'\\x89PNG\\r\\n\\x1a\\n', b'\\xff\\xd8\\xff'))
+        crest_league = next((code for code in ('EPL','LaLiga','SerieA','Bundesliga','Ligue1','UCL')
+                             if any(client.get('/api/teams',params={'league':code}).raise_for_status().json()['crests'].values())), None)
+        assert crest_league is not None
         assert len(ratings) == len(epl['teams']) and {r['team'] for r in ratings} == set(epl['teams'])
         scored = [r for r in ratings if r['elo'] is not None]
         assert scored and scored[0]['tier'] == 'S'
@@ -102,6 +111,15 @@ def main():
         page.locator('#fixture').select_option(str(ucl_index))
         page.locator('#predict').click()
         expect(page.locator('#models tbody tr')).to_have_count(6)
+        page.locator('#league').select_option(crest_league)
+        crest_image = page.locator('#elo-tier-board img.club-crest-image').first
+        crest_image.scroll_into_view_if_needed()
+        expect(crest_image.locator('..')).to_have_class('club-crest has-image crest-loaded')
+        assert crest_image.evaluate('(img) => img.complete && img.naturalWidth > 0')
+        page.route('**/crests/*', lambda route: route.abort())
+        page.reload(wait_until='domcontentloaded')
+        expect(page.locator('#elo-tier-board .club-crest').first).to_be_visible()
+        expect(page.locator('#elo-tier-board .crest-fallback').first).to_be_visible()
         assert not errors, errors
         browser.close()
     print('Browser passed: six-model comparison, squad links, fixture selection, heatmap, Elo, saving, duplicate and mobile layout')
