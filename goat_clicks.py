@@ -21,6 +21,7 @@ def database():
         raise HTTPException(503, "全球助力資料庫尚未開放")
     import psycopg
     with psycopg.connect(url, connect_timeout=5) as c:
+        c.execute("SELECT pg_advisory_xact_lock(770077)")
         c.execute("CREATE TABLE IF NOT EXISTS v77_goat_totals (player TEXT PRIMARY KEY, total BIGINT NOT NULL DEFAULT 0)")
         c.execute("CREATE TABLE IF NOT EXISTS v77_goat_batches (id UUID PRIMARY KEY, client UUID NOT NULL, player TEXT NOT NULL, count INTEGER NOT NULL, source TEXT NOT NULL, created BIGINT NOT NULL)")
         c.execute("CREATE INDEX IF NOT EXISTS v77_goat_source_time ON v77_goat_batches(source,created)")
@@ -45,7 +46,6 @@ def click(b: Batch, request: Request):
     source = hashlib.sha256((salt + ":" + (request.client.host if request.client else "unknown")).encode()).hexdigest()
     now = int(time.time())
     with database() as c:
-        c.execute("SELECT pg_advisory_xact_lock(770077)")
         old = c.execute("SELECT client,player,count FROM v77_goat_batches WHERE id=%s",(b.batch,)).fetchone()
         if old:
             if old != (b.client,b.player,b.count):
