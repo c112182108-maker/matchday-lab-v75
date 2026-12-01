@@ -99,3 +99,13 @@ class ModerationTests(unittest.TestCase):
             self.assertEqual(api.delete(mute_path,headers=auth).status_code,200)
             self.assertEqual(api.get("/api/banter/admin/mutes",headers=auth).json(),[])
             self.assertEqual(api.post("/api/banter/comments",json={"body":"另一留言"}).status_code,201)
+
+    def test_cloud_requires_database_and_independent_secret(self):
+        with patch.dict(os.environ, {"MATCHDAY_CLOUD":"1","BANTER_SUBMISSIONS_ENABLED":"1","BANTER_ADMIN_TOKEN":"test-token","BANTER_RATE_SECRET":"","BANTER_DATABASE_URL":""}):
+            with self.assertRaises(HTTPException) as e:
+                submit(Comment(body="測試留言"))
+            self.assertEqual(e.exception.status_code,503)
+        with patch.dict(os.environ, {"MATCHDAY_CLOUD":"1","BANTER_SUBMISSIONS_ENABLED":"1","BANTER_ADMIN_TOKEN":"test-token","BANTER_RATE_SECRET":"test-token","BANTER_DATABASE_URL":"postgresql://unused.invalid/test"}):
+            with self.assertRaises(HTTPException) as e:
+                submit(Comment(body="測試留言"))
+            self.assertEqual(e.exception.status_code,503)
