@@ -32,6 +32,20 @@ def request(method, path, **kwargs):
 
 
 class RealDataSmoke(unittest.TestCase):
+    def test_v77_preview_status_and_security_headers(self):
+        env={k:'' for k in ('BANTER_DATABASE_URL','BANTER_ADMIN_TOKEN','BANTER_RATE_SECRET','GOAT_RATE_SECRET','BANTER_SUBMISSIONS_ENABLED','GOAT_CLICKS_ENABLED')}
+        with patch.dict(os.environ,env):
+            r=request('GET','/api/preview-status').raise_for_status()
+            self.assertEqual(r.json()['edition'],'7.7-rc1')
+            self.assertFalse(r.json()['community_configured'])
+            self.assertFalse(r.json()['global_goat_configured'])
+            self.assertEqual(r.headers['cache-control'],'no-store')
+            self.assertEqual(r.headers['x-content-type-options'],'nosniff')
+            self.assertEqual(request('POST','/api/banter/comments',json={'body':'preview test'}).status_code,503)
+            self.assertEqual(request('GET','/api/banter/admin/comments').status_code,403)
+        self.assertEqual(request('GET','/api/health').json()['edition'],'7.7-rc1')
+        self.assertEqual(request('GET','/preview.html').status_code,200)
+
     def test_restored_v55_context_real_matches(self):
         from match_context import match_context
         for league in research.LEAGUES:
