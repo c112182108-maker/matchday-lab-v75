@@ -19,7 +19,10 @@ try:
             page.route("**/api/teams?*",lambda r:r.fulfill(json={"teams":["A","B"]}))
             rows=[("2026-01-01","A","B",2,0),("2026-01-02","B","A",1,1)]
             page.route("**/api/team-intelligence?*",lambda r:r.fulfill(json=summarize_team(rows,"B" if "team=B" in r.request.url else "A")))
-            page.route("**/api/banter/comments",lambda r:r.fulfill(json=[]))
+            page.route("**/api/banter/comments",lambda r:r.fulfill(json=[{"id":1,"body":"球迷測試留言","created":"2026-12-01"}]))
+            page.route("**/api/banter/comments/1/report",lambda r:r.fulfill(status=201,json={"ok":True}))
+            page.route("**/api/banter/admin/comments",lambda r:r.fulfill(json=[{"id":1,"body":"球迷測試留言","state":"approved","created":"2026-12-01","report_count":1,"can_mute":1,"muted_until":None}]))
+            page.route("**/api/banter/admin/comments/1/reports",lambda r:r.fulfill(json=[{"reason":"attack","total":1}]))
             for path in ("learn.html","roles.html","team.html","banter.html","banter-admin.html","goat.html"):
                 page.goto(base+"/"+path)
                 assert page.locator("h1").is_visible(),path
@@ -46,7 +49,18 @@ try:
                     assert svg.evaluate("""s=>{const c=s.querySelector('animateMotion').parentNode;s.setCurrentTime(0);const a=c.getCTM().e;s.setCurrentTime(3);return Math.abs(c.getCTM().e-a)>1}""")
                     page.get_by_role("button",name="重播",exact=True).click()
                     assert not svg.evaluate("(s)=>s.animationsPaused()")
+                if path=="banter-admin.html":
+                    page.locator("#token").fill("test-token")
+                    page.locator("#load").click()
+                    page.get_by_role("button",name="查看檢舉原因").click()
+                    page.get_by_text("人身攻擊 1 則",exact=True).wait_for()
+                    assert page.get_by_role("button",name="禁言24小時").is_visible()
+                    page.locator("#logout").click()
+                    assert page.locator("#list article").count()==0
                 if path=="banter.html":
+                    page.locator("#publicComments select").select_option("attack")
+                    page.locator("#publicComments button").click()
+                    page.get_by_text("已送交站長審查",exact=True).wait_for()
                     page.locator("#m").click()
                     assert "梅西" in page.locator("#vote").inner_text()
                     assert page.locator("#xi select").count()==11
@@ -91,7 +105,15 @@ try:
                     page.locator("#lessonAnswers button").first.click()
                     assert "答對了" in page.locator("#lessonFeedback").inner_text()
                     page.locator("#lessonNext").click()
-                    assert "2 / 8" in page.locator("#lessonQuestion").inner_text()
+                    assert "2 / 12" in page.locator("#lessonQuestion").inner_text()
+                    page.locator("#compareA").select_option("val")
+                    page.locator("#compareB").select_option("arda")
+                    page.locator("#comparePosition").select_option("RB")
+                    assert page.locator("#positionCompare article").count()==1
+                    assert "公開角色證據" in page.locator("#positionCompare").inner_text()
+                    assert "N/A" in page.locator("#positionCompare").inner_text()
+                    page.locator("#comparePosition").select_option("")
+                    assert page.locator("#positionCompare article").count()==8
                     page.locator("#player").select_option("kimmich")
                     page.locator("#position").select_option("RB")
                     assert "公開證據" in page.locator("#positionFit").inner_text()
