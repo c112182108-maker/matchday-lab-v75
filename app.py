@@ -387,5 +387,7 @@ def team_intelligence(league: str, team: str, limit: int = Query(20, ge=1, le=10
 
 from banter_store import router as banter_router
 app.include_router(banter_router)
+from goat_clicks import router as goat_router
+app.include_router(goat_router)
 
 app.mount('/', StaticFiles(directory=ROOT / 'static', html=True), name='site')
