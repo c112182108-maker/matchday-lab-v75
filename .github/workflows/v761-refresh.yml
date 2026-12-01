@@ -1,0 +1,34 @@
+name: V7.6.1 refresh
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 20 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: v761-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.event_name == 'schedule' || github.ref == 'refs/heads/feature/v761-auto-update'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/v761-auto-update
+      - run: docker build --build-arg MATCHDAY_AS_OF="$(TZ=Asia/Taipei date +%F)" -t matchday-refresh .
+      - run: |
+          docker run -d --name matchday -p 10000:10000 matchday-refresh
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:10000/api/ready > ready.json; then break; fi
+            sleep 2
+          done
+          python -c 'import json; assert len(json.load(open("ready.json"))["trained"]) == 6'
+          curl -fsS http://localhost:10000/api/update-status
+      - name: Deploy only after successful checks
+        env:
+          HOOK: ${{ secrets.V761_RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "Deployment hook not configured; validation only"; exit 0; fi
+          curl --fail --silent --show-error --max-time 30 -X POST "$HOOK" >/dev/null
