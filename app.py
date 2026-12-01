@@ -116,6 +116,15 @@ def health():
             'today': now.isoformat(), 'last_predictable_date': (now + timedelta(days=90)).isoformat()}
 
 
+@app.get('/api/update-status')
+def update_status():
+    reports = {}
+    for league in ready_leagues():
+        report = report_for(league)
+        reports[league] = {k: report.get(k) for k in ('as_of', 'serving_data_end', 'serving_matches', 'live_source')}
+    return {'edition': '7.6.1', 'checked_at': datetime.now(timezone.utc).isoformat(),
+            'leagues': reports, 'injury_feed': 'unavailable', 'roster_policy': 'on-demand source lookup'}
+
 @app.get('/api/ready')
 def ready():
     status = health()

@@ -77,9 +77,10 @@ function crestMarkup(team, large = false, local = teamCrests[team]) {
   const fallback = `<span class="crest-fallback" aria-hidden="true">${esc(initials)}</span>`;
   const localUrl = local?.url && /^\/crests\/[0-9a-f]{24}\.(png|jpg)$/.test(local.url) ? local.url : '';
   const remote = item?.source === 'ESPN' && /^https:\/\/a[1-5]?\.espncdn\.com\/i\/teamlogos\/soccer\//.test(item.url);
-  const url = remote ? item.url : localUrl;
+  const url = localUrl || (remote ? item.url : '');
+  const useRemote = !localUrl && remote;
   const credit = localCrestCredit(local);
-  const image = url ? `<img class="club-crest-image" src="${esc(url)}" alt="" loading="${large ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" data-local="${esc(remote ? localUrl : '')}" data-local-credit="${esc(credit)}" title="${esc(team)} — ${remote ? 'ESPN' : esc(credit)}" />` : '';
+  const image = url ? `<img class="club-crest-image" src="${esc(url)}" alt="" loading="${large ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" data-local="" data-local-credit="${esc(credit)}" title="${esc(team)} — ${useRemote ? 'ESPN' : esc(credit)}" />` : '';
   return `<span data-crest-team="${esc(team)}" class="club-crest${large?' crest-large':''}${image?' has-image':''}">${fallback}${image}</span>`;
 }
 
@@ -173,6 +174,7 @@ async function loadTeams() {
   $('fixture-label').hidden = true;
   for (const id of ['home', 'away', 'squads', 'absences']) $(id).replaceChildren();
   syncButtons();
+  renderTactics();
   try {
     const data = await api('/api/teams?league=' + encodeURIComponent($('league').value));
     if (requestId !== generation) return;
@@ -395,14 +397,16 @@ async function loadSquads() {
   rosterLoading = false;
   $('squads').replaceChildren();
   const match = selection();
-  if (!report || !match.home || match.home === match.away || !match.match_date) return;
-  rosterLoading = true;
+  rosterLoading = Boolean(report && match.home && match.away && match.home !== match.away && match.match_date);
+  renderTactics();
+  if (!rosterLoading) return;
   $('squads').textContent = '正在載入球員名單…';
   try {
     const sides = await api('/api/squads?' + new URLSearchParams(match));
     if (requestId !== squadGeneration) return;
     rosterSides = sides;
     rosterLoading = false;
+    renderTactics();
     for (const row of $('absences').children) syncAbsencePlayer(row, row.querySelector('.name').value, row.querySelector('.position').value);
     syncButtons();
     $('squads').innerHTML = Object.entries(sides).map(([side, s]) => {
@@ -421,6 +425,7 @@ async function loadSquads() {
   } catch (err) {
     if (requestId === squadGeneration) {
       rosterLoading = false;
+      renderTactics();
       $('squads').textContent = err.message;
       for (const row of $('absences').children) syncAbsencePlayer(row, row.querySelector('.name').value, row.querySelector('.position').value);
       syncButtons();
@@ -528,7 +533,21 @@ async function loadRecords() {
   }
 }
 
+function renderTactics() {
+  tacticalBoard.update(selection(), rosterSides, rosterLoading);
+}
+
+$('tactics-match').onclick = () => {
+  showView('prediction');
+  $('home').focus();
+};
+$('open-tactics').onclick = () => {
+  showView('tactics');
+  $('page-title').focus({preventScroll: true});
+};
+
 const viewDescriptions = {
+  tactics: '點選位置編排主客隊。此處為手動戰術草稿，正式預測沿用原模型。',
   prediction: '選隊、傷停與比分分析集中在同一頁。',
   standings: '查看所選聯賽的積分排名及資料日期。',
   tiers: '比較理論 Elo 分級及自己的球隊分級。',
@@ -544,19 +563,15 @@ function showView(view, scroll = true) {
     else button.removeAttribute('aria-current');
   }
   $('page-title').textContent = selected.textContent;
-  $('nav-current').textContent = selected.textContent;
   $('page-description').textContent = viewDescriptions[view];
-  $('nav-toggle').setAttribute('aria-expanded','false');
+  if (view === 'tactics') renderTactics();
   if (scroll) window.scrollTo(0,0);
 }
-$('nav-toggle').onclick = () => {
-  const open = $('nav-toggle').getAttribute('aria-expanded') === 'true';
-  $('nav-toggle').setAttribute('aria-expanded', String(!open));
-};
 for (const button of document.querySelectorAll('.nav-button')) {
   button.onclick = () => showView(button.dataset.view);
 }
-showView('prediction', false);
+const initialView = new URLSearchParams(location.search).get('view');
+showView(initialView === 'tactics' ? 'tactics' : 'prediction', false);
 $('league').onchange = loadTeams;
 for (const id of ['home', 'away', 'date']) $(id).onchange = () => changeMatch();
 $('fixture').onchange = () => {
