@@ -3,6 +3,11 @@
   "framework": "fastapi",
   "redirects": [
     {
+      "source": "/",
+      "destination": "https://matchday-lab-v75-research.onrender.com/",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "destination": "https://matchday-lab-v75-research.onrender.com/:path*",
       "permanent": false
