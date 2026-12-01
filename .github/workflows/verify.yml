@@ -9,6 +9,18 @@ permissions:
   contents: read
 
 jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t matchday-lab-v75:ci .
+      - name: Verify the deployment image starts
+        run: |
+          docker run -d --name matchday-ci --memory 512m -p 127.0.0.1:3101:10000 matchday-lab-v75:ci
+          trap 'docker rm -f matchday-ci' EXIT
+          curl --fail --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:3101/api/ready \
+            | jq --exit-status '(.trained | length) == 6'
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15

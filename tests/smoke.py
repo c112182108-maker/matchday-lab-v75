@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import app
 from history_data import club_key
 from openliga import overlay
+from wiki_results import overlay as overlay_wikimedia
 import research
 from squad_data import Squad, normalize_espn_roster, squad_view
 
@@ -31,6 +32,24 @@ def request(method, path, **kwargs):
 
 
 class RealDataSmoke(unittest.TestCase):
+    def test_wikimedia_results_overlay(self):
+        evidence = {
+            'LaLiga': (date(2026,11,30), 'Espanyol', 'Getafe', 0, 0),
+            'SerieA': (date(2026,11,30), 'US Lecce', 'Atalanta', 1, 2),
+            'Ligue1': (date(2026,11,29), 'Toulouse FC', 'Stade Rennais FC 1901', 3, 2),
+        }
+        for league,(day, home, away, hg, ag) in evidence.items():
+            initial = research.read_competition(league, AS_OF, 2018)
+            result = overlay_wikimedia(initial, league, AS_OF)
+            indexed = {(d,club_key(h),club_key(a)):(x,y) for d,h,a,x,y in result['rows']}
+            self.assertEqual(indexed[(day,club_key(home),club_key(away))], (hg,ag))
+            self.assertEqual(len(indexed), len(result['rows']))
+            self.assertEqual(result['live_source']['license'], 'CC-BY-SA-4.0')
+            self.assertGreater(result['live_source']['additional_results'], 0)
+            self.assertTrue(all(indexed[(d,club_key(h),club_key(a))]==(x,y) for d,h,a,x,y in initial['rows']))
+            replay = overlay_wikimedia(initial, league, day)
+            self.assertTrue(all(d < day for d,*_ in replay['rows']))
+
     def test_current_season_overlay(self):
         evidence = {
             'EPL': (date(2026, 11, 29), 'Arsenal', 'Manchester City', 2, 2),

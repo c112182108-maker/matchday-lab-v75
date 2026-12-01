@@ -2,6 +2,12 @@
 
 截至 2026-12-01（台北時間），基準提交為 `7a2c85f81f9816a5ebaf939cae242381480ce327`。所有程式、測試與部署設定都在 `matchday-lab-v75`。
 
+## 7.5.3 新增近期賽果
+
+透過具修訂版本和 CC BY-SA 4.0 標示的維基百科賽果，新增西甲 70 場、義甲 80 場、法甲 63 場。新截止日期為西甲和義甲 2026-11-30、法甲 2026-11-29。重疊比分與比賽日期逐場比對，最新賽果經聯賽官方資料抽查。 [西甲賽報](https://www.laliga.com/es-EG/partido/temporada-2026-2027-laliga-ea-sports-rcd-espanyol-de-barcelona-getafe-cf-14) · [義甲賽報](https://www.legaseriea.it/serie-a/news/lecce-atalanta-1-2-bergamaschi-corsari-al-via-del-mare) · [法甲賽報](https://ligue1.com/fr/articles/l1_article_6146-j12-les-enseignements-du-week-end-ligue-1-2026-2027)
+
+部署訓練涵蓋 16,092 場真實賽果，獨立回測沿用固定歷史資料。資料來源有明確取樣時間，更新時需檢視來源版本及衝突後重新部署。
+
 ## 7.5.2 近期資料補充
 
 | 賽事 | 新增實際賽果 | 預測資料截至 |
@@ -43,6 +49,6 @@
 
 ## 尚待補足
 
-- 西甲、義甲與法甲的預測賽果資料更新到 2026-09-20，目前沒有接入符合授權條件的本季補充來源。法甲 2019/20 賽季提前結束。2025/26 Nantes–Toulouse 中止且來源無最終 90 分鐘比分，未列入訓練。 [法甲公告](https://ligue1.com/fr/articles/l1_article_5119-j34-nantes-toulouse-definitivement-arrete)
+- 法甲 2019/20 賽季提前結束。2025/26 Nantes–Toulouse 中止且來源無最終 90 分鐘比分，未列入訓練。 [法甲公告](https://ligue1.com/fr/articles/l1_article_5119-j34-nantes-toulouse-definitivement-arrete)
 - 目前無適用於此部署的 ESPN 自動擷取授權，亦無已驗證可免費公開發布的全面傷停資料。介面允許操作員匯入有權使用的名單、能力統計和傷停來源。歷史球員與傷停沒有足夠資料可訓練、校準及回測，因此缺席調整只做獨立情境分析。 [Disney／ESPN 條款](https://disneytermsofuse.com/english/)
 - 這次驗證到本機容器。正式網址須在獨立 Render 與 Neon 帳戶資源中配置。免費政策及限制以各平台公告為準。 [Render Free](https://render.com/docs/free) · [Neon Free](https://neon.com/pricing)

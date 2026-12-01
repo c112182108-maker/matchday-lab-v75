@@ -11,12 +11,13 @@ from scipy.optimize import minimize
 from scipy.special import gammaln, softmax
 import joblib
 from history_data import LEAGUES, atomic_write, club_key, club_name, download, valid_score
-from openliga import overlay
+from openliga import overlay as overlay_openliga
+from wiki_results import overlay as overlay_wikimedia
 
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.getenv('MATCHDAY_DATA_DIR', ROOT/'data'))
 MODELS=Path(os.getenv('MATCHDAY_MODEL_DIR', ROOT/'models'))
-VERSION='7.5.2'
+VERSION='7.5.3'
 TIMEZONE=ZoneInfo(os.getenv('MATCHDAY_TIMEZONE', 'Asia/Taipei'))
 FEATURES=['home_elo','away_elo','home_gf','home_ga','away_gf','away_ga','home_ppg','away_ppg','home_venue_gf','home_venue_ga','away_venue_gf','away_venue_ga','home_rest','away_rest','home_14d','away_14d','home_n','away_n']
 
@@ -328,7 +329,7 @@ def main():
     p.add_argument('--years',type=int,choices=range(5,11),default=8,help='completed seasons plus available current-season results')
     p.add_argument('--as-of',type=date.fromisoformat,default=today,help='exclude this day and later from all features and results')
     p.add_argument('--include-local',action='store_true',help='include operator-authorized CSVs')
-    p.add_argument('--baseline-only',action='store_true',help='build without the supplemental OpenLigaDB season cache')
+    p.add_argument('--baseline-only',action='store_true',help='build without supplemental serving-season caches')
     args=p.parse_args()
     current=args.as_of.year-(args.as_of.month<7)
     leagues=list(LEAGUES) if args.league=='all' else [args.league]
@@ -342,7 +343,9 @@ def main():
         failed=[]
         competitions={c:read_competition(c,args.as_of,current-args.years,args.include_local) for c in LEAGUES}
         try:
-            serving=competitions if args.baseline_only else {c:overlay(data,c,args.as_of) for c,data in competitions.items()}
+            serving=competitions if args.baseline_only else {
+                c:overlay_wikimedia(overlay_openliga(data,c,args.as_of),c,args.as_of) for c,data in competitions.items()
+            }
         except (ValueError, OSError, KeyError) as exc:
             p.exit(1,f'{exc}\n')
         for l in leagues:
