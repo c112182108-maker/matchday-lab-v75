@@ -394,7 +394,7 @@ app.include_router(goat_router)
 def preview_status():
     # Configuration only: never disclose secret values or claim a DB connection has passed.
     storage = bool(os.getenv("BANTER_DATABASE_URL"))
-    moderation = bool(os.getenv("BANTER_ADMIN_TOKEN") and os.getenv("BANTER_RATE_SECRET"))
+    moderation = bool(os.getenv("BANTER_ADMIN_TOKEN") and os.getenv("BANTER_RATE_SECRET") and os.getenv("BANTER_ADMIN_TOKEN") != os.getenv("BANTER_RATE_SECRET"))
     return {"edition":"7.7-rc1","preview":True,
             "community_configured":storage and moderation and os.getenv("BANTER_SUBMISSIONS_ENABLED")=="1",
             "global_goat_configured":storage and bool(os.getenv("GOAT_RATE_SECRET")) and os.getenv("GOAT_CLICKS_ENABLED")=="1",
