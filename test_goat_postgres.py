@@ -53,6 +53,8 @@ class GoatIntegration(unittest.TestCase):
         with db() as c:
             c.execute("DELETE FROM comments")
             c.execute("DELETE FROM v77_banter_events")
+            for table in ("v77_banter_authors","v77_banter_reports","v77_banter_mutes"):
+                c.execute("DELETE FROM "+table)
         with patch.dict(os.environ, {"BANTER_ADMIN_TOKEN":"ci-moderator","BANTER_SUBMISSIONS_ENABLED":"1"}):
             auth={"Authorization":"Bearer ci-moderator"}
             self.assertEqual(api.post("/api/banter/comments",json={"body":"球技討論"}).status_code,201)
@@ -63,6 +65,13 @@ class GoatIntegration(unittest.TestCase):
             path="/api/banter/admin/comments/"+str(rows[0]["id"])
             self.assertEqual(api.post(path+"/approve",headers=auth).status_code,200)
             self.assertEqual(len(api.get("/api/banter/comments").json()),1)
+            report_path="/api/banter/comments/"+str(rows[0]["id"])+"/report"
+            self.assertEqual(api.post(report_path,json={"reason":"attack"}).status_code,201)
+            self.assertEqual(api.post(report_path,json={"reason":"attack"}).status_code,409)
+            self.assertEqual(api.post(path+"/mute").status_code,403)
+            self.assertEqual(api.post(path+"/mute",headers=auth).status_code,200)
+            self.assertEqual(api.post("/api/banter/comments",json={"body":"禁言測試"}).status_code,403)
+            self.assertEqual(api.post(path+"/unmute",headers=auth).status_code,200)
             self.assertEqual(api.delete(path,headers=auth).status_code,200)
             self.assertEqual(api.get("/api/banter/comments").json(),[])
             self.assertEqual(api.post("/api/banter/comments",json={"body":"球技討論"}).status_code,409)
