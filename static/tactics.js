@@ -32,16 +32,22 @@ const tacticalBoard = (() => {
     const draft = drafts[side];
     const squad = squads[side];
     const players = squad?.players || [];
+    const availability = squad?.availability || [];
+    const reported = name => availability.find(item => item.name === name);
     const lines = positions(draft.formation);
     const roles = lines.flat();
     let index = 0;
     const field = lines.map(row => '<div class="pitch-row">' + row.map(role => {
       const slot = index++;
       const name = draft.players[slot];
+      const report = reported(name);
       return `<button type="button" class="pitch-slot" data-slot="${slot}" aria-pressed="${slot === draft.active}"
-        aria-label="${esc(role)}，${esc(name || '空位')}"><span>${esc(role)}</span>${name ? '<b>' + esc(name) + '</b>' : ''}</button>`;
+        aria-label="${esc(role)}，${esc(name || '空位')}"><span>${esc(role)}</span>${name ? '<b>' + esc(name) + '</b>' : ''}${report ? '<span class="tactical-availability">' + esc(statusLabels[report.status] || report.status) + '</span>' : ''}</button>`;
     }).join('') + '</div>').join('');
     const selected = draft.players[draft.active];
+    const player = players.find(p => p.name === selected);
+    const report = reported(selected);
+    const card = player ? `<div class="tactical-player-card" data-player-card><strong>${esc(player.name)}</strong><p>背號 ${esc(player.jersey)} · ${esc(positionLabels[player.position] || player.position)}</p><p>出場分鐘：${esc(player.minutes)} · 進球：${esc(player.goals)} · 助攻：${esc(player.assists)}</p><p>${report ? esc(statusLabels[report.status] || report.status) + ' · ' + link(report.source_url, report.reported_on || '來源') : '本場無可核對的缺席報告；不代表確認可出賽。'}</p><button type="button" class="secondary" data-tactical-absence>加入缺席預測情境</button></div>` : '';
     const options = players.map(p => {
       const occupied = draft.players.includes(p.name) && p.name !== selected;
       return `<option value="${esc(p.name)}" ${p.name === selected ? 'selected' : ''} ${occupied ? 'disabled' : ''}>${esc(p.name)}${occupied ? '（已上場）' : ''}</option>`;
@@ -59,7 +65,7 @@ const tacticalBoard = (() => {
         ${field}
       </div>
       <label>${esc(roles[draft.active])} · 安排球員<select data-player ${!players.length ? 'disabled' : ''}><option value="">空位</option>${options}</select></label>
-      <small>${info}</small></section>`;
+      ${card}<small>${info}</small></section>`;
   }
 
   const boards = document.getElementById('tactics-boards');
@@ -90,6 +96,19 @@ const tacticalBoard = (() => {
     boards.querySelector('[data-side="' + side + '"] ' + selector).focus({preventScroll: true});
   }
   boards.addEventListener('click', event => {
+    const add = event.target.closest('[data-tactical-absence]');
+    if (add) {
+      const side = add.closest('[data-side]').dataset.side;
+      const name = drafts[side].players[drafts[side].active];
+      const p = squads[side]?.players?.find(player => player.name === name);
+      const report = squads[side]?.availability?.find(item => item.name === name);
+      if (p) {
+        addAbsence({name:p.name, position:p.position, side, status:report?.status});
+        showView('prediction');
+        document.getElementById('absences').scrollIntoView({block:'center'});
+      }
+      return;
+    }
     const button = event.target.closest('[data-slot]');
     if (!button) return;
     const side = button.closest('[data-side]').dataset.side;
