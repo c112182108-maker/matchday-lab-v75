@@ -23,6 +23,8 @@ let tierRows = [];
 let teamCrests = Object.create(null);
 let espnCrests = Object.create(null);
 let standingsGeneration = 0;
+const standingsCache = new Map();
+const standingsCodes = {EPL:'eng.1',LaLiga:'esp.1',SerieA:'ita.1',Bundesliga:'ger.1',Ligue1:'fra.1',UCL:'uefa.champions'};
 let tierLeague = '';
 
 function link(url, text) {
@@ -71,7 +73,7 @@ function crestMarkup(team, large = false) {
   const localUrl = local?.url && /^\/crests\/[0-9a-f]{24}\.(png|jpg)$/.test(local.url) ? local.url : '';
   const remote = item?.source === 'ESPN' && /^https:\/\/a[1-5]?\.espncdn\.com\/i\/teamlogos\/soccer\//.test(item.url);
   const url = remote ? item.url : localUrl;
-  const image = url ? `<img class="club-crest-image" src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-local="${esc(remote ? localUrl : '')}" title="${esc(team)} — ${remote ? 'ESPN' : 'Wikimedia Commons'}" />` : '';
+  const image = url ? `<img class="club-crest-image" src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-local="${esc(remote ? localUrl : '')}" title="${esc(team)} — ${remote ? 'ESPN' : local?.source === 'user supplied' ? '使用者提供' : 'Wikimedia Commons'}" />` : '';
   return `<span data-crest-team="${esc(team)}" class="club-crest${large?' crest-large':''}${image?' has-image':''}">${fallback}${image}</span>`;
 }
 
@@ -154,7 +156,8 @@ async function loadTeams() {
   ++standingsGeneration;
   $('standings-status').textContent = '載入排名…';
   $('standings-table').replaceChildren();
-  $('standings-source').removeAttribute('href');
+  $('standings-source').href = 'https://www.espn.com/soccer/standings/_/league/' + standingsCodes[$('league').value];
+  loadStandings();
   $('match-crests').replaceChildren();
   report = null;
   pending = true;
@@ -181,8 +184,8 @@ async function loadTeams() {
     notice(`預測資料截至 ${dataEnd}｜${matchCount.toLocaleString()} 場已完成｜${report.selected} 為驗證集選定模型${age > 14 ? `｜賽果快照距今 ${age} 天` : ''}`);
     renderBacktest();
     loadTiers(data);
-    loadStandings();
     loadSquads();
+    if (standingsCache.has($('league').value)) renderStandings(standingsCache.get($('league').value));
   } catch (err) {
     if (requestId === generation) notice(err.message, true);
   } finally {
@@ -193,29 +196,35 @@ async function loadTeams() {
   }
 }
 
+function renderStandings(data) {
+  $('standings-source').href = data.source_url;
+  $('standings-status').textContent = data.live
+    ? 'ESPN · 取得時間 ' + new Date(data.retrieved_at).toLocaleString('zh-TW') + ' · ' + data.note
+    : '資料截至 ' + (data.data_end || '未知') + ' · ' + data.note;
+  const before = JSON.stringify(espnCrests);
+  espnCrests = Object.assign(Object.create(null), data.logos || {});
+  if (JSON.stringify(espnCrests) !== before) {
+    for (const node of document.querySelectorAll('[data-crest-team]')) {
+      node.outerHTML = crestMarkup(node.dataset.crestTeam, node.classList.contains('crest-large'));
+    }
+  }
+  $('standings-table').innerHTML = data.groups.length ? data.groups.map(g => '<h3>'+esc(g.name)+'</h3>'+table(
+    ['排名','球隊','場','勝','和','負','進','失','淨勝','積分'],
+    g.rows.map(r=>[r.rank,r.team,r.played,r.wins,r.draws,r.losses,r.gf,r.ga,r.gd,r.points]))).join('') : '<p>目前無可核對的排名資料，請使用上方來源連結。</p>';
+}
 async function loadStandings() {
   const league = $('league').value;
-  if (!report || !league) return;
+  if (!standingsCodes[league]) return;
   const id = ++standingsGeneration;
+  if (standingsCache.has(league)) renderStandings(standingsCache.get(league));
   try {
     const data = await api('/api/standings?league=' + encodeURIComponent(league));
     if (id !== standingsGeneration || league !== $('league').value) return;
-    $('standings-source').href = data.source_url;
-    $('standings-status').textContent = data.live
-      ? 'ESPN · 取得時間 ' + new Date(data.retrieved_at).toLocaleString('zh-TW') + ' · ' + data.note
-      : '資料截至 ' + (data.data_end || '未知') + ' · ' + data.note;
-    const before = JSON.stringify(espnCrests);
-    espnCrests = Object.assign(Object.create(null), data.logos || {});
-    if (JSON.stringify(espnCrests) !== before) {
-      for (const node of document.querySelectorAll('[data-crest-team]')) {
-        node.outerHTML = crestMarkup(node.dataset.crestTeam, node.classList.contains('crest-large'));
-      }
-    }
-    $('standings-table').innerHTML = data.groups.map(g => '<h3>'+esc(g.name)+'</h3>'+table(
-      ['排名','球隊','場','勝','和','負','進','失','淨勝','積分'],
-      g.rows.map(r=>[r.rank,r.team,r.played,r.wins,r.draws,r.losses,r.gf,r.ga,r.gd,r.points]))).join('');
+    if (data.league !== league) throw Error('聯賽資料不符');
+    standingsCache.set(league,data);
+    renderStandings(data);
   } catch (err) {
-    if (id === standingsGeneration) $('standings-status').textContent = '排名暫時無法更新：'+err.message;
+    if (id === standingsGeneration) $('standings-status').textContent = '排名暫時無法更新：'+err.message+(standingsCache.has(league)?'（保留前次結果）':'；請使用上方來源連結或按更新排名。');
   }
 }
 
@@ -525,6 +534,6 @@ $('tier-reset').onclick = () => {
 };
 $('records-btn').onclick = loadRecords;
 $('standings-refresh').onclick = loadStandings;
-setInterval(() => { if (!document.hidden && report) loadStandings(); }, 300000);
+setInterval(() => { if (!document.hidden) loadStandings(); }, 300000);
 load();
 loadRecords();

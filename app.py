@@ -21,7 +21,7 @@ from records_store import StoreUnavailable, open_store
 from research import DATA, LEAGUES, MODELS, ROOT, TIMEZONE, VERSION, congestion, distributions, features, history, matrix, summarize
 from squad_data import Name, Position, load_squads, squad_view
 from wiki_squads import current_roster
-from standings import view as standings_view
+from standings import view as standings_view, standings_input
 
 app = FastAPI(title='Matchday Lab Research', version=VERSION)
 DB = DATA / 'predictions.sqlite3'
@@ -153,13 +153,14 @@ def teams(league: str):
 
 @app.get('/api/standings')
 def standings(league: str):
-    return standings_view(league, model(league), today())
+    report = report_for(league)
+    return standings_view(league, standings_input(league, report['serving_data_end']), today())
 
 
 @app.get('/api/crest-credits')
 def crest_credits():
-    from crests import manifest
-    return manifest()
+    from crests import combined_manifest
+    return combined_manifest()
 
 
 @app.get('/api/backtest')
