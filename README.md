@@ -81,7 +81,7 @@ Docker 會在建置時下載固定版資料、訓練與執行整合測試。受�
 
 Render Free 有閒置休眠、冷啟動、每 workspace 每月 750 免費 instance-hours 及資源用量限制。Neon Free 也有運算、儲存與流量配額。在各供應商使用免費方案及免費配額，超過配額時維持免費並接受暫停或限流。
 
-目前的 Vercel 網址提供介面與隊徽，`vercel.json` 把同網域的 `/api/*` 轉送至本專案的獨立 Render 服務。Docker 建置負責下載資料、訓練模型和驗證圖檔。有新版本時，先部署 Render 並確認 `/api/ready` 回傳 6 個賽事，再更新 Vercel 並檢查球隊選擇、預測和積分榜。自建分支可把轉送目的地改成該分支自己的 Render 網址。 [Vercel 轉送規則](https://vercel.com/docs/rewrites#rewrites-to-external-origins)
+公開網站、隊徽和 API 均由 Matchday Lab 的獨立 Render 服務提供。已連接 GitHub 的 Vercel 網址透過 `vercel.json` 以 307 將舊連結導向該服務。新版本部署至 Render 後，確認 `/api/ready` 回傳 6 個賽事，再檢查球隊選擇、預測和積分榜。使用 API 的客戶端請直接使用 Render 網址。 [Matchday Lab 公開站](https://matchday-lab-v75-research.onrender.com/) · [Vercel 重新導向說明](https://vercel.com/docs/redirects)
 
 ## 測試
 
