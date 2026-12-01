@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Matchday Lab Research | V7.5</title>
-  <link rel="stylesheet" href="/style.css">
-  <script defer src="/dashboard.js?v=7.5.6"></script>
+  <link rel="stylesheet" href="/style.css?v=7.5.7">
+  <script defer src="/dashboard.js?v=7.5.7"></script>
 </head>
 <body>
   <header><div class="shell masthead"><strong>Matchday Lab</strong><small>Research / V7.5</small></div></header>
@@ -28,6 +28,19 @@
       </div>
       <label id="token-label" hidden>管理員權杖（寫入用）<input id="record-token" type="password" autocomplete="off"></label>
       <p id="status" class="notice" role="status">載入模型狀態…</p>
+    </section>
+
+    <section id="tier-section" hidden>
+      <h2>球隊實力 Tier List</h2>
+      <p id="tier-context"></p>
+      <div class="tier-grid">
+        <div><h3>理論 Elo Tier List</h3><div id="elo-tier-board" aria-label="理論 Elo 分級"></div></div>
+        <div><h3>我的 Tier List</h3><div id="personal-tier-board" aria-label="個人分級"></div></div>
+      </div>
+      <div class="actions"><button id="tier-copy" class="secondary" type="button">以 Elo 分級為起點</button><button id="tier-reset" class="secondary" type="button">清除個人分級</button></div>
+      <p id="tier-save-status" role="status"></p>
+      <details id="tier-edit"><summary>編輯我的分級（S–E）</summary><div id="tier-editor" class="tier-editor"></div></details>
+      <p><small>不同聯賽的 Elo 各自計算，不宜直接跨聯賽比較。個人分級僅供主觀比較，不改變比分預測。</small></p>
     </section>
 
     <div id="results" hidden>
