@@ -46,6 +46,10 @@ try:
                     page.locator("#ronaldo").click()
                     assert "梅西 1" in page.locator("#personal").inner_text()
                     assert "C羅 1" in page.locator("#personal").inner_text()
+                    page.locator("#volume").fill("0.2")
+                    page.reload()
+                    assert page.locator("#mute").is_checked()
+                    assert float(page.locator("#volume").input_value())==0.2
                 if path=="roles.html":
                     assert page.locator("#out article").count()==42
                     for button in page.locator("#out article .role-play").all():
