@@ -186,7 +186,7 @@ function addAbsence(prefill = {}) {
   row.innerHTML = `<label>球隊<select class="side"><option value="home">主隊</option><option value="away">客隊</option></select></label>
     <label>球員姓名<select class="name" aria-label="球員姓名"></select><small class="roster-note"></small></label>
     <label class="manual-label" hidden>其他球員姓名<input class="manual-name" maxlength="100"></label>
-    <label>位置<select class="position">${Object.entries(positionLabels).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+    <label>位置（可自行調整）<select class="position">${Object.entries(positionLabels).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
     <label>情境權重<select class="importance"><option value=".18">核心主力</option><option value=".10">固定先發</option><option value=".05" selected>輪換</option><option value=".02">替補</option></select></label>
     <label>缺席狀態<select class="availability"><option value="1">缺席</option><option value=".5">存疑</option></select></label>
     <button class="secondary" type="button">移除</button>`;

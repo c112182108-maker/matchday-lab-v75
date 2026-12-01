@@ -53,10 +53,14 @@ def main():
         expect(page.locator('#absences .name')).to_have_value('')
         page.locator('#absences select.name').select_option('Test Forward')
         expect(page.locator('#absences .position')).to_have_value('attack')
+        # A versatile player may occupy a different role in this match.
+        page.locator('#absences .position').select_option('mid')
+        expect(page.locator('#absences .name')).to_have_value('Test Forward')
+        expect(page.locator('#absences .position')).to_have_value('mid')
         with page.expect_request(lambda req: req.url.endswith('/api/predict') and req.method == 'POST') as sent:
             page.locator('#predict').click()
         actual = sent.value.post_data_json['absences'][0]
-        assert (actual['name'], actual['side'], actual['position']) == ('Test Forward', 'away', 'attack'), actual
+        assert (actual['name'], actual['side'], actual['position']) == ('Test Forward', 'away', 'mid'), actual
         expect(page.locator('#results')).to_be_visible()
         page.locator('#clear').click()
         if token:
