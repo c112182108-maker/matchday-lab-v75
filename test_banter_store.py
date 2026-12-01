@@ -75,3 +75,27 @@ class ModerationTests(unittest.TestCase):
             self.assertEqual(api.post("/api/banter/comments",json={"body":"另一觀點"}).status_code,201)
             self.assertEqual(api.delete(admin,headers=auth).status_code,200)
             self.assertEqual(api.post(public,json={"reason":"attack"}).status_code,404)
+
+    def test_mute_revocation_after_comment_deletion(self):
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from banter_store import router
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, {"BANTER_DB_PATH":d+"/comments.db","BANTER_ADMIN_TOKEN":"test-token","BANTER_SUBMISSIONS_ENABLED":"1","BANTER_DATABASE_URL":""}):
+            app=FastAPI()
+            app.include_router(router)
+            api=TestClient(app)
+            auth={"Authorization":"Bearer test-token"}
+            self.assertEqual(api.post("/api/banter/comments",json={"body":"測試留言"}).status_code,201)
+            i=api.get("/api/banter/admin/comments",headers=auth).json()[0]["id"]
+            path=f"/api/banter/admin/comments/{i}"
+            self.assertEqual(api.post(path+"/mute",headers=auth).status_code,200)
+            self.assertEqual(api.delete(path,headers=auth).status_code,200)
+            self.assertEqual(api.get("/api/banter/admin/mutes").status_code,403)
+            rows=api.get("/api/banter/admin/mutes",headers=auth).json()
+            self.assertEqual(len(rows),1)
+            mute_path="/api/banter/admin/mutes/"+rows[0]["mute_id"]
+            self.assertEqual(api.delete(mute_path).status_code,403)
+            self.assertEqual(api.post("/api/banter/comments",json={"body":"另一留言"}).status_code,403)
+            self.assertEqual(api.delete(mute_path,headers=auth).status_code,200)
+            self.assertEqual(api.get("/api/banter/admin/mutes",headers=auth).json(),[])
+            self.assertEqual(api.post("/api/banter/comments",json={"body":"另一留言"}).status_code,201)
