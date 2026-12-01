@@ -53,6 +53,7 @@ try:
                     assert page.locator("#out article svg animateMotion").count()==42
                     assert page.locator("#out svg [data-highlight]").count()==42
                     assert page.locator("#out svg [data-opponent]").count()==42*11
+                    assert page.locator("#out svg [data-response]").count()==42*2
                     page.locator("#q").fill("False Nine")
                     assert page.locator("#out article").count()==1
                     page.locator("#roleSpeed").select_option("6")
@@ -97,6 +98,12 @@ try:
                     assert "近期走勢" in page.locator("#details").inner_text()
                     assert "單場進球分布" in page.locator("#details").inner_text()
                 if path=="learn.html":
+                    assert page.locator("#sport").input_value()=="soccer"
+                    page.locator("#demoChapters button").nth(2).click()
+                    assert "階段 3 / 4" in page.locator("#demoPhase").inner_text()
+                    assert page.locator("#demoChapters button[aria-pressed=true]").count()==1
+                    page.locator("#clubChapters button").nth(1).click()
+                    assert "階段 2 / 4" in page.locator("#clubStep").inner_text()
                     # Sample exact event boundaries and 101 frames for all authored scenarios.
                     check=page.evaluate("""() => {
                         const E=window.V77Coaching,keys=Object.keys(E.scenes);
