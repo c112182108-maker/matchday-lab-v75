@@ -8,7 +8,9 @@
 
 本機通過 111 張圖檔及來源檢查、12 項整合測試與 Chromium 瀏覽器測試。瀏覽器逐張請求圖檔，檢查六項賽事積分榜，並在 390 像素寬度驗證 Chelsea 和 Manchester City 的顯示、Tier List 和圖檔錯誤時的縮寫。賽季球隊清單異動時需核對並更新快照。
 
-PR #14 的容器與瀏覽器檢查通過。Vercel 正式站發布後，`/api/ready` 實測回傳空的模型清單，`/api/teams` 回傳 503。該平台預設的 FastAPI 建置沒有產生 Docker 建置時會取得的資料與模型。已加入 `vercel.json`，重用既有的下載、訓練及隊徽檢查流程，並明確將模型產物包入部署。本機從空白資料目錄執行同一個建置指令，產生六項賽事共 18 個模型、報告和積分榜快照檔，通過 111 張隊徽驗證。 [隊徽提交與測試](https://github.com/c112182108-maker/matchday-lab-v75/pull/14)
+PR #14 的容器與瀏覽器檢查通過。更新已上線至 Matchday Lab 的獨立免費 Render 服務。公開站的 111 個圖檔通過雜湊比對，各賽事球隊與積分榜名單都有對應圖檔。也在 390 像素觸控版面確認主客隊和積分榜的隊徽，並用真實英超及歐冠賽程跑通六模型預測。 [隊徽提交與測試](https://github.com/c112182108-maker/matchday-lab-v75/pull/14) · [Render 公開站](https://matchday-lab-v75-research.onrender.com/)
+
+Vercel 的預設建置缺少模型檔。嘗試在建置時訓練並將 18 個產物包入後，公開站可以讀取回測和積分榜，但球隊 API 仍因模型反序列化失敗回傳 503，無法存取受保護的執行記錄以確認細節。Vercel 改用同網域規則將 API 請求轉送到已驗證的 Matchday Lab Render 服務。 [Vercel 模型打包測試](https://github.com/c112182108-maker/matchday-lab-v75/pull/15) · [轉送規則](https://vercel.com/docs/rewrites#rewrites-to-external-origins)
 
 ## 7.5.3 新增近期賽果
 
