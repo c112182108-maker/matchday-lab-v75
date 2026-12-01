@@ -188,3 +188,22 @@ def report_summary(comment_id: int, authorization: str | None = Header(None)):
     admin(authorization)
     with db() as c:
         return [dict(r) for r in c.execute("SELECT reason,count(*) AS total FROM v77_banter_reports WHERE comment_id=? GROUP BY reason",(comment_id,))]
+
+
+@router.get("/admin/mutes")
+def active_mutes(authorization: str | None = Header(None)):
+    admin(authorization)
+    now=int(time.time())
+    with db() as c:
+        return [dict(r) for r in c.execute("SELECT source AS mute_id,until_stamp FROM v77_banter_mutes WHERE until_stamp>? ORDER BY until_stamp DESC LIMIT 200",(now,))]
+
+@router.delete("/admin/mutes/{mute_id}")
+def revoke_mute(mute_id: str, authorization: str | None = Header(None)):
+    admin(authorization)
+    if not re.fullmatch("[0-9a-f]{64}",mute_id):
+        raise HTTPException(400,"禁言識別碼錯誤")
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        if not c.execute("DELETE FROM v77_banter_mutes WHERE source=?",(mute_id,)).rowcount:
+            raise HTTPException(404,"找不到禁言紀錄")
+    return {"ok":True}
