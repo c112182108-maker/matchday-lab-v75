@@ -77,9 +77,10 @@ function crestMarkup(team, large = false, local = teamCrests[team]) {
   const fallback = `<span class="crest-fallback" aria-hidden="true">${esc(initials)}</span>`;
   const localUrl = local?.url && /^\/crests\/[0-9a-f]{24}\.(png|jpg)$/.test(local.url) ? local.url : '';
   const remote = item?.source === 'ESPN' && /^https:\/\/a[1-5]?\.espncdn\.com\/i\/teamlogos\/soccer\//.test(item.url);
-  const url = remote ? item.url : localUrl;
+  const url = localUrl || (remote ? item.url : '');
+  const useRemote = !localUrl && remote;
   const credit = localCrestCredit(local);
-  const image = url ? `<img class="club-crest-image" src="${esc(url)}" alt="" loading="${large ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" data-local="${esc(remote ? localUrl : '')}" data-local-credit="${esc(credit)}" title="${esc(team)} — ${remote ? 'ESPN' : esc(credit)}" />` : '';
+  const image = url ? `<img class="club-crest-image" src="${esc(url)}" alt="" loading="${large ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" data-local="" data-local-credit="${esc(credit)}" title="${esc(team)} — ${useRemote ? 'ESPN' : esc(credit)}" />` : '';
   return `<span data-crest-team="${esc(team)}" class="club-crest${large?' crest-large':''}${image?' has-image':''}">${fallback}${image}</span>`;
 }
 
