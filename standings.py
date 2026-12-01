@@ -1,5 +1,5 @@
 """Display-only standings; ESPN access requires appropriate display rights."""
-from datetime import date, datetime, timezone, timedelta
+from datetime import date, datetime, timezone
 from collections import Counter
 import json
 from functools import lru_cache
@@ -9,8 +9,7 @@ import time
 from urllib.parse import urlsplit
 import httpx
 from history_data import club_key, club_name, valid_score
-from openliga import SNAPSHOTS, PROVIDER_ALIASES, overlay as overlay_openliga
-from wiki_results import overlay as overlay_wikimedia
+from openliga import SNAPSHOTS, PROVIDER_ALIASES
 
 CODES = {'EPL':'eng.1','LaLiga':'esp.1','SerieA':'ita.1','Bundesliga':'ger.1','Ligue1':'fra.1','UCL':'uefa.champions'}
 BASE = 'https://site.api.espn.com/apis'
@@ -76,18 +75,19 @@ def fetch_espn(league,season,teams,bucket):
     return groups,logos,errors,datetime.now(timezone.utc).isoformat()
 
 @lru_cache(maxsize=12)
+def _read_standings(path, stamp, data_end):
+    from pathlib import Path
+    snapshot=json.loads(Path(path).read_text(encoding='utf-8'))
+    if snapshot['data_end']!=data_end:
+        raise ValueError('standings snapshot does not match model report')
+    rows=[(date.fromisoformat(d),h,a,hg,ag) for d,h,a,hg,ag in snapshot['rows']]
+    return {'teams':snapshot['teams'],'rows':rows,'report':{'serving_data_end':data_end}}
+
 def standings_input(league, data_end):
-    """Read lightweight score rows, never load a trained ML model just for a table."""
-    from research import read_competition
-    cutoff=date.fromisoformat(data_end)
-    as_of=cutoff+timedelta(days=1)
-    season=as_of.year-(as_of.month<7)
-    base=read_competition(league, as_of, season)
-    serving=overlay_wikimedia(overlay_openliga(base,league,as_of),league,as_of)
-    start=date(season,7,1)
-    rows=[r for r in serving['rows'] if start<=r[0]<=cutoff]
-    teams=sorted({t for d,h,a,*_ in [*rows,*serving['fixtures']] if d>=start for t in (h,a)})
-    return {'teams':teams,'rows':rows,'report':{'serving_data_end':data_end}}
+    """Use the exact reconciled training snapshot, independent of records storage."""
+    from research import MODELS
+    path=MODELS/f'{league}.standings.json'
+    return _read_standings(str(path),path.stat().st_mtime_ns,data_end)
 
 def ucl_league_phase(artifact, season):
     """Accept only a complete, structurally verified 36-club, 8-match league-phase schedule."""
