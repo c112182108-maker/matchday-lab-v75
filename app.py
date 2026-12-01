@@ -112,7 +112,7 @@ def ready_leagues():
 @app.get('/api/health')
 def health():
     now = today()
-    return {'version': VERSION, 'trained': ready_leagues(), 'record_token_required': writes_require_token(),
+    return {'version': VERSION, 'edition': '7.7-rc1', 'trained': ready_leagues(), 'record_token_required': writes_require_token(),
             'today': now.isoformat(), 'last_predictable_date': (now + timedelta(days=90)).isoformat()}
 
 
@@ -122,7 +122,7 @@ def update_status():
     for league in ready_leagues():
         report = report_for(league)
         reports[league] = {k: report.get(k) for k in ('as_of', 'serving_data_end', 'serving_matches', 'live_source')}
-    return {'edition': '7.6.1', 'checked_at': datetime.now(timezone.utc).isoformat(),
+    return {'edition': '7.7-rc1', 'checked_at': datetime.now(timezone.utc).isoformat(),
             'leagues': reports, 'injury_feed': 'unavailable', 'roster_policy': 'on-demand source lookup'}
 
 @app.get('/api/ready')
@@ -389,5 +389,25 @@ from banter_store import router as banter_router
 app.include_router(banter_router)
 from goat_clicks import router as goat_router
 app.include_router(goat_router)
+
+@app.get('/api/preview-status')
+def preview_status():
+    # Configuration only: never disclose secret values or claim a DB connection has passed.
+    storage = bool(os.getenv("BANTER_DATABASE_URL"))
+    moderation = bool(os.getenv("BANTER_ADMIN_TOKEN") and os.getenv("BANTER_RATE_SECRET"))
+    return {"edition":"7.7-rc1","preview":True,
+            "community_configured":storage and moderation and os.getenv("BANTER_SUBMISSIONS_ENABLED")=="1",
+            "global_goat_configured":storage and bool(os.getenv("GOAT_RATE_SECRET")) and os.getenv("GOAT_CLICKS_ENABLED")=="1",
+            "data_note":"Configuration status, not database connectivity verification"}
+
+@app.middleware("http")
+async def preview_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"]="nosniff"
+    response.headers["Referrer-Policy"]="strict-origin-when-cross-origin"
+    response.headers["X-Frame-Options"]="DENY"
+    if request.url.path.startswith(("/api/banter/admin","/api/preview-status")):
+        response.headers["Cache-Control"]="no-store"
+    return response
 
 app.mount('/', StaticFiles(directory=ROOT / 'static', html=True), name='site')
