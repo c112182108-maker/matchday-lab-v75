@@ -48,3 +48,30 @@ class ModerationTests(unittest.TestCase):
             with self.assertRaises(HTTPException) as e:
                 submit(Comment(body="第六則留言"))
             self.assertEqual(e.exception.status_code,429)
+
+    def test_reports_and_mute(self):
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from banter_store import router
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, {"BANTER_DB_PATH":d+"/comments.db","BANTER_ADMIN_TOKEN":"test-token","BANTER_SUBMISSIONS_ENABLED":"1","BANTER_DATABASE_URL":""}):
+            app=FastAPI()
+            app.include_router(router)
+            api=TestClient(app)
+            auth={"Authorization":"Bearer test-token"}
+            self.assertEqual(api.post("/api/banter/comments",json={"body":"球迷觀點"}).status_code,201)
+            i=api.get("/api/banter/admin/comments",headers=auth).json()[0]["id"]
+            public=f"/api/banter/comments/{i}/report"
+            admin=f"/api/banter/admin/comments/{i}"
+            self.assertEqual(api.post(public,json={"reason":"attack"}).status_code,404)
+            self.assertEqual(api.post(admin+"/approve",headers=auth).status_code,200)
+            self.assertEqual(api.post(public,json={"reason":"attack"}).status_code,201)
+            self.assertEqual(api.post(public,json={"reason":"spam"}).status_code,409)
+            self.assertEqual(api.get(admin+"/reports").status_code,403)
+            self.assertEqual(api.get(admin+"/reports",headers=auth).json(),[{"reason":"attack","total":1}])
+            self.assertEqual(api.post(admin+"/mute").status_code,403)
+            self.assertEqual(api.post(admin+"/mute",headers=auth).status_code,200)
+            self.assertEqual(api.post("/api/banter/comments",json={"body":"另一觀點"}).status_code,403)
+            self.assertEqual(api.post(admin+"/unmute",headers=auth).status_code,200)
+            self.assertEqual(api.post("/api/banter/comments",json={"body":"另一觀點"}).status_code,201)
+            self.assertEqual(api.delete(admin,headers=auth).status_code,200)
+            self.assertEqual(api.post(public,json={"reason":"attack"}).status_code,404)
