@@ -127,6 +127,8 @@ try:
                     assert "N/A" in page.locator("#positionCompare").inner_text()
                     page.locator("#comparePosition").select_option("")
                     assert page.locator("#positionCompare article").count()==8
+                    assert "僅 A 有收錄證據" in page.locator("#compareSummary").inner_text()
+                    assert "未收錄不代表不能踢該位置" in page.locator("#compareSummary").inner_text()
                     page.locator("#player").select_option("kimmich")
                     page.locator("#position").select_option("RB")
                     assert "公開證據" in page.locator("#positionFit").inner_text()
