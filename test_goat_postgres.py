@@ -1,0 +1,41 @@
+import os
+import unittest
+from uuid import uuid4
+from concurrent.futures import ThreadPoolExecutor
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from goat_clicks import router, database
+
+@unittest.skipUnless(os.getenv("GOAT_TEST_DATABASE") == "1", "isolated CI database required")
+class GoatIntegration(unittest.TestCase):
+    def setUp(self):
+        app = FastAPI()
+        app.include_router(router)
+        self.api = TestClient(app)
+        with database() as c:
+            c.execute("TRUNCATE v77_goat_batches, v77_goat_totals")
+    def batch(self, player="messi", count=10, client=None):
+        return dict(client=str(client or uuid4()), batch=str(uuid4()), player=player, count=count)
+    def post(self,b):
+        return self.api.post("/api/goat/clicks",json=b)
+    def test_shared_and_replay(self):
+        b=self.batch()
+        self.assertEqual(self.post(b).status_code,200)
+        self.assertEqual(self.post(b).status_code,200)
+        self.assertEqual(self.post(dict(b,count=11)).status_code,409)
+        self.assertEqual(self.post(self.batch("ronaldo",7)).status_code,200)
+        self.assertEqual(self.api.get("/api/goat/totals").json(),{"messi":10,"ronaldo":7})
+    def test_concurrent(self):
+        batches=[self.batch(count=3) for _ in range(12)]
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            self.assertEqual(list(pool.map(lambda b:self.post(b).status_code,batches)),[200]*12)
+        self.assertEqual(self.api.get("/api/goat/totals").json()["messi"],36)
+    def test_limits(self):
+        client=uuid4()
+        for _ in range(4):
+            self.assertEqual(self.post(self.batch(count=30,client=client)).status_code,200)
+        self.assertEqual(self.post(self.batch(count=1,client=client)).status_code,429)
+        self.assertEqual(self.post(self.batch(count=31)).status_code,422)
+        self.assertEqual(self.api.get("/api/goat/totals").json()["messi"],120)
+if __name__=="__main__":
+    unittest.main()
