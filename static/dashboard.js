@@ -1,0 +1,294 @@
+'use strict';
+
+const $ = id => document.getElementById(id);
+const pct = value => value == null ? '—' : `${(100 * value).toFixed(1)}%`;
+const esc = value => String(value ?? '—').replace(/[&<>"']/g,
+  char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[char]);
+const option = (value, label) => new Option(label, value);
+const positionLabels = {attack: '前鋒', mid: '中場', def: '後衛', gk: '門將'};
+const statusLabels = {injured: '傷兵', suspended: '停賽', doubtful: '出賽存疑'};
+let generation = 0;
+let squadGeneration = 0;
+let recordGeneration = 0;
+let today = '';
+let pending = false;
+let report = null;
+let fixtures = [];
+let suggested = [];
+
+function link(url, text) {
+  try {
+    const parsed = new URL(url);
+    if (['http:', 'https:'].includes(parsed.protocol)) {
+      return `<a href="${esc(parsed.href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
+    }
+  } catch { /* Missing source. */ }
+  return esc(text);
+}
+
+function table(headers, rows, selected = null) {
+  const head = headers.map(h => `<th scope="col">${esc(h)}</th>`).join('');
+  const body = rows.map(row => `<tr${row[0] === selected ? ' class="selected"' : ''}>${row.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function notice(text, isError = false) {
+  $('status').textContent = text;
+  $('status').classList.toggle('error', isError);
+}
+
+async function api(path, body, token = '') {
+  const response = await fetch(path, {
+    cache: 'no-store',
+    ...(body ? {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})},
+      body: JSON.stringify(body),
+    } : {}),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    throw Error(typeof data?.detail === 'string' ? data.detail :
+      response.status === 422 ? '請確認日期、球隊和缺席球員欄位。' : `服務暫時無法使用（HTTP ${response.status}）。`);
+  }
+  return data;
+}
+
+function selection() {
+  return {league: $('league').value, home: $('home').value, away: $('away').value, match_date: $('date').value};
+}
+
+function syncButtons() {
+  const {home, away, match_date} = selection();
+  const valid = report && home && away && home !== away && match_date && $('date').validity.valid;
+  $('predict').disabled = pending || !valid;
+  $('save').disabled = pending || !valid || match_date <= today || $('absences').childElementCount > 0;
+  $('add').disabled = $('absences').childElementCount >= 20;
+}
+
+async function load() {
+  const requestId = ++generation;
+  pending = true;
+  syncButtons();
+  try {
+    const [health, leagues] = await Promise.all([api('/api/health'), api('/api/leagues')]);
+    if (requestId !== generation) return;
+    today = health.today;
+    $('date').min = today;
+    $('date').max = health.last_predictable_date;
+    if (!$('date').value || $('date').value < today) $('date').value = today;
+    $('token-label').hidden = !health.record_token_required;
+    const selected = $('league').value;
+    $('league').replaceChildren(...leagues.map(l => option(l.id, l.name + (l.ready ? '' : '（未訓練）'))));
+    $('league').value = selected || leagues.find(l => l.ready)?.id || leagues[0]?.id;
+    await loadTeams();
+  } catch (err) {
+    if (requestId !== generation) return;
+    pending = false;
+    syncButtons();
+    notice(err.message, true);
+  }
+}
+
+async function loadTeams() {
+  const requestId = ++generation;
+  ++squadGeneration;
+  report = null;
+  pending = true;
+  $('evaluation').hidden = true;
+  $('results').hidden = true;
+  $('fixture-label').hidden = true;
+  for (const id of ['home', 'away', 'squads', 'absences']) $(id).replaceChildren();
+  syncButtons();
+  try {
+    const data = await api('/api/teams?league=' + encodeURIComponent($('league').value));
+    if (requestId !== generation) return;
+    fixtures = data.fixtures;
+    for (const id of ['home', 'away']) $(id).replaceChildren(...data.teams.map(team => option(team, team)));
+    if (data.teams.length > 1) $('away').selectedIndex = 1;
+    $('fixture').replaceChildren(option('', '自訂對戰'), ...fixtures.map((f, i) => option(i, `${f.date} · ${f.home} – ${f.away}`)));
+    $('fixture-label').hidden = !fixtures.length;
+    report = data.report;
+    const dataEnd = report.serving_data_end ?? report.data_end;
+    const matchCount = report.serving_matches ?? report.matches;
+    const age = Math.round((Date.parse(today) - Date.parse(dataEnd)) / 86400000);
+    notice(`預測資料截至 ${dataEnd}｜${matchCount.toLocaleString()} 場已完成｜${report.selected} 為驗證集選定模型${age > 14 ? `｜賽果快照距今 ${age} 天` : ''}`);
+    renderBacktest();
+    loadSquads();
+  } catch (err) {
+    if (requestId === generation) notice(err.message, true);
+  } finally {
+    if (requestId === generation) {
+      pending = false;
+      syncButtons();
+    }
+  }
+}
+
+function changeMatch(keepFixture = false) {
+  ++generation;
+  pending = false;
+  $('results').hidden = true;
+  if (!keepFixture) $('fixture').value = '';
+  $('absences').replaceChildren();
+  syncButtons();
+  loadSquads();
+}
+
+function renderBacktest() {
+  if (!report) return;
+  const split = $('split').value;
+  $('evaluation-context').textContent = `回測資料截至 ${report.data_end} · 訓練 ${report.train_n} 場 · 驗證 ${report.validation_n} 場（${report.validation_start} 起） · 測試 ${report.test_n} 場（${report.test_start} 起）。以驗證集比分 Log Loss 選模。`;
+  $('backtest').innerHTML = table(['模型', '勝和負', '精確比分', '前五比分', '比分 Log Loss', '勝和負 Log Loss'],
+    Object.entries(report[split]).map(([n, m]) => [n, pct(m.outcome), pct(m.exact), pct(m.top5), m.score_log_loss.toFixed(3), m.wdl_log_loss.toFixed(3)]), report.selected);
+  const sources = report.sources.map(s => `<li>${s.url ? link(s.url, `${s.season}/${s.season + 1} · ${s.license}`) : esc(s.file)}${s.unscored_past_fixtures ? ` · ${esc(s.unscored_past_fixtures)} 筆過往賽程無比分` : ''}${(s.supplements ?? []).map(x => ` · ${link(x.url, `補齊 ${x.filled} 場`)}`).join('')}</li>`);
+  const coverage = Object.entries(report.serving_calendar_coverage ?? report.calendar_coverage).map(([l, end]) => `${esc(l)} 至 ${esc(end)}`).join('、');
+  const live = report.live_source;
+  const recent = live ? `<p>補充 ${esc(live.additional_results)} 場近期賽果。${link(live.source, live.provider)} · ${link(live.license_url, live.license)}</p>` : '';
+  $('sources').innerHTML = `${recent}<p>預測賽程密度涵蓋以下賽事。${coverage}</p><ul>${sources.join('')}</ul>`;
+  $('evaluation').hidden = false;
+}
+
+function addAbsence(prefill = {}) {
+  if ($('absences').childElementCount >= 20) return;
+  const row = document.createElement('div');
+  row.className = 'absence';
+  row.innerHTML = `<label>球員姓名<input class="name" maxlength="100"></label>
+    <label>球隊<select class="side"><option value="home">主隊</option><option value="away">客隊</option></select></label>
+    <label>位置<select class="position">${Object.entries(positionLabels).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+    <label>情境權重<select class="importance"><option value=".18">核心主力</option><option value=".10">固定先發</option><option value=".05" selected>輪換</option><option value=".02">替補</option></select></label>
+    <label>缺席狀態<select class="availability"><option value="1">缺席</option><option value=".5">存疑</option></select></label>
+    <button class="secondary">移除</button>`;
+  row.querySelector('.name').value = prefill.name ?? '';
+  row.querySelector('.side').value = prefill.side ?? 'home';
+  row.querySelector('.position').value = prefill.position ?? 'attack';
+  row.querySelector('.availability').value = prefill.status === 'doubtful' ? '.5' : '1';
+  row.querySelector('button').onclick = () => { row.remove(); syncButtons(); };
+  $('absences').append(row);
+  syncButtons();
+}
+
+async function loadSquads() {
+  const requestId = ++squadGeneration;
+  suggested = [];
+  $('squads').replaceChildren();
+  const match = selection();
+  if (!report || !match.home || match.home === match.away || !match.match_date) return;
+  try {
+    const sides = await api('/api/squads?' + new URLSearchParams(match));
+    if (requestId !== squadGeneration) return;
+    $('squads').innerHTML = Object.entries(sides).map(([side, s]) => {
+      const roster = s.snapshot ? `<p>${link(s.snapshot.source_url, s.snapshot.provider)} · ${esc(s.snapshot.as_of)} 快照${s.snapshot.stale ? ' · 已逾 30 天' : ''}${s.snapshot.stats_scope ? ` · ${esc(s.snapshot.stats_scope)}` : ''}</p>` : '';
+      const players = s.players.length ? `<details><summary>${s.players.length} 位球員</summary><div class="scroll">${table(
+        ['球員', '位置', '分鐘', '進球', '助攻', '進球＋助攻 / 90 分鐘'],
+        s.players.map(p => [p.name, positionLabels[p.position], p.minutes, p.goals, p.assists, p.goal_contributions_per_90?.toFixed(2)]))}</div></details>` : '<p>尚無授權名單快照。</p>';
+      const absences = s.availability.map(item => {
+        const id = suggested.push({...item, side}) - 1;
+        return `<p>${esc(item.name)} · ${esc(statusLabels[item.status])} · ${link(item.source_url, item.reported_on)} <button class="secondary" data-absence="${id}">加入情境</button></p>`;
+      });
+      return `<div class="scroll"><h3>${esc(s.club)}</h3><p>${link(s.espn_url, '前往 ESPN 查閱名單')}</p>${roster}${players}${absences.join('') || '<p>本場無可核對的傷停資訊。</p>'}</div>`;
+    }).join('');
+  } catch (err) {
+    if (requestId === squadGeneration) $('squads').textContent = err.message;
+  }
+}
+
+function trend(rows) {
+  if (rows.length < 2) return '<p>近期 Elo 走勢樣本不足。</p>';
+  const lo = Math.floor(Math.min(...rows.map(r => r.elo))) - 10;
+  const hi = Math.ceil(Math.max(...rows.map(r => r.elo))) + 10;
+  const points = rows.map((r, i) => `${32 + i * 254 / (rows.length - 1)},${82 - (r.elo - lo) * 68 / (hi - lo)}`).join(' ');
+  return `<svg class="chart" viewBox="0 0 300 98" role="img" aria-label="近 ${rows.length} 場 Elo，縱軸 ${lo} 至 ${hi}">
+    <path d="M31 14v68h255" stroke="#c4d2c8" fill="none"/>
+    <text x="1" y="18" font-size="9" fill="#52635a">${hi}</text><text x="1" y="82" font-size="9" fill="#52635a">${lo}</text>
+    <polyline points="${points}" stroke="#176247" stroke-width="2" fill="none"/>
+    </svg><small>${esc(rows[0].date)} 至 ${esc(rows.at(-1).date)} · 按場次排列</small>`;
+}
+
+function renderPrediction(data) {
+  const p = data.prediction;
+  $('match').textContent = `${data.home.name} – ${data.away.name}`;
+  $('score').textContent = p.score;
+  $('prob').innerHTML = [['主勝', p.home_win], ['和局', p.draw], ['客勝', p.away_win]]
+    .map(([label, value]) => `<div>${label}<strong>${pct(value)}</strong></div>`).join('');
+  $('details').textContent = `${data.match_date} · ${data.scenario ? '缺席情境' : data.model} · 預期進球 ${p.expected_goals.map(v => v.toFixed(2)).join(' : ')}。${data.warning}`;
+  $('top').innerHTML = table(['前五比分', '機率'], p.top_scores.map(s => [s.score, pct(s.probability)]));
+  const goals = p.heatmap.map((_, i) => i);
+  const max = Math.max(...p.heatmap.flat());
+  const covered = p.heatmap.flat().reduce((total, p) => total + p, 0);
+  $('heat-coverage').textContent = `主客各 0–5 球，涵蓋 ${pct(covered)} 的比分機率。`;
+  $('heat').innerHTML = `<table class="heat"><thead><tr><th scope="col">主＼客</th>${goals.map(n => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${p.heatmap.map((row, i) =>
+    `<tr><th scope="row">${i}</th>${row.map(v => `<td style="background:rgba(23,98,71,${.40 * v / max})">${pct(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  $('models').innerHTML = table(['模型', '比分', '主勝', '和局', '客勝'],
+    Object.entries(data.models).map(([name, m]) => [name, m.score, pct(m.home_win), pct(m.draw), pct(m.away_win)]), data.model);
+  $('recent').innerHTML = [data.home, data.away].map((team, i) => `<div class="scroll">
+    <h3>${esc(team.name)}</h3><p>Elo ${esc(team.elo)} · 近十場修正場均積分 ${esc(team.points_per_game)}</p>
+    <p>${i ? '客場' : '主場'}修正場均進／失球 ${esc(team.venue_goals_for)}／${esc(team.venue_goals_against)}<br>
+    已匯入賽事 · 上次出賽距今 ${esc(team.rest_days)} 天 · 賽前 14 天 ${esc(team.matches_14d)} 場</p>
+    ${trend(team.trend)}${table(['日期', '對手', '主客', '進／失球'], team.recent.map(g => [g.date, g.opponent, g.venue === 'H' ? '主' : '客', `${g.gf} : ${g.ga}`]))}</div>`).join('');
+  $('results').hidden = false;
+}
+
+async function predict(save) {
+  const requestId = generation;
+  pending = true;
+  syncButtons();
+  try {
+    const absences = [...$('absences').children].map(row => ({
+      name: row.querySelector('.name').value.trim(), side: row.querySelector('.side').value,
+      position: row.querySelector('.position').value, importance: Number(row.querySelector('.importance').value),
+      availability: Number(row.querySelector('.availability').value),
+    }));
+    const data = await api('/api/predict', {...selection(), absences, save}, save ? $('record-token').value.trim() : '');
+    if (data.saved) loadRecords();
+    if (requestId !== generation) return;
+    renderPrediction(data);
+    notice(data.saved ? '已保存賽前基準預測。' : `分析完成｜賽果截至 ${data.data_end}`);
+  } catch (err) {
+    if (requestId === generation) notice(err.message, true);
+  } finally {
+    if (requestId === generation) {
+      pending = false;
+      syncButtons();
+    }
+  }
+}
+
+async function loadRecords() {
+  const requestId = ++recordGeneration;
+  try {
+    const data = await api('/api/records');
+    if (requestId !== recordGeneration) return;
+    $('record-stats').textContent = `已核對 ${data.settled} 筆｜勝和負 ${pct(data.outcome)}｜精確比分 ${pct(data.exact)}｜前五 ${pct(data.top5)}。${data.note}`;
+    $('records').innerHTML = data.records.length ? table(['紀錄', '預測日期', '實際日期', '主隊', '客隊', '模型', '預測', '實際', '狀態'],
+      data.records.map(r => [r.id, r.match_date, r.played_on, r.home, r.away, r.model, r.score, r.actual, r.status])) : '<p>尚無預測紀錄。</p>';
+    const audited = data.records.filter(r => r.source_url);
+    if (audited.length) $('records').insertAdjacentHTML('beforeend', `<p>人工核對來源 ${audited.map(r => link(r.source_url, `#${r.id}`)).join(' · ')}</p>`);
+  } catch (err) {
+    if (requestId === recordGeneration) $('record-stats').textContent = err.message;
+  }
+}
+
+$('league').onchange = loadTeams;
+for (const id of ['home', 'away', 'date']) $(id).onchange = () => changeMatch();
+$('fixture').onchange = () => {
+  if ($('fixture').value === '') return;
+  const {home, away, date} = fixtures[Number($('fixture').value)];
+  $('home').value = home;
+  $('away').value = away;
+  $('date').value = date;
+  changeMatch(true);
+};
+$('split').onchange = renderBacktest;
+$('predict').onclick = () => predict(false);
+$('save').onclick = () => predict(true);
+$('refresh').onclick = load;
+$('add').onclick = () => addAbsence();
+$('clear').onclick = () => { $('absences').replaceChildren(); syncButtons(); };
+$('squads').onclick = event => {
+  const index = event.target.closest('button[data-absence]')?.dataset.absence;
+  if (index !== undefined) addAbsence(suggested[Number(index)]);
+};
+$('records-btn').onclick = loadRecords;
+load();
+loadRecords();

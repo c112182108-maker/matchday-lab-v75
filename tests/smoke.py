@@ -1,38 +1,185 @@
-"""Synthetic fixture only: exercises full training/API flow without publishing artificial accuracy."""
-import sys, tempfile, csv, itertools
+"""Integration and regression checks using only downloaded real fixtures/results."""
+import asyncio
+from datetime import date, datetime, timezone
+import os
 from pathlib import Path
-from datetime import date, timedelta
-import numpy as np
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-import research, app
-from fastapi.testclient import TestClient
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
 
-def main():
-    with tempfile.TemporaryDirectory() as tmp:
-        root=Path(tmp);research.DATA=root/'data';research.MODELS=root/'models';app.MODELS=research.MODELS;app.DB=root/'records.sqlite3';app.cached.cache_clear()
-        folder=research.DATA/'EPL';folder.mkdir(parents=True)
-        rng=np.random.default_rng(42);teams=[f'Test team {i}' for i in range(8)]
-        pairs=list(itertools.permutations(teams,2));start=date.today()-timedelta(days=180)
-        with (folder/'fixture.csv').open('w',newline='') as f:
-            w=csv.writer(f);w.writerow(['Date','HomeTeam','AwayTeam','FTHG','FTAG'])
-            for i in range(720):
-                h,a=pairs[i%len(pairs)];d=start+timedelta(days=i//5);w.writerow([d,h,a,int(rng.poisson(1.5)),int(rng.poisson(1.1))])
-        # stdout includes synthetic metrics only locally; never distribute them as performance claims.
-        research.train('EPL')
-        c=TestClient(app.app)
-        assert c.get('/').status_code==200
-        assert c.get('/api/health').json()['trained']==['EPL']
-        assert c.get('/api/teams?league=EPL').status_code==200
-        report=c.get('/api/backtest?league=EPL').json();assert len(report['test'])==5
-        payload={'league':'EPL','home':teams[0],'away':teams[1],'match_date':str(date.today()+timedelta(days=1)),'save':True}
-        r=c.post('/api/predict',json=payload);assert r.status_code==200,r.text
-        v=r.json();assert abs(sum(v['prediction'][k] for k in ['home_win','draw','away_win'])-1)<1e-9;assert len(v['models'])==5 and v['saved']
-        assert c.post('/api/predict',json=payload).status_code==409
-        payload['save']=False;payload['absences']=[{'name':'Test player','side':'home','position':'attack','importance':.18,'availability':1}]
-        v=c.post('/api/predict',json=payload).json();assert v['scenario'] and v['prediction']['expected_goals'][0]<v['baseline']['expected_goals'][0]
-        assert len(c.get('/api/records').json()['records'])==1
-        assert c.get('/api/teams?league=UCL').status_code==503
-        # Same-day games cannot leak each other's results into features.
-        d=date.today()-timedelta(days=1);st=research.new_state(); x=research.features(st,'A','B',d);assert x[-2]==0
-        print('SMOKE TEST PASSED: training, all 5 distributions, API, scenario, records, missing-model handling')
-if __name__=='__main__':main()
+import httpx
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import app
+from history_data import club_key
+from openliga import overlay
+import research
+from squad_data import Squad, normalize_espn_roster, squad_view
+
+
+AS_OF = date(2026, 12, 1)
+MODELS = {'Poisson', 'Dixon-Coles', 'Elo', 'XGBoost', 'LightGBM', 'Ensemble'}
+
+
+def request(method, path, **kwargs):
+    async def send():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app.app), base_url='http://test') as client:
+            return await client.request(method, path, **kwargs)
+    return asyncio.run(send())
+
+
+class RealDataSmoke(unittest.TestCase):
+    def test_current_season_overlay(self):
+        evidence = {
+            'EPL': (date(2026, 11, 29), 'Arsenal', 'Manchester City', 2, 2),
+            'Bundesliga': (date(2026, 11, 29), 'Borussia Dortmund', 'Bayer 04 Leverkusen', 1, 2),
+            'UCL': (date(2026, 11, 25), 'Sporting CP', 'Manchester United', 2, 2),
+        }
+        for league, (day, home, away, gh, ga) in evidence.items():
+            baseline = research.read_competition(league, AS_OF, 2018)
+            merged = overlay(baseline, league, AS_OF)
+            self.assertGreater(len(merged['rows']), len(baseline['rows']))
+            self.assertLess(baseline['rows'][-1][0], day)
+            self.assertEqual(merged['live_source']['license'], 'ODbL-1.0')
+            self.assertTrue(all(d < AS_OF for d, *_ in merged['rows']))
+            key = day, club_key(home), club_key(away)
+            matches = {(d, club_key(h), club_key(a)): (x,y) for d,h,a,x,y in merged['rows']}
+            self.assertEqual(matches[key], (gh, ga))
+            self.assertEqual(len(matches), len(merged['rows']))
+            if league == 'EPL':
+                disagreement = date(2026, 9, 12), club_key('Bournemouth'), club_key('Brentford')
+                self.assertEqual(matches[disagreement], (2, 2))
+                if merged['live_source']['reconciled']:
+                    with patch('openliga.VERIFIED_DISAGREEMENTS', {}):
+                        with self.assertRaisesRegex(ValueError, 'conflicting full-time scores'):
+                            overlay(baseline, league, AS_OF)
+
+    def test_authorized_squad_contract(self):
+        # A minimal offline export shape for a real ESPN club and goalkeeper.
+        roster = normalize_espn_roster({'team': {'id': '359', 'displayName': 'Arsenal'},
+                                        'athletes': [{'displayName': 'David Raya', 'position': {'abbreviation': 'G'}}]}, AS_OF)
+        self.assertIsInstance(roster, Squad)
+        visible = squad_view(roster, 'EPL', 'Arsenal FC', AS_OF, AS_OF)
+        self.assertEqual(visible['espn_url'], 'https://www.espn.com/soccer/team/squad/_/id/359')
+        self.assertEqual(visible['players'][0]['position'], 'gk')
+        self.assertIsNone(visible['players'][0]['goal_contributions_per_90'])
+        earlier = date(2026, 11, 30)
+        self.assertEqual(squad_view(roster, 'EPL', 'Arsenal FC', earlier, earlier)['players'], [])
+
+    def test_sources_and_regulation(self):
+        epl = research.read_competition('EPL', AS_OF, 2018)
+        self.assertEqual(len(epl['sources']), 9)
+        self.assertIn((date(2026, 8, 21), 'Arsenal FC', 'Coventry City FC', 3, 0), epl['rows'])
+        for league in ('LaLiga', 'SerieA'):
+            data = research.read_competition(league, AS_OF, 2018)
+            source = next(s for s in data['sources'] if s['season'] == 2024)
+            self.assertEqual(source['unscored_past_fixtures'], 0)
+            self.assertEqual(source['supplements'][0]['filled'], 10)
+        ucl = research.read_competition('UCL', AS_OF, 2018)
+        self.assertEqual(len(ucl['sources']), 8)
+        self.assertEqual(len(ucl['rows']), 1122)
+        self.assertIn((date(2026, 5, 30), 'Paris Saint-Germain FC', 'Arsenal FC', 1, 1), ucl['rows'])
+        self.assertIn((date(2025, 3, 11), 'Liverpool FC', 'Paris Saint-Germain FC', 0, 1), ucl['rows'])
+        self.assertEqual(club_key('FC Bayern München (GER)'), club_key('Bayern Munich'))
+        self.assertEqual(club_key('Club Atlético de Madrid (ESP)'), club_key('Atletico Madrid'))
+        self.assertNotEqual(club_key('Manchester City'), club_key('Manchester United'))
+
+    def test_calendar_cutoff_and_no_future_results(self):
+        cutoff = date(2026, 8, 22)
+        full = research.read_competition('EPL', AS_OF, 2018)
+        earlier = research.read_competition('EPL', cutoff, 2018)
+        self.assertTrue(all(row[0] < cutoff for row in earlier['rows']))
+        cal_full = research.calendar_from({'EPL': full})
+        cal_earlier = research.calendar_from({'EPL': earlier})
+        x_full, _, d_full, _ = research.dataset(full['rows'], cal_full)
+        x_earlier, _, d_earlier, _ = research.dataset(earlier['rows'], cal_earlier)
+        np.testing.assert_array_equal(d_full[d_full < cutoff], d_earlier)
+        np.testing.assert_array_equal(x_full[d_full < cutoff], x_earlier)
+        state = research.new_state()
+        state['calendar'] = cal_full
+        self.assertEqual(research.congestion(state, 'Arsenal', cutoff), (1, 1))
+        self.assertEqual(research.congestion(state, 'Arsenal', cutoff.replace(day=21))[1], 0)
+
+    def test_reports_and_probability_contract(self):
+        self.assertEqual(request('GET', '/').status_code, 200)
+        self.assertEqual(request('GET', '/dashboard.js').status_code, 200)
+        self.assertEqual(set(request('GET', '/api/ready').json()['trained']), set(research.LEAGUES))
+        for league in research.LEAGUES:
+            report = request('GET', f'/api/backtest?league={league}').json()
+            self.assertEqual(set(report['test']), MODELS)
+            self.assertEqual(report['selected'], min(MODELS, key=lambda m: report['validation'][m]['score_log_loss']))
+            self.assertLess(report['validation_start'], report['test_start'])
+            self.assertEqual(sum(report[k] for k in ('train_n', 'validation_n', 'test_n')), report['eligible'])
+            self.assertEqual(report['serving_matches'], len(app.model(league)['rows']))
+            self.assertGreaterEqual(report['serving_data_end'], report['data_end'])
+            self.assertGreaterEqual(len(report['sources']), 8)
+            artifact = app.model(league)
+            match = next(r for r in reversed(artifact['rows']) if r[1] in artifact['teams'] and r[2] in artifact['teams'])
+            x = research.features(artifact['state'], match[1], match[2], AS_OF)
+            result = research.distributions(artifact['models'], x)
+            for p in result.values():
+                self.assertGreaterEqual(p.min(), 0)
+                np.testing.assert_allclose(p.sum(), 1.)
+            elo_params, _ = artifact['models']['Elo']
+            np.testing.assert_allclose(research.outcomes(result['Elo']), research.softmax(research.elo_logits(elo_params, x[None]), axis=1))
+
+    def test_prediction_scenarios_and_settlement(self):
+        good = Path(app.MODELS)
+        when = datetime(2026, 8, 20, 10, tzinfo=timezone.utc)
+        final = datetime(2026, 8, 24, 10, tzinfo=timezone.utc)
+        payload = {'league': 'EPL', 'home': 'Everton', 'away': 'Crystal Palace', 'match_date': '2026-08-22', 'save': True}
+        headers = {'Authorization': 'Bearer local-integration-token'}
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Replay the real 2026/27 Premier League fixture from a pre-match snapshot.
+            with patch.object(research, 'MODELS', root):
+                research.train('EPL', when.date(), quiet=True)
+            with patch.object(app, 'MODELS', root), patch.object(app, 'DB', root/'records.sqlite3'), patch.object(app, 'clock', return_value=when), patch.dict(os.environ, {'MATCHDAY_RECORD_TOKEN': 'local-integration-token', 'MATCHDAY_DATABASE_URL': os.getenv('SMOKE_POSTGRES_URL', ''), 'MATCHDAY_CLOUD': os.getenv('SMOKE_POSTGRES_CLOUD', '0')}):
+                app.cached.cache_clear()
+                app.cached_report.cache_clear()
+                self.assertEqual(request('GET', '/api/teams?league=UCL').status_code, 503)
+                self.assertEqual(request('POST', '/api/predict', json=payload).status_code, 401)
+                response = request('POST', '/api/predict', json=payload, headers=headers)
+                self.assertEqual(response.status_code, 200, response.text)
+                result = response.json()
+                self.assertTrue(result['saved'] and result['fixture_in_snapshot'])
+                self.assertEqual(set(result['models']), MODELS)
+                self.assertEqual(request('POST', '/api/predict', json=payload, headers=headers).status_code, 409)
+                squad = request('GET', '/api/squads', params={k: v for k, v in payload.items() if k != 'save'}).json()
+                self.assertTrue(squad['home']['espn_url'].startswith('https://www.espn.com/'))
+                # Dwight McNeil played for Everton. This is a manual what-if, not an injury claim.
+                absence = {'name': 'Dwight McNeil', 'side': 'home', 'position': 'attack', 'importance': .18, 'availability': 1}
+                scenario_payload = {**payload, 'save': False, 'absences': [absence]}
+                scenario = request('POST', '/api/predict', json=scenario_payload).json()
+                self.assertTrue(scenario['scenario'])
+                self.assertLess(scenario['prediction']['expected_goals'][0], scenario['baseline']['expected_goals'][0])
+                self.assertEqual(request('POST', '/api/predict', json={**scenario_payload, 'save': True}, headers=headers).status_code, 400)
+                self.assertEqual(request('POST', '/api/predict', json={**scenario_payload, 'absences': [absence, absence]}).status_code, 400)
+                ledger = request('GET', '/api/records').json()
+                self.assertEqual(ledger['settled'], 0)
+                self.assertEqual(len(ledger['records']), 1)
+                record_id = ledger['records'][0]['id']
+                # Load the later data and leave the originally saved forecast in the same database.
+                with patch.object(app, 'MODELS', good), patch.object(app, 'clock', return_value=final):
+                    app.cached.cache_clear()
+                    app.cached_report.cache_clear()
+                    app.final_results.cache_clear()
+                    ledger = request('GET', '/api/records').json()
+                    self.assertEqual(ledger['settled'], 1)
+                    self.assertEqual(ledger['records'][0]['actual'], '2 : 0')
+                    self.assertEqual(ledger['records'][0]['score'], result['prediction']['score'])
+                    source = 'https://www.premierleague.com/en/news/4693877/blues-see-off-palace-to-start-season-in-style'
+                    fix = {'played_on': payload['match_date'], 'home_goals': 2, 'away_goals': 0, 'source_url': source}
+                    path = f'/api/records/{record_id}/result'
+                    self.assertEqual(request('POST', path, json=fix).status_code, 401)
+                    self.assertEqual(request('POST', path, json=fix, headers=headers).status_code, 201)
+                    self.assertEqual(request('POST', path, json=fix, headers=headers).status_code, 409)
+                    audited = request('GET', '/api/records').json()['records'][0]
+                    self.assertEqual(audited['source_url'], source)
+                    self.assertEqual(audited['status'], '人工核對')
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

@@ -1,0 +1,3032 @@
+{
+  "competition": "EPL",
+  "season": 2026,
+  "source": "https://api.openligadb.de/getmatchdata/pl/2026",
+  "provider": "OpenLigaDB",
+  "license": "ODbL-1.0",
+  "license_url": "https://www.openligadb.de/en/license",
+  "retrieved_at": "2026-12-01T00:23:35+00:00",
+  "raw_sha256": "8e8ae6789a8617df192f808249fa78b423c3d8aa8a5f89f8021ed751adc51674",
+  "matches": [
+    {
+      "id": 86528,
+      "date": "2026-08-21",
+      "home": "FC Arsenal",
+      "away": "Coventry City",
+      "score": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": 86529,
+      "date": "2026-08-22",
+      "home": "Hull City",
+      "away": "Manchester United FC",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86530,
+      "date": "2026-08-22",
+      "home": "Everton FC",
+      "away": "Crystal Palace FC",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86531,
+      "date": "2026-08-22",
+      "home": "Ipswich Town",
+      "away": "Sunderland",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 86532,
+      "date": "2026-08-22",
+      "home": "Nottingham Forest",
+      "away": "Leeds United",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 86533,
+      "date": "2026-08-22",
+      "home": "Brentford F.C.",
+      "away": "Tottenham Hotspur FC",
+      "score": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": 86534,
+      "date": "2026-08-23",
+      "home": "Brighton & Hove Albion",
+      "away": "Aston Villa",
+      "score": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": 86535,
+      "date": "2026-08-23",
+      "home": "Manchester City",
+      "away": "AFC Bournemouth",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 86536,
+      "date": "2026-08-23",
+      "home": "Newcastle United FC",
+      "away": "FC Liverpool",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 86537,
+      "date": "2026-08-24",
+      "home": "Fulham FC",
+      "away": "Chelsea FC",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 86538,
+      "date": "2026-08-28",
+      "home": "Crystal Palace FC",
+      "away": "Manchester City",
+      "score": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": 86539,
+      "date": "2026-08-29",
+      "home": "FC Liverpool",
+      "away": "Nottingham Forest",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 86540,
+      "date": "2026-08-29",
+      "home": "AFC Bournemouth",
+      "away": "Everton FC",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 86541,
+      "date": "2026-08-29",
+      "home": "Coventry City",
+      "away": "Hull City",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 86542,
+      "date": "2026-08-29",
+      "home": "Tottenham Hotspur FC",
+      "away": "Newcastle United FC",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 86543,
+      "date": "2026-08-30",
+      "home": "Chelsea FC",
+      "away": "Brighton & Hove Albion",
+      "score": [
+        4,
+        3
+      ]
+    },
+    {
+      "id": 86544,
+      "date": "2026-08-30",
+      "home": "Leeds United",
+      "away": "Brentford F.C.",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 86545,
+      "date": "2026-08-30",
+      "home": "Sunderland",
+      "away": "Fulham FC",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 86546,
+      "date": "2026-08-30",
+      "home": "Manchester United FC",
+      "away": "Ipswich Town",
+      "score": [
+        5,
+        2
+      ]
+    },
+    {
+      "id": 86547,
+      "date": "2026-08-31",
+      "home": "Aston Villa",
+      "away": "FC Arsenal",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 86548,
+      "date": "2026-09-04",
+      "home": "Ipswich Town",
+      "away": "FC Liverpool",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 86549,
+      "date": "2026-09-05",
+      "home": "Newcastle United FC",
+      "away": "AFC Bournemouth",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 86550,
+      "date": "2026-09-05",
+      "home": "Brentford F.C.",
+      "away": "Sunderland",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 86551,
+      "date": "2026-09-05",
+      "home": "Brighton & Hove Albion",
+      "away": "Leeds United",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 86552,
+      "date": "2026-09-05",
+      "home": "Fulham FC",
+      "away": "Crystal Palace FC",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 86553,
+      "date": "2026-09-05",
+      "home": "Manchester City",
+      "away": "Coventry City",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 86554,
+      "date": "2026-09-05",
+      "home": "Nottingham Forest",
+      "away": "Tottenham Hotspur FC",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 86555,
+      "date": "2026-09-05",
+      "home": "Hull City",
+      "away": "Aston Villa",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 86556,
+      "date": "2026-09-06",
+      "home": "Everton FC",
+      "away": "Manchester United FC",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 86557,
+      "date": "2026-09-06",
+      "home": "FC Arsenal",
+      "away": "Chelsea FC",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 86558,
+      "date": "2026-09-12",
+      "home": "AFC Bournemouth",
+      "away": "Brentford F.C.",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 86559,
+      "date": "2026-09-12",
+      "home": "Aston Villa",
+      "away": "Nottingham Forest",
+      "score": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 86560,
+      "date": "2026-09-12",
+      "home": "Chelsea FC",
+      "away": "Hull City",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 86561,
+      "date": "2026-09-12",
+      "home": "Crystal Palace FC",
+      "away": "Ipswich Town",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 86562,
+      "date": "2026-09-12",
+      "home": "FC Liverpool",
+      "away": "Fulham FC",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 86563,
+      "date": "2026-09-12",
+      "home": "Tottenham Hotspur FC",
+      "away": "Everton FC",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 86564,
+      "date": "2026-09-12",
+      "home": "Sunderland",
+      "away": "FC Arsenal",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 86565,
+      "date": "2026-09-13",
+      "home": "Coventry City",
+      "away": "Brighton & Hove Albion",
+      "score": [
+        0,
+        5
+      ]
+    },
+    {
+      "id": 86566,
+      "date": "2026-09-13",
+      "home": "Manchester United FC",
+      "away": "Manchester City",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 86567,
+      "date": "2026-09-14",
+      "home": "Leeds United",
+      "away": "Newcastle United FC",
+      "score": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": 86568,
+      "date": "2026-09-18",
+      "home": "Brentford F.C.",
+      "away": "Chelsea FC",
+      "score": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": 86569,
+      "date": "2026-09-19",
+      "home": "Tottenham Hotspur FC",
+      "away": "Aston Villa",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 86570,
+      "date": "2026-09-19",
+      "home": "Brighton & Hove Albion",
+      "away": "FC Arsenal",
+      "score": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": 86571,
+      "date": "2026-09-19",
+      "home": "Everton FC",
+      "away": "Ipswich Town",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 86574,
+      "date": "2026-09-19",
+      "home": "Newcastle United FC",
+      "away": "Hull City",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 86575,
+      "date": "2026-09-19",
+      "home": "Nottingham Forest",
+      "away": "Coventry City",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 86572,
+      "date": "2026-09-20",
+      "home": "Leeds United",
+      "away": "Crystal Palace FC",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 86573,
+      "date": "2026-09-20",
+      "home": "Manchester City",
+      "away": "Sunderland",
+      "score": [
+        5,
+        3
+      ]
+    },
+    {
+      "id": 86576,
+      "date": "2026-09-20",
+      "home": "AFC Bournemouth",
+      "away": "FC Liverpool",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 86577,
+      "date": "2026-09-20",
+      "home": "Fulham FC",
+      "away": "Manchester United FC",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 86578,
+      "date": "2026-10-10",
+      "home": "FC Arsenal",
+      "away": "Leeds United",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 86579,
+      "date": "2026-10-10",
+      "home": "Aston Villa",
+      "away": "Brentford F.C.",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 86580,
+      "date": "2026-10-10",
+      "home": "Chelsea FC",
+      "away": "AFC Bournemouth",
+      "score": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": 86581,
+      "date": "2026-10-10",
+      "home": "Ipswich Town",
+      "away": "Fulham FC",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 86582,
+      "date": "2026-10-10",
+      "home": "Sunderland",
+      "away": "Brighton & Hove Albion",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 86583,
+      "date": "2026-10-10",
+      "home": "Manchester United FC",
+      "away": "Tottenham Hotspur FC",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 86584,
+      "date": "2026-10-11",
+      "home": "Crystal Palace FC",
+      "away": "Nottingham Forest",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 86585,
+      "date": "2026-10-11",
+      "home": "Hull City",
+      "away": "Everton FC",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 86586,
+      "date": "2026-10-11",
+      "home": "FC Liverpool",
+      "away": "Manchester City",
+      "score": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": 86587,
+      "date": "2026-10-12",
+      "home": "Coventry City",
+      "away": "Newcastle United FC",
+      "score": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": 86588,
+      "date": "2026-10-17",
+      "home": "Everton FC",
+      "away": "Chelsea FC",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 86589,
+      "date": "2026-10-17",
+      "home": "Brentford F.C.",
+      "away": "FC Liverpool",
+      "score": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 86590,
+      "date": "2026-10-17",
+      "home": "Fulham FC",
+      "away": "Hull City",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 86591,
+      "date": "2026-10-17",
+      "home": "Manchester City",
+      "away": "Ipswich Town",
+      "score": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": 86592,
+      "date": "2026-10-17",
+      "home": "Newcastle United FC",
+      "away": "Aston Villa",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 86593,
+      "date": "2026-10-18",
+      "home": "AFC Bournemouth",
+      "away": "Sunderland",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86594,
+      "date": "2026-10-18",
+      "home": "Brighton & Hove Albion",
+      "away": "Crystal Palace FC",
+      "score": [
+        5,
+        0
+      ]
+    },
+    {
+      "id": 86595,
+      "date": "2026-10-18",
+      "home": "Leeds United",
+      "away": "Manchester United FC",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 86596,
+      "date": "2026-10-18",
+      "home": "Nottingham Forest",
+      "away": "FC Arsenal",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 86597,
+      "date": "2026-10-19",
+      "home": "Tottenham Hotspur FC",
+      "away": "Coventry City",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 86598,
+      "date": "2026-10-23",
+      "home": "Ipswich Town",
+      "away": "Nottingham Forest",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 86599,
+      "date": "2026-10-24",
+      "home": "Aston Villa",
+      "away": "Manchester City",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 86600,
+      "date": "2026-10-24",
+      "home": "FC Arsenal",
+      "away": "Everton FC",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86601,
+      "date": "2026-10-24",
+      "home": "Coventry City",
+      "away": "Fulham FC",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 86603,
+      "date": "2026-10-24",
+      "home": "Chelsea FC",
+      "away": "Tottenham Hotspur FC",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 86602,
+      "date": "2026-10-25",
+      "home": "FC Liverpool",
+      "away": "Brighton & Hove Albion",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86604,
+      "date": "2026-10-25",
+      "home": "Crystal Palace FC",
+      "away": "Newcastle United FC",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 86605,
+      "date": "2026-10-25",
+      "home": "Hull City",
+      "away": "Brentford F.C.",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 86606,
+      "date": "2026-10-25",
+      "home": "Manchester United FC",
+      "away": "AFC Bournemouth",
+      "score": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": 86607,
+      "date": "2026-10-25",
+      "home": "Sunderland",
+      "away": "Leeds United",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 86608,
+      "date": "2026-10-31",
+      "home": "Chelsea FC",
+      "away": "Manchester United FC",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86609,
+      "date": "2026-10-31",
+      "home": "AFC Bournemouth",
+      "away": "Leeds United",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86610,
+      "date": "2026-10-31",
+      "home": "Brentford F.C.",
+      "away": "Nottingham Forest",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86611,
+      "date": "2026-10-31",
+      "home": "Coventry City",
+      "away": "Sunderland",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 86612,
+      "date": "2026-10-31",
+      "home": "Hull City",
+      "away": "Ipswich Town",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 86613,
+      "date": "2026-10-31",
+      "home": "Manchester City",
+      "away": "Brighton & Hove Albion",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 86614,
+      "date": "2026-10-31",
+      "home": "Tottenham Hotspur FC",
+      "away": "Crystal Palace FC",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86615,
+      "date": "2026-10-31",
+      "home": "Aston Villa",
+      "away": "Fulham FC",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 86616,
+      "date": "2026-11-01",
+      "home": "FC Liverpool",
+      "away": "FC Arsenal",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 86617,
+      "date": "2026-11-02",
+      "home": "Newcastle United FC",
+      "away": "Everton FC",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 86621,
+      "date": "2026-11-06",
+      "home": "Everton FC",
+      "away": "Coventry City",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 86618,
+      "date": "2026-11-07",
+      "home": "FC Arsenal",
+      "away": "Hull City",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 86622,
+      "date": "2026-11-07",
+      "home": "Fulham FC",
+      "away": "Newcastle United FC",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 86624,
+      "date": "2026-11-07",
+      "home": "Leeds United",
+      "away": "Tottenham Hotspur FC",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 86626,
+      "date": "2026-11-07",
+      "home": "Nottingham Forest",
+      "away": "Manchester City",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 86619,
+      "date": "2026-11-08",
+      "home": "Brighton & Hove Albion",
+      "away": "Brentford F.C.",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86620,
+      "date": "2026-11-08",
+      "home": "Crystal Palace FC",
+      "away": "FC Liverpool",
+      "score": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": 86623,
+      "date": "2026-11-08",
+      "home": "Ipswich Town",
+      "away": "AFC Bournemouth",
+      "score": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 86625,
+      "date": "2026-11-08",
+      "home": "Manchester United FC",
+      "away": "Aston Villa",
+      "score": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": 86627,
+      "date": "2026-11-08",
+      "home": "Sunderland",
+      "away": "Chelsea FC",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 86628,
+      "date": "2026-11-21",
+      "home": "AFC Bournemouth",
+      "away": "Nottingham Forest",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86629,
+      "date": "2026-11-21",
+      "home": "Aston Villa",
+      "away": "Sunderland",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 86631,
+      "date": "2026-11-21",
+      "home": "Chelsea FC",
+      "away": "Leeds United",
+      "score": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": 86632,
+      "date": "2026-11-21",
+      "home": "Coventry City",
+      "away": "Crystal Palace FC",
+      "score": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": 86635,
+      "date": "2026-11-21",
+      "home": "Manchester City",
+      "away": "Fulham FC",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 86636,
+      "date": "2026-11-21",
+      "home": "Newcastle United FC",
+      "away": "FC Arsenal",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 86637,
+      "date": "2026-11-21",
+      "home": "Tottenham Hotspur FC",
+      "away": "Ipswich Town",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86633,
+      "date": "2026-11-22",
+      "home": "Hull City",
+      "away": "Brighton & Hove Albion",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86634,
+      "date": "2026-11-22",
+      "home": "FC Liverpool",
+      "away": "Manchester United FC",
+      "score": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": 86630,
+      "date": "2026-11-23",
+      "home": "Brentford F.C.",
+      "away": "Everton FC",
+      "score": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": 86647,
+      "date": "2026-11-27",
+      "home": "Nottingham Forest",
+      "away": "Chelsea FC",
+      "score": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": 86644,
+      "date": "2026-11-28",
+      "home": "Ipswich Town",
+      "away": "Aston Villa",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 86645,
+      "date": "2026-11-28",
+      "home": "Leeds United",
+      "away": "Coventry City",
+      "score": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": 86646,
+      "date": "2026-11-28",
+      "home": "Manchester United FC",
+      "away": "Brentford F.C.",
+      "score": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": 86639,
+      "date": "2026-11-29",
+      "home": "FC Arsenal",
+      "away": "Manchester City",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 86640,
+      "date": "2026-11-29",
+      "home": "Brighton & Hove Albion",
+      "away": "Newcastle United FC",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 86641,
+      "date": "2026-11-29",
+      "home": "Crystal Palace FC",
+      "away": "Hull City",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 86642,
+      "date": "2026-11-29",
+      "home": "Everton FC",
+      "away": "FC Liverpool",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 86643,
+      "date": "2026-11-29",
+      "home": "Fulham FC",
+      "away": "AFC Bournemouth",
+      "score": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 86648,
+      "date": "2026-11-29",
+      "home": "Sunderland",
+      "away": "Tottenham Hotspur FC",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 86653,
+      "date": "2026-12-01",
+      "home": "Coventry City",
+      "away": "Ipswich Town",
+      "score": null
+    },
+    {
+      "id": 86649,
+      "date": "2026-12-02",
+      "home": "AFC Bournemouth",
+      "away": "Brighton & Hove Albion",
+      "score": null
+    },
+    {
+      "id": 86650,
+      "date": "2026-12-02",
+      "home": "Aston Villa",
+      "away": "Everton FC",
+      "score": null
+    },
+    {
+      "id": 86651,
+      "date": "2026-12-02",
+      "home": "Brentford F.C.",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 86652,
+      "date": "2026-12-02",
+      "home": "Chelsea FC",
+      "away": "Crystal Palace FC",
+      "score": null
+    },
+    {
+      "id": 86654,
+      "date": "2026-12-02",
+      "home": "Hull City",
+      "away": "Nottingham Forest",
+      "score": null
+    },
+    {
+      "id": 86655,
+      "date": "2026-12-02",
+      "home": "FC Liverpool",
+      "away": "Sunderland",
+      "score": null
+    },
+    {
+      "id": 86656,
+      "date": "2026-12-02",
+      "home": "Manchester City",
+      "away": "Leeds United",
+      "score": null
+    },
+    {
+      "id": 86657,
+      "date": "2026-12-02",
+      "home": "Newcastle United FC",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 86658,
+      "date": "2026-12-03",
+      "home": "Tottenham Hotspur FC",
+      "away": "Fulham FC",
+      "score": null
+    },
+    {
+      "id": 86659,
+      "date": "2026-12-05",
+      "home": "AFC Bournemouth",
+      "away": "Hull City",
+      "score": null
+    },
+    {
+      "id": 86660,
+      "date": "2026-12-05",
+      "home": "Aston Villa",
+      "away": "Crystal Palace FC",
+      "score": null
+    },
+    {
+      "id": 86661,
+      "date": "2026-12-05",
+      "home": "Brentford F.C.",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 86662,
+      "date": "2026-12-05",
+      "home": "Chelsea FC",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 86664,
+      "date": "2026-12-05",
+      "home": "Leeds United",
+      "away": "Ipswich Town",
+      "score": null
+    },
+    {
+      "id": 86665,
+      "date": "2026-12-05",
+      "home": "Manchester United FC",
+      "away": "Coventry City",
+      "score": null
+    },
+    {
+      "id": 86667,
+      "date": "2026-12-05",
+      "home": "Nottingham Forest",
+      "away": "Brighton & Hove Albion",
+      "score": null
+    },
+    {
+      "id": 86663,
+      "date": "2026-12-06",
+      "home": "Everton FC",
+      "away": "Fulham FC",
+      "score": null
+    },
+    {
+      "id": 86666,
+      "date": "2026-12-06",
+      "home": "Newcastle United FC",
+      "away": "Sunderland",
+      "score": null
+    },
+    {
+      "id": 86668,
+      "date": "2026-12-06",
+      "home": "Tottenham Hotspur FC",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 86673,
+      "date": "2026-12-12",
+      "home": "Fulham FC",
+      "away": "Brentford F.C.",
+      "score": null
+    },
+    {
+      "id": 86675,
+      "date": "2026-12-12",
+      "home": "Ipswich Town",
+      "away": "Newcastle United FC",
+      "score": null
+    },
+    {
+      "id": 86676,
+      "date": "2026-12-12",
+      "home": "FC Liverpool",
+      "away": "Leeds United",
+      "score": null
+    },
+    {
+      "id": 86677,
+      "date": "2026-12-12",
+      "home": "Manchester City",
+      "away": "Chelsea FC",
+      "score": null
+    },
+    {
+      "id": 86669,
+      "date": "2026-12-13",
+      "home": "FC Arsenal",
+      "away": "AFC Bournemouth",
+      "score": null
+    },
+    {
+      "id": 86670,
+      "date": "2026-12-13",
+      "home": "Brighton & Hove Albion",
+      "away": "Everton FC",
+      "score": null
+    },
+    {
+      "id": 86671,
+      "date": "2026-12-13",
+      "home": "Coventry City",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 86672,
+      "date": "2026-12-13",
+      "home": "Crystal Palace FC",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 86678,
+      "date": "2026-12-13",
+      "home": "Sunderland",
+      "away": "Nottingham Forest",
+      "score": null
+    },
+    {
+      "id": 86674,
+      "date": "2026-12-14",
+      "home": "Hull City",
+      "away": "Tottenham Hotspur FC",
+      "score": null
+    },
+    {
+      "id": 86679,
+      "date": "2026-12-19",
+      "home": "AFC Bournemouth",
+      "away": "Coventry City",
+      "score": null
+    },
+    {
+      "id": 86681,
+      "date": "2026-12-19",
+      "home": "Brentford F.C.",
+      "away": "Newcastle United FC",
+      "score": null
+    },
+    {
+      "id": 86684,
+      "date": "2026-12-19",
+      "home": "Leeds United",
+      "away": "Fulham FC",
+      "score": null
+    },
+    {
+      "id": 86685,
+      "date": "2026-12-19",
+      "home": "FC Liverpool",
+      "away": "Tottenham Hotspur FC",
+      "score": null
+    },
+    {
+      "id": 86686,
+      "date": "2026-12-19",
+      "home": "Manchester City",
+      "away": "Hull City",
+      "score": null
+    },
+    {
+      "id": 86680,
+      "date": "2026-12-20",
+      "home": "FC Arsenal",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 86682,
+      "date": "2026-12-20",
+      "home": "Brighton & Hove Albion",
+      "away": "Ipswich Town",
+      "score": null
+    },
+    {
+      "id": 86687,
+      "date": "2026-12-20",
+      "home": "Nottingham Forest",
+      "away": "Everton FC",
+      "score": null
+    },
+    {
+      "id": 86688,
+      "date": "2026-12-20",
+      "home": "Sunderland",
+      "away": "Crystal Palace FC",
+      "score": null
+    },
+    {
+      "id": 86683,
+      "date": "2026-12-21",
+      "home": "Chelsea FC",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 86689,
+      "date": "2026-12-26",
+      "home": "Aston Villa",
+      "away": "Leeds United",
+      "score": null
+    },
+    {
+      "id": 86692,
+      "date": "2026-12-26",
+      "home": "Everton FC",
+      "away": "Sunderland",
+      "score": null
+    },
+    {
+      "id": 86693,
+      "date": "2026-12-26",
+      "home": "Fulham FC",
+      "away": "Brighton & Hove Albion",
+      "score": null
+    },
+    {
+      "id": 86694,
+      "date": "2026-12-26",
+      "home": "Hull City",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 86695,
+      "date": "2026-12-26",
+      "home": "Ipswich Town",
+      "away": "Brentford F.C.",
+      "score": null
+    },
+    {
+      "id": 86697,
+      "date": "2026-12-26",
+      "home": "Newcastle United FC",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 86698,
+      "date": "2026-12-26",
+      "home": "Tottenham Hotspur FC",
+      "away": "AFC Bournemouth",
+      "score": null
+    },
+    {
+      "id": 86690,
+      "date": "2026-12-27",
+      "home": "Coventry City",
+      "away": "Chelsea FC",
+      "score": null
+    },
+    {
+      "id": 86691,
+      "date": "2026-12-27",
+      "home": "Crystal Palace FC",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 86696,
+      "date": "2026-12-27",
+      "home": "Manchester United FC",
+      "away": "Nottingham Forest",
+      "score": null
+    },
+    {
+      "id": 86702,
+      "date": "2026-12-29",
+      "home": "Everton FC",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 86704,
+      "date": "2026-12-29",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "score": null
+    },
+    {
+      "id": 86708,
+      "date": "2026-12-29",
+      "home": "Tottenham Hotspur FC",
+      "away": "Brighton & Hove Albion",
+      "score": null
+    },
+    {
+      "id": 86699,
+      "date": "2026-12-30",
+      "home": "Aston Villa",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 86700,
+      "date": "2026-12-30",
+      "home": "Coventry City",
+      "away": "Brentford F.C.",
+      "score": null
+    },
+    {
+      "id": 86701,
+      "date": "2026-12-30",
+      "home": "Crystal Palace FC",
+      "away": "AFC Bournemouth",
+      "score": null
+    },
+    {
+      "id": 86703,
+      "date": "2026-12-30",
+      "home": "Fulham FC",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 86705,
+      "date": "2026-12-30",
+      "home": "Ipswich Town",
+      "away": "Chelsea FC",
+      "score": null
+    },
+    {
+      "id": 86706,
+      "date": "2026-12-30",
+      "home": "Manchester United FC",
+      "away": "Sunderland",
+      "score": null
+    },
+    {
+      "id": 86707,
+      "date": "2026-12-30",
+      "home": "Newcastle United FC",
+      "away": "Nottingham Forest",
+      "score": null
+    },
+    {
+      "id": 86714,
+      "date": "2027-01-01",
+      "home": "Leeds United",
+      "away": "Everton FC",
+      "score": null
+    },
+    {
+      "id": 86709,
+      "date": "2027-01-02",
+      "home": "AFC Bournemouth",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 86710,
+      "date": "2027-01-02",
+      "home": "FC Arsenal",
+      "away": "Ipswich Town",
+      "score": null
+    },
+    {
+      "id": 86711,
+      "date": "2027-01-02",
+      "home": "Brentford F.C.",
+      "away": "Crystal Palace FC",
+      "score": null
+    },
+    {
+      "id": 86712,
+      "date": "2027-01-02",
+      "home": "Brighton & Hove Albion",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 86715,
+      "date": "2027-01-02",
+      "home": "FC Liverpool",
+      "away": "Coventry City",
+      "score": null
+    },
+    {
+      "id": 86717,
+      "date": "2027-01-02",
+      "home": "Nottingham Forest",
+      "away": "Fulham FC",
+      "score": null
+    },
+    {
+      "id": 86718,
+      "date": "2027-01-02",
+      "home": "Sunderland",
+      "away": "Hull City",
+      "score": null
+    },
+    {
+      "id": 86713,
+      "date": "2027-01-03",
+      "home": "Chelsea FC",
+      "away": "Newcastle United FC",
+      "score": null
+    },
+    {
+      "id": 86716,
+      "date": "2027-01-03",
+      "home": "Manchester City",
+      "away": "Tottenham Hotspur FC",
+      "score": null
+    },
+    {
+      "id": 86719,
+      "date": "2027-01-05",
+      "home": "FC Arsenal",
+      "away": "Brentford F.C.",
+      "score": null
+    },
+    {
+      "id": 86720,
+      "date": "2027-01-05",
+      "home": "Brighton & Hove Albion",
+      "away": "AFC Bournemouth",
+      "score": null
+    },
+    {
+      "id": 86722,
+      "date": "2027-01-05",
+      "home": "Everton FC",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 86727,
+      "date": "2027-01-05",
+      "home": "Nottingham Forest",
+      "away": "Hull City",
+      "score": null
+    },
+    {
+      "id": 86728,
+      "date": "2027-01-05",
+      "home": "Sunderland",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 86721,
+      "date": "2027-01-06",
+      "home": "Crystal Palace FC",
+      "away": "Chelsea FC",
+      "score": null
+    },
+    {
+      "id": 86723,
+      "date": "2027-01-06",
+      "home": "Fulham FC",
+      "away": "Tottenham Hotspur FC",
+      "score": null
+    },
+    {
+      "id": 86724,
+      "date": "2027-01-06",
+      "home": "Ipswich Town",
+      "away": "Coventry City",
+      "score": null
+    },
+    {
+      "id": 86725,
+      "date": "2027-01-06",
+      "home": "Leeds United",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 86726,
+      "date": "2027-01-07",
+      "home": "Manchester United FC",
+      "away": "Newcastle United FC",
+      "score": null
+    },
+    {
+      "id": 86730,
+      "date": "2027-01-16",
+      "home": "Aston Villa",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 86732,
+      "date": "2027-01-16",
+      "home": "Chelsea FC",
+      "away": "Sunderland",
+      "score": null
+    },
+    {
+      "id": 86733,
+      "date": "2027-01-16",
+      "home": "Coventry City",
+      "away": "Everton FC",
+      "score": null
+    },
+    {
+      "id": 86734,
+      "date": "2027-01-16",
+      "home": "Hull City",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 86735,
+      "date": "2027-01-16",
+      "home": "FC Liverpool",
+      "away": "Crystal Palace FC",
+      "score": null
+    },
+    {
+      "id": 86736,
+      "date": "2027-01-16",
+      "home": "Manchester City",
+      "away": "Nottingham Forest",
+      "score": null
+    },
+    {
+      "id": 86737,
+      "date": "2027-01-16",
+      "home": "Newcastle United FC",
+      "away": "Fulham FC",
+      "score": null
+    },
+    {
+      "id": 86729,
+      "date": "2027-01-17",
+      "home": "AFC Bournemouth",
+      "away": "Ipswich Town",
+      "score": null
+    },
+    {
+      "id": 86738,
+      "date": "2027-01-17",
+      "home": "Tottenham Hotspur FC",
+      "away": "Leeds United",
+      "score": null
+    },
+    {
+      "id": 86731,
+      "date": "2027-01-18",
+      "home": "Brentford F.C.",
+      "away": "Brighton & Hove Albion",
+      "score": null
+    },
+    {
+      "id": 86739,
+      "date": "2027-01-23",
+      "home": "FC Arsenal",
+      "away": "Newcastle United FC",
+      "score": null
+    },
+    {
+      "id": 86740,
+      "date": "2027-01-23",
+      "home": "Brighton & Hove Albion",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 86744,
+      "date": "2027-01-23",
+      "home": "Fulham FC",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 86745,
+      "date": "2027-01-23",
+      "home": "Ipswich Town",
+      "away": "Hull City",
+      "score": null
+    },
+    {
+      "id": 86741,
+      "date": "2027-01-24",
+      "home": "Crystal Palace FC",
+      "away": "Tottenham Hotspur FC",
+      "score": null
+    },
+    {
+      "id": 86743,
+      "date": "2027-01-24",
+      "home": "Everton FC",
+      "away": "Brentford F.C.",
+      "score": null
+    },
+    {
+      "id": 86747,
+      "date": "2027-01-24",
+      "home": "Manchester United FC",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 86748,
+      "date": "2027-01-24",
+      "home": "Nottingham Forest",
+      "away": "AFC Bournemouth",
+      "score": null
+    },
+    {
+      "id": 86749,
+      "date": "2027-01-24",
+      "home": "Sunderland",
+      "away": "Coventry City",
+      "score": null
+    },
+    {
+      "id": 86746,
+      "date": "2027-01-25",
+      "home": "Leeds United",
+      "away": "Chelsea FC",
+      "score": null
+    },
+    {
+      "id": 86751,
+      "date": "2027-01-30",
+      "home": "Aston Villa",
+      "away": "Ipswich Town",
+      "score": null
+    },
+    {
+      "id": 86753,
+      "date": "2027-01-30",
+      "home": "Chelsea FC",
+      "away": "Nottingham Forest",
+      "score": null
+    },
+    {
+      "id": 86756,
+      "date": "2027-01-30",
+      "home": "FC Liverpool",
+      "away": "Everton FC",
+      "score": null
+    },
+    {
+      "id": 86758,
+      "date": "2027-01-30",
+      "home": "Newcastle United FC",
+      "away": "Brighton & Hove Albion",
+      "score": null
+    },
+    {
+      "id": 86750,
+      "date": "2027-01-31",
+      "home": "AFC Bournemouth",
+      "away": "Fulham FC",
+      "score": null
+    },
+    {
+      "id": 86754,
+      "date": "2027-01-31",
+      "home": "Coventry City",
+      "away": "Leeds United",
+      "score": null
+    },
+    {
+      "id": 86755,
+      "date": "2027-01-31",
+      "home": "Hull City",
+      "away": "Crystal Palace FC",
+      "score": null
+    },
+    {
+      "id": 86757,
+      "date": "2027-01-31",
+      "home": "Manchester City",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 86759,
+      "date": "2027-01-31",
+      "home": "Tottenham Hotspur FC",
+      "away": "Sunderland",
+      "score": null
+    },
+    {
+      "id": 86752,
+      "date": "2027-02-01",
+      "home": "Brentford F.C.",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 86760,
+      "date": "2027-02-06",
+      "home": "FC Arsenal",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 86761,
+      "date": "2027-02-06",
+      "home": "Brighton & Hove Albion",
+      "away": "Hull City",
+      "score": null
+    },
+    {
+      "id": 86762,
+      "date": "2027-02-06",
+      "home": "Crystal Palace FC",
+      "away": "Coventry City",
+      "score": null
+    },
+    {
+      "id": 86763,
+      "date": "2027-02-06",
+      "home": "Everton FC",
+      "away": "Newcastle United FC",
+      "score": null
+    },
+    {
+      "id": 86764,
+      "date": "2027-02-06",
+      "home": "Fulham FC",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 86765,
+      "date": "2027-02-06",
+      "home": "Ipswich Town",
+      "away": "Tottenham Hotspur FC",
+      "score": null
+    },
+    {
+      "id": 86766,
+      "date": "2027-02-06",
+      "home": "Leeds United",
+      "away": "AFC Bournemouth",
+      "score": null
+    },
+    {
+      "id": 86767,
+      "date": "2027-02-06",
+      "home": "Manchester United FC",
+      "away": "Chelsea FC",
+      "score": null
+    },
+    {
+      "id": 86768,
+      "date": "2027-02-06",
+      "home": "Nottingham Forest",
+      "away": "Brentford F.C.",
+      "score": null
+    },
+    {
+      "id": 86769,
+      "date": "2027-02-06",
+      "home": "Sunderland",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 86770,
+      "date": "2027-02-10",
+      "home": "Aston Villa",
+      "away": "AFC Bournemouth",
+      "score": null
+    },
+    {
+      "id": 86771,
+      "date": "2027-02-10",
+      "home": "Coventry City",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 86772,
+      "date": "2027-02-10",
+      "home": "Crystal Palace FC",
+      "away": "Brentford F.C.",
+      "score": null
+    },
+    {
+      "id": 86773,
+      "date": "2027-02-10",
+      "home": "Everton FC",
+      "away": "Leeds United",
+      "score": null
+    },
+    {
+      "id": 86774,
+      "date": "2027-02-10",
+      "home": "Fulham FC",
+      "away": "Nottingham Forest",
+      "score": null
+    },
+    {
+      "id": 86775,
+      "date": "2027-02-10",
+      "home": "Hull City",
+      "away": "Sunderland",
+      "score": null
+    },
+    {
+      "id": 86776,
+      "date": "2027-02-10",
+      "home": "Ipswich Town",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 86777,
+      "date": "2027-02-10",
+      "home": "Manchester United FC",
+      "away": "Brighton & Hove Albion",
+      "score": null
+    },
+    {
+      "id": 86778,
+      "date": "2027-02-10",
+      "home": "Newcastle United FC",
+      "away": "Chelsea FC",
+      "score": null
+    },
+    {
+      "id": 86779,
+      "date": "2027-02-10",
+      "home": "Tottenham Hotspur FC",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 86780,
+      "date": "2027-02-20",
+      "home": "AFC Bournemouth",
+      "away": "Crystal Palace FC",
+      "score": null
+    },
+    {
+      "id": 86781,
+      "date": "2027-02-20",
+      "home": "FC Arsenal",
+      "away": "Fulham FC",
+      "score": null
+    },
+    {
+      "id": 86782,
+      "date": "2027-02-20",
+      "home": "Brentford F.C.",
+      "away": "Coventry City",
+      "score": null
+    },
+    {
+      "id": 86783,
+      "date": "2027-02-20",
+      "home": "Brighton & Hove Albion",
+      "away": "Tottenham Hotspur FC",
+      "score": null
+    },
+    {
+      "id": 86784,
+      "date": "2027-02-20",
+      "home": "Chelsea FC",
+      "away": "Ipswich Town",
+      "score": null
+    },
+    {
+      "id": 86785,
+      "date": "2027-02-20",
+      "home": "Leeds United",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 86786,
+      "date": "2027-02-20",
+      "home": "FC Liverpool",
+      "away": "Hull City",
+      "score": null
+    },
+    {
+      "id": 86787,
+      "date": "2027-02-20",
+      "home": "Manchester City",
+      "away": "Newcastle United FC",
+      "score": null
+    },
+    {
+      "id": 86788,
+      "date": "2027-02-20",
+      "home": "Nottingham Forest",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 86789,
+      "date": "2027-02-20",
+      "home": "Sunderland",
+      "away": "Everton FC",
+      "score": null
+    },
+    {
+      "id": 86790,
+      "date": "2027-02-27",
+      "home": "Aston Villa",
+      "away": "Chelsea FC",
+      "score": null
+    },
+    {
+      "id": 86791,
+      "date": "2027-02-27",
+      "home": "Coventry City",
+      "away": "AFC Bournemouth",
+      "score": null
+    },
+    {
+      "id": 86792,
+      "date": "2027-02-27",
+      "home": "Crystal Palace FC",
+      "away": "Sunderland",
+      "score": null
+    },
+    {
+      "id": 86793,
+      "date": "2027-02-27",
+      "home": "Everton FC",
+      "away": "Nottingham Forest",
+      "score": null
+    },
+    {
+      "id": 86794,
+      "date": "2027-02-27",
+      "home": "Fulham FC",
+      "away": "Leeds United",
+      "score": null
+    },
+    {
+      "id": 86795,
+      "date": "2027-02-27",
+      "home": "Hull City",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 86796,
+      "date": "2027-02-27",
+      "home": "Ipswich Town",
+      "away": "Brighton & Hove Albion",
+      "score": null
+    },
+    {
+      "id": 86797,
+      "date": "2027-02-27",
+      "home": "Manchester United FC",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 86798,
+      "date": "2027-02-27",
+      "home": "Newcastle United FC",
+      "away": "Brentford F.C.",
+      "score": null
+    },
+    {
+      "id": 86799,
+      "date": "2027-02-27",
+      "home": "Tottenham Hotspur FC",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 86800,
+      "date": "2027-03-03",
+      "home": "AFC Bournemouth",
+      "away": "Tottenham Hotspur FC",
+      "score": null
+    },
+    {
+      "id": 86801,
+      "date": "2027-03-03",
+      "home": "FC Arsenal",
+      "away": "Crystal Palace FC",
+      "score": null
+    },
+    {
+      "id": 86802,
+      "date": "2027-03-03",
+      "home": "Brentford F.C.",
+      "away": "Ipswich Town",
+      "score": null
+    },
+    {
+      "id": 86803,
+      "date": "2027-03-03",
+      "home": "Brighton & Hove Albion",
+      "away": "Fulham FC",
+      "score": null
+    },
+    {
+      "id": 86804,
+      "date": "2027-03-03",
+      "home": "Chelsea FC",
+      "away": "Coventry City",
+      "score": null
+    },
+    {
+      "id": 86805,
+      "date": "2027-03-03",
+      "home": "Leeds United",
+      "away": "Hull City",
+      "score": null
+    },
+    {
+      "id": 86806,
+      "date": "2027-03-03",
+      "home": "FC Liverpool",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 86807,
+      "date": "2027-03-03",
+      "home": "Manchester City",
+      "away": "Everton FC",
+      "score": null
+    },
+    {
+      "id": 86808,
+      "date": "2027-03-03",
+      "home": "Nottingham Forest",
+      "away": "Newcastle United FC",
+      "score": null
+    },
+    {
+      "id": 86809,
+      "date": "2027-03-03",
+      "home": "Sunderland",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 86810,
+      "date": "2027-03-13",
+      "home": "AFC Bournemouth",
+      "away": "Newcastle United FC",
+      "score": null
+    },
+    {
+      "id": 86811,
+      "date": "2027-03-13",
+      "home": "Aston Villa",
+      "away": "Hull City",
+      "score": null
+    },
+    {
+      "id": 86812,
+      "date": "2027-03-13",
+      "home": "Chelsea FC",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 86813,
+      "date": "2027-03-13",
+      "home": "Coventry City",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 86814,
+      "date": "2027-03-13",
+      "home": "Crystal Palace FC",
+      "away": "Fulham FC",
+      "score": null
+    },
+    {
+      "id": 86815,
+      "date": "2027-03-13",
+      "home": "Leeds United",
+      "away": "Brighton & Hove Albion",
+      "score": null
+    },
+    {
+      "id": 86816,
+      "date": "2027-03-13",
+      "home": "FC Liverpool",
+      "away": "Ipswich Town",
+      "score": null
+    },
+    {
+      "id": 86817,
+      "date": "2027-03-13",
+      "home": "Manchester United FC",
+      "away": "Everton FC",
+      "score": null
+    },
+    {
+      "id": 86818,
+      "date": "2027-03-13",
+      "home": "Sunderland",
+      "away": "Brentford F.C.",
+      "score": null
+    },
+    {
+      "id": 86819,
+      "date": "2027-03-13",
+      "home": "Tottenham Hotspur FC",
+      "away": "Nottingham Forest",
+      "score": null
+    },
+    {
+      "id": 86820,
+      "date": "2027-03-20",
+      "home": "FC Arsenal",
+      "away": "Sunderland",
+      "score": null
+    },
+    {
+      "id": 86821,
+      "date": "2027-03-20",
+      "home": "Brentford F.C.",
+      "away": "AFC Bournemouth",
+      "score": null
+    },
+    {
+      "id": 86822,
+      "date": "2027-03-20",
+      "home": "Brighton & Hove Albion",
+      "away": "Coventry City",
+      "score": null
+    },
+    {
+      "id": 86823,
+      "date": "2027-03-20",
+      "home": "Everton FC",
+      "away": "Tottenham Hotspur FC",
+      "score": null
+    },
+    {
+      "id": 86824,
+      "date": "2027-03-20",
+      "home": "Fulham FC",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 86825,
+      "date": "2027-03-20",
+      "home": "Hull City",
+      "away": "Chelsea FC",
+      "score": null
+    },
+    {
+      "id": 86826,
+      "date": "2027-03-20",
+      "home": "Ipswich Town",
+      "away": "Crystal Palace FC",
+      "score": null
+    },
+    {
+      "id": 86827,
+      "date": "2027-03-20",
+      "home": "Manchester City",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 86828,
+      "date": "2027-03-20",
+      "home": "Newcastle United FC",
+      "away": "Leeds United",
+      "score": null
+    },
+    {
+      "id": 86829,
+      "date": "2027-03-20",
+      "home": "Nottingham Forest",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 86830,
+      "date": "2027-04-10",
+      "home": "AFC Bournemouth",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 86831,
+      "date": "2027-04-10",
+      "home": "Aston Villa",
+      "away": "Brighton & Hove Albion",
+      "score": null
+    },
+    {
+      "id": 86832,
+      "date": "2027-04-10",
+      "home": "Chelsea FC",
+      "away": "Fulham FC",
+      "score": null
+    },
+    {
+      "id": 86833,
+      "date": "2027-04-10",
+      "home": "Coventry City",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 86834,
+      "date": "2027-04-10",
+      "home": "Crystal Palace FC",
+      "away": "Everton FC",
+      "score": null
+    },
+    {
+      "id": 86835,
+      "date": "2027-04-10",
+      "home": "Leeds United",
+      "away": "Nottingham Forest",
+      "score": null
+    },
+    {
+      "id": 86836,
+      "date": "2027-04-10",
+      "home": "FC Liverpool",
+      "away": "Newcastle United FC",
+      "score": null
+    },
+    {
+      "id": 86837,
+      "date": "2027-04-10",
+      "home": "Manchester United FC",
+      "away": "Hull City",
+      "score": null
+    },
+    {
+      "id": 86838,
+      "date": "2027-04-10",
+      "home": "Sunderland",
+      "away": "Ipswich Town",
+      "score": null
+    },
+    {
+      "id": 86839,
+      "date": "2027-04-10",
+      "home": "Tottenham Hotspur FC",
+      "away": "Brentford F.C.",
+      "score": null
+    },
+    {
+      "id": 86840,
+      "date": "2027-04-17",
+      "home": "FC Arsenal",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 86841,
+      "date": "2027-04-17",
+      "home": "Brentford F.C.",
+      "away": "Leeds United",
+      "score": null
+    },
+    {
+      "id": 86842,
+      "date": "2027-04-17",
+      "home": "Brighton & Hove Albion",
+      "away": "Chelsea FC",
+      "score": null
+    },
+    {
+      "id": 86843,
+      "date": "2027-04-17",
+      "home": "Everton FC",
+      "away": "AFC Bournemouth",
+      "score": null
+    },
+    {
+      "id": 86844,
+      "date": "2027-04-17",
+      "home": "Fulham FC",
+      "away": "Sunderland",
+      "score": null
+    },
+    {
+      "id": 86845,
+      "date": "2027-04-17",
+      "home": "Hull City",
+      "away": "Coventry City",
+      "score": null
+    },
+    {
+      "id": 86846,
+      "date": "2027-04-17",
+      "home": "Ipswich Town",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 86847,
+      "date": "2027-04-17",
+      "home": "Manchester City",
+      "away": "Crystal Palace FC",
+      "score": null
+    },
+    {
+      "id": 86848,
+      "date": "2027-04-17",
+      "home": "Newcastle United FC",
+      "away": "Tottenham Hotspur FC",
+      "score": null
+    },
+    {
+      "id": 86849,
+      "date": "2027-04-17",
+      "home": "Nottingham Forest",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 86850,
+      "date": "2027-04-24",
+      "home": "AFC Bournemouth",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 86851,
+      "date": "2027-04-24",
+      "home": "Aston Villa",
+      "away": "Coventry City",
+      "score": null
+    },
+    {
+      "id": 86852,
+      "date": "2027-04-24",
+      "home": "Brentford F.C.",
+      "away": "Fulham FC",
+      "score": null
+    },
+    {
+      "id": 86853,
+      "date": "2027-04-24",
+      "home": "Chelsea FC",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 86854,
+      "date": "2027-04-24",
+      "home": "Everton FC",
+      "away": "Brighton & Hove Albion",
+      "score": null
+    },
+    {
+      "id": 86855,
+      "date": "2027-04-24",
+      "home": "Leeds United",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 86856,
+      "date": "2027-04-24",
+      "home": "Manchester United FC",
+      "away": "Crystal Palace FC",
+      "score": null
+    },
+    {
+      "id": 86857,
+      "date": "2027-04-24",
+      "home": "Newcastle United FC",
+      "away": "Ipswich Town",
+      "score": null
+    },
+    {
+      "id": 86858,
+      "date": "2027-04-24",
+      "home": "Nottingham Forest",
+      "away": "Sunderland",
+      "score": null
+    },
+    {
+      "id": 86859,
+      "date": "2027-04-24",
+      "home": "Tottenham Hotspur FC",
+      "away": "Hull City",
+      "score": null
+    },
+    {
+      "id": 86860,
+      "date": "2027-05-01",
+      "home": "FC Arsenal",
+      "away": "Tottenham Hotspur FC",
+      "score": null
+    },
+    {
+      "id": 86861,
+      "date": "2027-05-01",
+      "home": "Brighton & Hove Albion",
+      "away": "Nottingham Forest",
+      "score": null
+    },
+    {
+      "id": 86862,
+      "date": "2027-05-01",
+      "home": "Coventry City",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 86863,
+      "date": "2027-05-01",
+      "home": "Crystal Palace FC",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 86864,
+      "date": "2027-05-01",
+      "home": "Fulham FC",
+      "away": "Everton FC",
+      "score": null
+    },
+    {
+      "id": 86865,
+      "date": "2027-05-01",
+      "home": "Hull City",
+      "away": "AFC Bournemouth",
+      "score": null
+    },
+    {
+      "id": 86866,
+      "date": "2027-05-01",
+      "home": "Ipswich Town",
+      "away": "Leeds United",
+      "score": null
+    },
+    {
+      "id": 86867,
+      "date": "2027-05-01",
+      "home": "FC Liverpool",
+      "away": "Chelsea FC",
+      "score": null
+    },
+    {
+      "id": 86868,
+      "date": "2027-05-01",
+      "home": "Manchester City",
+      "away": "Brentford F.C.",
+      "score": null
+    },
+    {
+      "id": 86869,
+      "date": "2027-05-01",
+      "home": "Sunderland",
+      "away": "Newcastle United FC",
+      "score": null
+    },
+    {
+      "id": 86874,
+      "date": "2027-05-08",
+      "home": "Brentford F.C.",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 86875,
+      "date": "2027-05-08",
+      "home": "AFC Bournemouth",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 86876,
+      "date": "2027-05-08",
+      "home": "Brighton & Hove Albion",
+      "away": "Sunderland",
+      "score": null
+    },
+    {
+      "id": 86877,
+      "date": "2027-05-08",
+      "home": "Everton FC",
+      "away": "Hull City",
+      "score": null
+    },
+    {
+      "id": 86878,
+      "date": "2027-05-08",
+      "home": "Fulham FC",
+      "away": "Ipswich Town",
+      "score": null
+    },
+    {
+      "id": 86879,
+      "date": "2027-05-08",
+      "home": "Leeds United",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 86880,
+      "date": "2027-05-08",
+      "home": "Manchester City",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 86881,
+      "date": "2027-05-08",
+      "home": "Newcastle United FC",
+      "away": "Coventry City",
+      "score": null
+    },
+    {
+      "id": 86882,
+      "date": "2027-05-08",
+      "home": "Nottingham Forest",
+      "away": "Crystal Palace FC",
+      "score": null
+    },
+    {
+      "id": 86883,
+      "date": "2027-05-08",
+      "home": "Tottenham Hotspur FC",
+      "away": "Chelsea FC",
+      "score": null
+    },
+    {
+      "id": 86884,
+      "date": "2027-05-15",
+      "home": "FC Arsenal",
+      "away": "Nottingham Forest",
+      "score": null
+    },
+    {
+      "id": 86885,
+      "date": "2027-05-15",
+      "home": "Aston Villa",
+      "away": "Newcastle United FC",
+      "score": null
+    },
+    {
+      "id": 86886,
+      "date": "2027-05-15",
+      "home": "Chelsea FC",
+      "away": "Everton FC",
+      "score": null
+    },
+    {
+      "id": 86887,
+      "date": "2027-05-15",
+      "home": "Coventry City",
+      "away": "Tottenham Hotspur FC",
+      "score": null
+    },
+    {
+      "id": 86888,
+      "date": "2027-05-15",
+      "home": "Crystal Palace FC",
+      "away": "Brighton & Hove Albion",
+      "score": null
+    },
+    {
+      "id": 86889,
+      "date": "2027-05-15",
+      "home": "Hull City",
+      "away": "Fulham FC",
+      "score": null
+    },
+    {
+      "id": 86890,
+      "date": "2027-05-15",
+      "home": "Ipswich Town",
+      "away": "Manchester City",
+      "score": null
+    },
+    {
+      "id": 86891,
+      "date": "2027-05-15",
+      "home": "FC Liverpool",
+      "away": "Brentford F.C.",
+      "score": null
+    },
+    {
+      "id": 86892,
+      "date": "2027-05-15",
+      "home": "Manchester United FC",
+      "away": "Leeds United",
+      "score": null
+    },
+    {
+      "id": 86893,
+      "date": "2027-05-15",
+      "home": "Sunderland",
+      "away": "AFC Bournemouth",
+      "score": null
+    },
+    {
+      "id": 86894,
+      "date": "2027-05-23",
+      "home": "AFC Bournemouth",
+      "away": "Chelsea FC",
+      "score": null
+    },
+    {
+      "id": 86895,
+      "date": "2027-05-23",
+      "home": "Brentford F.C.",
+      "away": "Hull City",
+      "score": null
+    },
+    {
+      "id": 86896,
+      "date": "2027-05-23",
+      "home": "Brighton & Hove Albion",
+      "away": "FC Liverpool",
+      "score": null
+    },
+    {
+      "id": 86897,
+      "date": "2027-05-23",
+      "home": "Everton FC",
+      "away": "FC Arsenal",
+      "score": null
+    },
+    {
+      "id": 86898,
+      "date": "2027-05-23",
+      "home": "Fulham FC",
+      "away": "Coventry City",
+      "score": null
+    },
+    {
+      "id": 86899,
+      "date": "2027-05-23",
+      "home": "Leeds United",
+      "away": "Sunderland",
+      "score": null
+    },
+    {
+      "id": 86900,
+      "date": "2027-05-23",
+      "home": "Manchester City",
+      "away": "Aston Villa",
+      "score": null
+    },
+    {
+      "id": 86901,
+      "date": "2027-05-23",
+      "home": "Newcastle United FC",
+      "away": "Crystal Palace FC",
+      "score": null
+    },
+    {
+      "id": 86902,
+      "date": "2027-05-23",
+      "home": "Nottingham Forest",
+      "away": "Ipswich Town",
+      "score": null
+    },
+    {
+      "id": 86903,
+      "date": "2027-05-23",
+      "home": "Tottenham Hotspur FC",
+      "away": "Manchester United FC",
+      "score": null
+    },
+    {
+      "id": 86904,
+      "date": "2027-05-30",
+      "home": "FC Arsenal",
+      "away": "Brighton & Hove Albion",
+      "score": null
+    },
+    {
+      "id": 86905,
+      "date": "2027-05-30",
+      "home": "Aston Villa",
+      "away": "Tottenham Hotspur FC",
+      "score": null
+    },
+    {
+      "id": 86906,
+      "date": "2027-05-30",
+      "home": "Chelsea FC",
+      "away": "Brentford F.C.",
+      "score": null
+    },
+    {
+      "id": 86907,
+      "date": "2027-05-30",
+      "home": "Coventry City",
+      "away": "Nottingham Forest",
+      "score": null
+    },
+    {
+      "id": 86908,
+      "date": "2027-05-30",
+      "home": "Crystal Palace FC",
+      "away": "Leeds United",
+      "score": null
+    },
+    {
+      "id": 86909,
+      "date": "2027-05-30",
+      "home": "Hull City",
+      "away": "Newcastle United FC",
+      "score": null
+    },
+    {
+      "id": 86910,
+      "date": "2027-05-30",
+      "home": "Ipswich Town",
+      "away": "Everton FC",
+      "score": null
+    },
+    {
+      "id": 86911,
+      "date": "2027-05-30",
+      "home": "FC Liverpool",
+      "away": "AFC Bournemouth",
+      "score": null
+    },
+    {
+      "id": 86912,
+      "date": "2027-05-30",
+      "home": "Manchester United FC",
+      "away": "Fulham FC",
+      "score": null
+    },
+    {
+      "id": 86913,
+      "date": "2027-05-30",
+      "home": "Sunderland",
+      "away": "Manchester City",
+      "score": null
+    }
+  ]
+}

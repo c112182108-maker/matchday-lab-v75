@@ -1,0 +1,44 @@
+name: Verify Matchday Lab
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-test.txt
+      - run: pip install -r requirements-test.txt
+      - run: python research.py all --years 8 --as-of 2026-12-01
+      - run: python tests/smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matchday-backtest-reports
+          path: models/*.json
+          if-no-files-found: error
+      - run: python -m playwright install --with-deps chromium
+      - name: Check the browser workflow
+        run: |
+          export MATCHDAY_DATA_DIR="$(mktemp -d)"
+          export MATCHDAY_BROWSER_URL=http://127.0.0.1:3100
+          python -m uvicorn --app-dir tests browser_server:app --port 3100 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --retry 12 --retry-delay 1 --retry-connrefused "$MATCHDAY_BROWSER_URL/api/ready"
+          python tests/browser.py

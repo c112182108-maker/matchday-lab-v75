@@ -1,94 +1,326 @@
-from datetime import date, datetime, timezone
-from pathlib import Path
-import sqlite3, json, math
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
-import joblib
-import numpy as np
-from fastapi import FastAPI, HTTPException
-from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
-from research import ROOT, MODELS, LEAGUES, features, distributions, summarize, history
+import json
+import logging
+import math
+import os
+from pathlib import Path
+import secrets
+from typing import Literal
 
-app=FastAPI(title='Matchday Lab Research',version='7.5.0')
-DB=ROOT/'data'/'predictions.sqlite3'
-def db():
-    DB.parent.mkdir(parents=True,exist_ok=True)
-    con=sqlite3.connect(DB);con.row_factory=sqlite3.Row
-    con.execute('CREATE TABLE IF NOT EXISTS predictions (id INTEGER PRIMARY KEY, league TEXT, home TEXT, away TEXT, match_date TEXT, created TEXT, model TEXT, score TEXT, payload TEXT, UNIQUE(league,home,away,match_date,model))')
-    return con
+from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi.requests import Request
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+import joblib
+from pydantic import BaseModel, Field, HttpUrl
+
+from history_data import club_key
+from records_store import StoreUnavailable, open_store
+from research import DATA, LEAGUES, MODELS, ROOT, TIMEZONE, VERSION, congestion, distributions, features, history, matrix, summarize
+from squad_data import Name, Position, load_squads, squad_view
+
+app = FastAPI(title='Matchday Lab Research', version=VERSION)
+DB = DATA / 'predictions.sqlite3'
+TZ = TIMEZONE
+LOG = logging.getLogger(__name__)
+
+
+def today():
+    return clock().astimezone(TZ).date()
+
+
+def clock():
+    return datetime.now(timezone.utc)
+
+
+@app.exception_handler(StoreUnavailable)
+def store_unavailable(request: Request, exc: StoreUnavailable):
+    LOG.warning('Prediction storage unavailable for %s', request.url.path)
+    return JSONResponse(status_code=503, content={'detail': '預測紀錄服務暫時無法使用。仍可進行對戰分析。'})
+
+
+def writes_require_token():
+    return bool(os.getenv('MATCHDAY_RECORD_TOKEN')) or os.getenv('MATCHDAY_CLOUD') == '1'
+
+
+def check_write(auth):
+    token = os.getenv('MATCHDAY_RECORD_TOKEN')
+    if not writes_require_token():
+        return
+    if not token:
+        raise HTTPException(503, '管理員尚未啟用紀錄寫入')
+    if not secrets.compare_digest((auth or '').encode(), f'Bearer {token}'.encode()):
+        raise HTTPException(401, '寫入需要有效的管理員權杖', headers={'WWW-Authenticate': 'Bearer'})
+
+
+@lru_cache(maxsize=2)
+def cached(league, stamp):
+    return joblib.load(MODELS / f'{league}.joblib')
+
+
 @lru_cache(maxsize=6)
-def cached(league,stamp):return joblib.load(MODELS/f'{league}.joblib')
+def cached_report(league, stamp):
+    return json.loads((MODELS / f'{league}.json').read_text(encoding='utf-8'))
+
+
+def check_league(league):
+    if league not in LEAGUES:
+        raise HTTPException(400, '不支援聯賽')
+
+
+def report_for(league):
+    check_league(league)
+    path = MODELS / f'{league}.json'
+    try:
+        report = cached_report(league, path.stat().st_mtime_ns)
+        if report.get('version') != VERSION or not (MODELS / f'{league}.joblib').is_file():
+            raise ValueError('model version or artifact missing')
+        return report
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503, '聯賽模型尚未就緒，請執行 research.py all。') from exc
+
+
 def model(league):
-    if league not in LEAGUES:raise HTTPException(400,'不支援聯賽')
-    p=MODELS/f'{league}.joblib'
-    if not p.exists():raise HTTPException(503,'尚未使用真實歷史資料完成模型訓練。請先執行 research.py all。')
-    return cached(league,p.stat().st_mtime_ns)
-@app.get('/api/health')
-def health():return {'version':'7.5.0','trained':[l for l in LEAGUES if (MODELS/f'{l}.joblib').exists()]}
-@app.get('/api/leagues')
-def leagues():return [{'id':k,'name':v[1],'ready':(MODELS/f'{k}.joblib').exists()} for k,v in LEAGUES.items()]
-@app.get('/api/teams')
-def teams(league:str):
-    a=model(league);return {'teams':a['teams'],'report':a['report']}
-@app.get('/api/backtest')
-def backtest(league:str):return model(league)['report']
-class Absence(BaseModel):
-    name:str=Field(min_length=1,max_length=100)
-    side:str
-    position:str
-    importance:float=Field(ge=0,le=.18)
-    availability:float=Field(ge=0,le=1,description='absence fraction')
-class Request(BaseModel):
-    league:str;home:str;away:str;match_date:date
-    absences:list[Absence]=Field(default_factory=list,max_length=20)
-    save:bool=False
-@app.post('/api/predict')
-def predict(req:Request):
-    a=model(req.league);st=a['state'];report=a['report'];d=req.match_date
-    if req.home==req.away or req.home not in a['teams'] or req.away not in a['teams']:raise HTTPException(400,'球隊不符或相同')
-    if d<=date.fromisoformat(report['data_end']):raise HTTPException(400,'預測日期必須晚於歷史資料截止日')
-    if d<date.today():raise HTTPException(400,'不能將過去比賽新增為賽前預測')
-    if d>date.today().fromordinal(date.today().toordinal()+90):raise HTTPException(400,'請選擇未來 90 天內日期')
-    x=features(st,req.home,req.away,d)
-    if min(x[-2:])<5:raise HTTPException(400,'雙方歷史樣本不足')
-    ps=distributions(a['models'],x[None,:]);ps={n:p[0] for n,p in ps.items()};ps['Ensemble']=np.mean(list(ps.values()),axis=0)
-    chosen=report['selected'];p=ps[chosen];original=summarize(p)
-    if req.absences:
-        from research import matrix
-        # This scenario is intentionally separate from trained-model output.
-        eff={'home':[0.,0.],'away':[0.,0.]};seen=set()
-        for q in req.absences:
-            if q.side not in eff or q.position not in ('attack','mid','def','gk'):raise HTTPException(400,'球員位置或球隊不符')
-            key=(q.side,q.name.strip().casefold())
-            if not key[1] or key in seen:raise HTTPException(400,'缺席球員重複或空白')
-            seen.add(key);w=q.importance*q.availability
-            eff[q.side][0]+=w*({'attack':1,'mid':.65}.get(q.position,0));eff[q.side][1]+=w*({'def':1,'gk':1,'mid':.35}.get(q.position,0))
-        h,b=original['expected_goals'];cap=lambda v:min(.45,v)
-        p=matrix([h*math.exp(-cap(eff['home'][0])+cap(eff['away'][1])),b*math.exp(-cap(eff['away'][0])+cap(eff['home'][1]))]);
-    result=summarize(p)
-    def team(t):
-        g=history(st,t);return {'name':t,'elo':round(st['elo'].get(t,1500),1),'recent':[{'date':str(r[0]),'gf':r[1],'ga':r[2],'venue':r[3],'opponent':r[4]} for r in reversed(g[-10:])],'trend':[{'date':str(r[0]),'elo':round(r[1],1)} for r in st['trends'].get(t,[])[-20:]],'rest_days':(d-g[-1][0]).days if g else None,'matches_14d':sum(0<(d-r[0]).days<=14 for r in g)}
-    out={'league':req.league,'home':team(req.home),'away':team(req.away),'match_date':str(d),'data_end':report['data_end'],'model':chosen,'prediction':result,'baseline':original,'scenario':bool(req.absences),'models':{n:summarize(q) for n,q in ps.items()},'report':report,'saved':False,'warning':'日期及對戰由使用者指定，未核對官方賽程；歷史資料可能延遲。傷兵情境為未校準的獨立 Poisson 模擬。'}
-    if req.save:
-        if req.absences:raise HTTPException(400,'只保存基準模型預測，以免混合不同傷兵假設')
-        # Only future calendar days; a date-only fixture has no verified kickoff time.
-        if d<=date.today():raise HTTPException(400,'只有明日或更晚的預測可存為賽前紀錄')
-        with db() as con:
-            try:
-                con.execute('INSERT INTO predictions(league,home,away,match_date,created,model,score,payload) VALUES(?,?,?,?,?,?,?,?)',(req.league,req.home,req.away,str(d),datetime.now(timezone.utc).isoformat(),chosen,result['score'],json.dumps(result)));out['saved']=True
-            except sqlite3.IntegrityError:raise HTTPException(409,'已有相同對戰與模型的紀錄，不覆寫原始預測')
-    return out
-@app.get('/api/records')
-def records():
-    with db() as con: rows=[dict(r) for r in con.execute('SELECT * FROM predictions ORDER BY id DESC LIMIT 500')]
-    by_league={};settled=correct=exact=top5=0
-    for r in rows:
+    report_for(league)
+    path = MODELS / f'{league}.joblib'
+    try:
+        artifact = cached(league, path.stat().st_mtime_ns)
+        if artifact.get('version') != VERSION:
+            raise ValueError('incompatible model artifact')
+        return artifact
+    except Exception as exc:
+        LOG.exception('Model artifact could not be loaded for %s', league)
+        raise HTTPException(503, '模型版本不符或檔案無法載入，請重新訓練。') from exc
+
+
+def ready_leagues():
+    trained = []
+    for league in LEAGUES:
         try:
-            if r['league'] not in by_league:by_league[r['league']]={(str(d),h,a):(hg,ag) for d,h,a,hg,ag in model(r['league'])['rows']}
-            actual=by_league[r['league']].get((r['match_date'],r['home'],r['away']))
-        except HTTPException:actual=None
-        p=json.loads(r.pop('payload'));r['actual']=f'{actual[0]} : {actual[1]}' if actual else None;r['status']='已核對' if actual else '尚未找到對應賽果'
-        if actual:
-            settled+=1;exact+=r['score']==r['actual'];top5+=r['actual'] in [s['score'] for s in p['top_scores']];correct+=int(np.argmax([p['home_win'],p['draw'],p['away_win']])==(0 if actual[0]>actual[1] else 1 if actual[0]==actual[1] else 2))
-    return {'records':rows,'settled':settled,'exact':exact/settled if settled else None,'top5':top5/settled if settled else None,'outcome':correct/settled if settled else None,'note':'只核對同聯賽、日期與完全相同主客隊名稱的已完賽資料；改期需人工確認。統計最多最近 500 筆。'}
-app.mount('/',StaticFiles(directory=ROOT/'static',html=True),name='site')
+            report_for(league)
+        except HTTPException:
+            continue
+        trained.append(league)
+    return trained
+
+
+@app.get('/api/health')
+def health():
+    now = today()
+    return {'version': VERSION, 'trained': ready_leagues(), 'record_token_required': writes_require_token(),
+            'today': now.isoformat(), 'last_predictable_date': (now + timedelta(days=90)).isoformat()}
+
+
+@app.get('/api/ready')
+def ready():
+    status = health()
+    return JSONResponse(status_code=200 if status['trained'] else 503, content=status)
+
+
+@app.get('/api/leagues')
+def leagues():
+    trained = set(ready_leagues())
+    return [{'id': code, 'name': data[1], 'ready': code in trained} for code, data in LEAGUES.items()]
+
+
+@app.get('/api/teams')
+def teams(league: str):
+    artifact = model(league)
+    start = today()
+    fixtures = [{'date': d, 'home': h, 'away': a} for d, h, a in artifact['fixtures']
+                if start <= d <= start + timedelta(days=90)]
+    return {'teams': artifact['teams'], 'fixtures': fixtures, 'report': artifact['report']}
+
+
+@app.get('/api/backtest')
+def backtest(league: str):
+    return report_for(league)
+
+
+def match_teams(artifact, home, away):
+    roster = {club_key(t): t for t in artifact['teams']}
+    h, a = roster.get(club_key(home)), roster.get(club_key(away))
+    if not h or not a or h == a:
+        raise HTTPException(400, '球隊不符或相同')
+    return h, a
+
+
+@app.get('/api/squads')
+def squads(league: str, home: Name, away: Name, match_date: date):
+    h, a = match_teams(model(league), home, away)
+    path = Path(os.getenv('MATCHDAY_SQUADS_FILE', DATA / 'squads.json'))
+    try:
+        data = load_squads(path, path.stat().st_mtime_ns)
+    except FileNotFoundError:
+        data = {}
+    except (ValueError, OSError):
+        LOG.exception('Invalid squad snapshot')
+        raise HTTPException(503, '名單快照無法讀取，請查閱 ESPN 或使用手動情境。')
+    now = today()
+    return {side: squad_view(data.get(club_key(t)), league, t, match_date, now) for side, t in [('home', h), ('away', a)]}
+
+
+class Absence(BaseModel):
+    name: Name
+    side: Literal['home', 'away']
+    position: Position
+    importance: float = Field(ge=0, le=.18)
+    availability: float = Field(ge=0, le=1, description='absence fraction')
+
+
+class PredictionRequest(BaseModel):
+    league: str
+    home: Name
+    away: Name
+    match_date: date
+    absences: list[Absence] = Field(default_factory=list, max_length=20)
+    save: bool = False
+
+
+def apply_absences(baseline, absences):
+    effects = {'home': [0., 0.], 'away': [0., 0.]}
+    seen = set()
+    for player in absences:
+        key = player.side, player.name.casefold()
+        if key in seen:
+            raise HTTPException(400, '缺席球員重複')
+        seen.add(key)
+        weight = player.importance * player.availability
+        effects[player.side][0] += weight * {'attack': 1, 'mid': .65}.get(player.position, 0)
+        effects[player.side][1] += weight * {'def': 1, 'gk': 1, 'mid': .35}.get(player.position, 0)
+    (ha, hd), (aa, ad) = [[min(.45, effect) for effect in side] for side in effects.values()]
+    h, a = baseline['expected_goals']
+    return summarize(matrix([h * math.exp(ad-ha), a * math.exp(hd-aa)]))
+
+
+def team_profile(state, team, d, feature_values, home):
+    games = history(state, team)
+    rest, density = congestion(state, team, d)
+    i = 0 if home else 1
+    return {
+        'name': team, 'elo': round(state['elo'].get(team, 1500), 1),
+        'recent': [{'date': g[0], 'gf': g[1], 'ga': g[2], 'venue': g[3], 'opponent': g[4]} for g in reversed(games[-10:])],
+        'trend': [{'date': x[0], 'elo': round(x[1], 1)} for x in state['trends'].get(team, [])[-20:]],
+        'rest_days': rest, 'matches_14d': density,
+        'points_per_game': round(float(feature_values[6+i]), 2),
+        'venue_goals_for': round(float(feature_values[8+2*i]), 2),
+        'venue_goals_against': round(float(feature_values[9+2*i]), 2),
+    }
+
+
+@app.post('/api/predict')
+def predict(req: PredictionRequest, authorization: str | None = Header(None)):
+    if req.save:
+        check_write(authorization)
+    artifact = model(req.league)
+    state, report, d = artifact['state'], artifact['report'], req.match_date
+    data_end = report['serving_data_end']
+    home, away = match_teams(artifact, req.home, req.away)
+    now = today()
+    if d < now or d > now + timedelta(days=90):
+        raise HTTPException(400, '請選擇今天到未來 90 天內日期')
+    if d <= date.fromisoformat(data_end):
+        raise HTTPException(400, '預測日期必須晚於歷史資料截止日')
+    if req.save and (req.absences or d == now):
+        raise HTTPException(400, '只保存明日或更晚的基準模型預測')
+
+    x = features(state, home, away, d)
+    if min(x[-2:]) < report['min_history']:
+        raise HTTPException(400, f'至少需要雙方各 {report["min_history"]} 場同賽事歷史紀錄')
+    models = {name: summarize(p[0]) for name, p in distributions(artifact['models'], x).items()}
+    chosen = report['selected']
+    baseline = models[chosen]
+    result = apply_absences(baseline, req.absences) if req.absences else baseline
+    fixture = (d, home, away) in artifact['fixtures']
+    output = {
+        'league': req.league, 'home': team_profile(state, home, d, x, True),
+        'away': team_profile(state, away, d, x, False), 'match_date': d, 'data_end': data_end,
+        'model': chosen, 'prediction': result, 'baseline': baseline, 'scenario': bool(req.absences),
+        'models': models, 'report': report, 'saved': False, 'fixture_in_snapshot': fixture,
+        'warning': ('對戰可在來源快照中查到，開賽時間請以賽事方公告為準。' if fixture else
+                    '此日期與對戰為自訂分析。') + ' 賽果可能有延遲。',
+    }
+    if req.save:
+        payload = {**result, 'model_version': VERSION, 'data_end': data_end, 'fixture_in_snapshot': fixture}
+        with open_store(DB) as store:
+            cursor = store.execute('''INSERT INTO predictions(league,home,away,match_date,created,model,score,payload)
+                                      VALUES(?,?,?,?,?,?,?,?) ON CONFLICT (league,home,away,match_date,model) DO NOTHING''',
+                                   (req.league, home, away, d.isoformat(), clock().isoformat(),
+                                    chosen, result['score'], json.dumps(payload)))
+            if not cursor.rowcount:
+                raise HTTPException(409, '已有相同對戰與模型的紀錄')
+        output['saved'] = True
+    return output
+
+
+class VerifiedResult(BaseModel):
+    played_on: date
+    home_goals: int = Field(ge=0, le=30)
+    away_goals: int = Field(ge=0, le=30)
+    source_url: HttpUrl
+
+
+@app.post('/api/records/{record_id}/result', status_code=201)
+def verify_result(record_id: int, req: VerifiedResult, authorization: str | None = Header(None)):
+    check_write(authorization)
+    with open_store(DB) as store:
+        found = store.execute('SELECT created,match_date FROM predictions WHERE id=?', (record_id,)).fetchone()
+        if found is None:
+            raise HTTPException(404, '找不到原始預測')
+        created = datetime.fromisoformat(found['created']).astimezone(TZ).date()
+        if not created < req.played_on < today():
+            raise HTTPException(400, '實際比賽日必須晚於建立日且已結束')
+        cursor = store.execute('''INSERT INTO verified_results VALUES(?,?,?,?,?,?)
+                                  ON CONFLICT (prediction_id) DO NOTHING''',
+                               (record_id, req.played_on.isoformat(), req.home_goals, req.away_goals,
+                                str(req.source_url), clock().isoformat()))
+        if not cursor.rowcount:
+            raise HTTPException(409, '該筆人工核對已存在')
+    return {'record_id': record_id, 'played_on': req.played_on}
+
+
+@lru_cache(maxsize=6)
+def final_results(league, stamp):
+    a = model(league)
+    return {(str(d), club_key(h), club_key(a)): (hg, ag) for d, h, a, hg, ag in a['rows']}
+
+
+@app.get('/api/records')
+def records(limit: int = Query(100, ge=1, le=500)):
+    with open_store(DB) as store:
+        rows = [dict(row) for row in store.execute('''SELECT p.*, v.played_on, v.home_goals, v.away_goals, v.source_url
+                                                      FROM predictions p LEFT JOIN verified_results v ON p.id=v.prediction_id
+                                                      ORDER BY p.id DESC LIMIT ?''', (limit,))]
+    by_league = {}
+    settled = outcome = exact = top5 = 0
+    for r in rows:
+        league = r['league']
+        if league not in by_league:
+            try:
+                by_league[league] = final_results(league, (MODELS / f'{league}.joblib').stat().st_mtime_ns) if league in LEAGUES else {}
+            except (OSError, HTTPException):
+                by_league[league] = {}
+        actual = by_league[league].get((r['match_date'], club_key(r['home']), club_key(r['away'])))
+        gh, ga = r.pop('home_goals'), r.pop('away_goals')
+        if r['played_on']:
+            actual = (gh, ga)
+        elif actual is not None:
+            r['played_on'] = r['match_date']
+        p = json.loads(r.pop('payload'))
+        r['actual'] = f'{actual[0]} : {actual[1]}' if actual is not None else None
+        r['status'] = '人工核對' if r['source_url'] else '賽果已核對' if actual is not None else '待核對'
+        r['model_version'] = p.get('model_version')
+        r['data_end'] = p.get('data_end')
+        if actual is not None:
+            settled += 1
+            exact += r['score'] == r['actual']
+            top5 += r['actual'] in [s['score'] for s in p['top_scores']]
+            probs = [p['home_win'], p['draw'], p['away_win']]
+            outcome += probs.index(max(probs)) == (0 if actual[0] > actual[1] else 1 if actual[0] == actual[1] else 2)
+    return {'records': rows, 'settled': settled, 'exact': exact/settled if settled else None,
+            'top5': top5/settled if settled else None, 'outcome': outcome/settled if settled else None,
+            'note': f'統計最近 {limit} 筆。按聯賽、日期及主客隊核對，改期可由管理員附來源手動核對。'}
+
+
+app.mount('/', StaticFiles(directory=ROOT / 'static', html=True), name='site')

@@ -1,0 +1,65 @@
+"""Headless Chromium against a dedicated server with an empty test database."""
+from datetime import date
+import os
+
+import httpx
+from playwright.sync_api import expect, sync_playwright
+
+
+def main():
+    base = os.getenv('MATCHDAY_BROWSER_URL', 'http://127.0.0.1:3100')
+    token = os.getenv('MATCHDAY_BROWSER_TOKEN', '')
+    with httpx.Client(base_url=base, timeout=10) as client:
+        health = client.get('/api/ready').raise_for_status().json()
+        assert len(health['trained']) == 6
+        upcoming = client.get('/api/teams?league=EPL').raise_for_status().json()['fixtures']
+        fixture_index = next((i for i, f in enumerate(upcoming) if date.fromisoformat(f['date']) > date.fromisoformat(health['today'])
+                              and client.post('/api/predict', json={'league': 'EPL', 'home': f['home'], 'away': f['away'], 'match_date': f['date']}).is_success), None)
+        assert fixture_index is not None, 'requires a real upcoming EPL fixture in the snapshot'
+        ucl = client.get('/api/teams?league=UCL').raise_for_status().json()
+        ucl_index = next((i for i, f in enumerate(ucl['fixtures'])
+                          if client.post('/api/predict', json={'league': 'UCL', 'home': f['home'], 'away': f['away'], 'match_date': f['date']}).is_success), None)
+        assert ucl_index is not None, 'requires a real upcoming UCL fixture in the snapshot'
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=os.getenv('MATCHDAY_CHROMIUM') or None)
+        page = browser.new_page(viewport={'width': 1280, 'height': 900})
+        errors = []
+        page.on('pageerror', lambda exc: errors.append(str(exc)))
+        page.goto(base, wait_until='domcontentloaded')
+        expect(page.locator('#backtest tbody tr')).to_have_count(6)
+        page.locator('#split').select_option('validation')
+        expect(page.locator('#backtest tbody tr.selected')).to_have_count(1)
+        page.locator('#fixture').select_option(str(fixture_index))
+        expect(page.locator('#squads a')).to_have_count(2)
+        page.locator('#predict').click()
+        expect(page.locator('#results')).to_be_visible()
+        expect(page.locator('#heat td')).to_have_count(36)
+        expect(page.locator('#models tbody tr')).to_have_count(6)
+        expect(page.locator('#recent svg')).to_have_count(2)
+        page.locator('#add').click()
+        expect(page.locator('#save')).to_be_disabled()
+        page.locator('#clear').click()
+        if token:
+            page.locator('#record-token').fill(token)
+        page.locator('#save').click()
+        expect(page.locator('#status')).to_contain_text('已保存')
+        expect(page.locator('#records tbody tr')).to_have_count(1)
+        page.locator('#save').click()
+        expect(page.locator('#status')).to_contain_text('已有相同')
+        page.set_viewport_size({'width': 390, 'height': 844})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.locator('#league').select_option('UCL')
+        expect(page.locator('#status')).to_contain_text(ucl['report']['serving_data_end'])
+        expect(page.locator('#evaluation-context')).to_contain_text('2026-05-30')
+        expect(page.locator('#backtest tbody tr')).to_have_count(6)
+        page.locator('#fixture').select_option(str(ucl_index))
+        page.locator('#predict').click()
+        expect(page.locator('#models tbody tr')).to_have_count(6)
+        assert not errors, errors
+        browser.close()
+    print('Browser passed: six-model comparison, squad links, fixture selection, heatmap, Elo, saving, duplicate and mobile layout')
+
+
+if __name__ == '__main__':
+    main()

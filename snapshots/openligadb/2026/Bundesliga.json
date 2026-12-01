@@ -1,0 +1,2451 @@
+{
+  "competition": "Bundesliga",
+  "season": 2026,
+  "source": "https://api.openligadb.de/getmatchdata/bl1/2026",
+  "provider": "OpenLigaDB",
+  "license": "ODbL-1.0",
+  "license_url": "https://www.openligadb.de/en/license",
+  "retrieved_at": "2026-12-01T00:23:35+00:00",
+  "raw_sha256": "575235cc723f236fcd76674cad337084da7651fff8cc2728b0a101d4a851b7a5",
+  "matches": [
+    {
+      "id": 83156,
+      "date": "2026-08-28",
+      "home": "FC Bayern München",
+      "away": "VfB Stuttgart",
+      "score": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": 83157,
+      "date": "2026-08-29",
+      "home": "Borussia Dortmund",
+      "away": "Hamburger SV",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 83158,
+      "date": "2026-08-29",
+      "home": "RB Leipzig",
+      "away": "Borussia Mönchengladbach",
+      "score": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": 83161,
+      "date": "2026-08-29",
+      "home": "1. FSV Mainz 05",
+      "away": "SC Paderborn 07",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 83162,
+      "date": "2026-08-29",
+      "home": "1. FC Union Berlin",
+      "away": "Eintracht Frankfurt",
+      "score": [
+        3,
+        3
+      ]
+    },
+    {
+      "id": 83163,
+      "date": "2026-08-29",
+      "home": "1. FC Köln",
+      "away": "TSG Hoffenheim",
+      "score": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": 83164,
+      "date": "2026-08-29",
+      "home": "SV 07 Elversberg",
+      "away": "Bayer 04 Leverkusen",
+      "score": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": 83159,
+      "date": "2026-08-30",
+      "home": "SC Freiburg",
+      "away": "SV Werder Bremen",
+      "score": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": 83160,
+      "date": "2026-08-30",
+      "home": "FC Augsburg",
+      "away": "FC Schalke 04",
+      "score": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": 83165,
+      "date": "2026-09-04",
+      "home": "VfB Stuttgart",
+      "away": "1. FC Köln",
+      "score": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": 83166,
+      "date": "2026-09-05",
+      "home": "TSG Hoffenheim",
+      "away": "Borussia Dortmund",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 83167,
+      "date": "2026-09-05",
+      "home": "Bayer 04 Leverkusen",
+      "away": "1. FC Union Berlin",
+      "score": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": 83169,
+      "date": "2026-09-05",
+      "home": "Borussia Mönchengladbach",
+      "away": "SV 07 Elversberg",
+      "score": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": 83171,
+      "date": "2026-09-05",
+      "home": "SV Werder Bremen",
+      "away": "RB Leipzig",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 83172,
+      "date": "2026-09-05",
+      "home": "FC Schalke 04",
+      "away": "FC Bayern München",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 83173,
+      "date": "2026-09-05",
+      "home": "SC Paderborn 07",
+      "away": "SC Freiburg",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 83168,
+      "date": "2026-09-06",
+      "home": "Eintracht Frankfurt",
+      "away": "FC Augsburg",
+      "score": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": 83170,
+      "date": "2026-09-06",
+      "home": "Hamburger SV",
+      "away": "1. FSV Mainz 05",
+      "score": [
+        0,
+        5
+      ]
+    },
+    {
+      "id": 83180,
+      "date": "2026-09-11",
+      "home": "1. FC Union Berlin",
+      "away": "FC Schalke 04",
+      "score": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": 83174,
+      "date": "2026-09-12",
+      "home": "Borussia Dortmund",
+      "away": "SC Paderborn 07",
+      "score": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": 83176,
+      "date": "2026-09-12",
+      "home": "TSG Hoffenheim",
+      "away": "VfB Stuttgart",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 83177,
+      "date": "2026-09-12",
+      "home": "SC Freiburg",
+      "away": "Borussia Mönchengladbach",
+      "score": [
+        5,
+        0
+      ]
+    },
+    {
+      "id": 83178,
+      "date": "2026-09-12",
+      "home": "FC Augsburg",
+      "away": "Bayer 04 Leverkusen",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 83179,
+      "date": "2026-09-12",
+      "home": "1. FSV Mainz 05",
+      "away": "Eintracht Frankfurt",
+      "score": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": 83181,
+      "date": "2026-09-12",
+      "home": "1. FC Köln",
+      "away": "SV Werder Bremen",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 83175,
+      "date": "2026-09-13",
+      "home": "RB Leipzig",
+      "away": "Hamburger SV",
+      "score": [
+        5,
+        0
+      ]
+    },
+    {
+      "id": 83182,
+      "date": "2026-09-13",
+      "home": "SV 07 Elversberg",
+      "away": "FC Bayern München",
+      "score": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 83183,
+      "date": "2026-09-18",
+      "home": "FC Bayern München",
+      "away": "1. FC Union Berlin",
+      "score": [
+        7,
+        0
+      ]
+    },
+    {
+      "id": 83184,
+      "date": "2026-09-19",
+      "home": "VfB Stuttgart",
+      "away": "Borussia Dortmund",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 83186,
+      "date": "2026-09-19",
+      "home": "Eintracht Frankfurt",
+      "away": "SC Freiburg",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 83187,
+      "date": "2026-09-19",
+      "home": "Borussia Mönchengladbach",
+      "away": "1. FSV Mainz 05",
+      "score": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": 83188,
+      "date": "2026-09-19",
+      "home": "Hamburger SV",
+      "away": "1. FC Köln",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 83189,
+      "date": "2026-09-19",
+      "home": "SV Werder Bremen",
+      "away": "FC Augsburg",
+      "score": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": 83185,
+      "date": "2026-09-20",
+      "home": "Bayer 04 Leverkusen",
+      "away": "RB Leipzig",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 83190,
+      "date": "2026-09-20",
+      "home": "FC Schalke 04",
+      "away": "SV 07 Elversberg",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 83191,
+      "date": "2026-09-20",
+      "home": "SC Paderborn 07",
+      "away": "TSG Hoffenheim",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 83192,
+      "date": "2026-10-09",
+      "home": "Borussia Dortmund",
+      "away": "SV Werder Bremen",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 83193,
+      "date": "2026-10-10",
+      "home": "RB Leipzig",
+      "away": "Eintracht Frankfurt",
+      "score": [
+        6,
+        0
+      ]
+    },
+    {
+      "id": 83194,
+      "date": "2026-10-10",
+      "home": "TSG Hoffenheim",
+      "away": "Hamburger SV",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 83196,
+      "date": "2026-10-10",
+      "home": "FC Augsburg",
+      "away": "FC Bayern München",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 83197,
+      "date": "2026-10-10",
+      "home": "1. FSV Mainz 05",
+      "away": "Bayer 04 Leverkusen",
+      "score": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": 83198,
+      "date": "2026-10-10",
+      "home": "1. FC Union Berlin",
+      "away": "SV 07 Elversberg",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 83200,
+      "date": "2026-10-10",
+      "home": "SC Paderborn 07",
+      "away": "VfB Stuttgart",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 83195,
+      "date": "2026-10-11",
+      "home": "SC Freiburg",
+      "away": "FC Schalke 04",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 83199,
+      "date": "2026-10-11",
+      "home": "1. FC Köln",
+      "away": "Borussia Mönchengladbach",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 83203,
+      "date": "2026-10-16",
+      "home": "Eintracht Frankfurt",
+      "away": "1. FC Köln",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 83201,
+      "date": "2026-10-17",
+      "home": "FC Bayern München",
+      "away": "RB Leipzig",
+      "score": [
+        6,
+        1
+      ]
+    },
+    {
+      "id": 83204,
+      "date": "2026-10-17",
+      "home": "1. FC Union Berlin",
+      "away": "Borussia Dortmund",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 83206,
+      "date": "2026-10-17",
+      "home": "Hamburger SV",
+      "away": "VfB Stuttgart",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 83207,
+      "date": "2026-10-17",
+      "home": "SV Werder Bremen",
+      "away": "SC Paderborn 07",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 83208,
+      "date": "2026-10-17",
+      "home": "FC Schalke 04",
+      "away": "1. FSV Mainz 05",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 83209,
+      "date": "2026-10-17",
+      "home": "SV 07 Elversberg",
+      "away": "FC Augsburg",
+      "score": [
+        4,
+        3
+      ]
+    },
+    {
+      "id": 83202,
+      "date": "2026-10-18",
+      "home": "Bayer 04 Leverkusen",
+      "away": "SC Freiburg",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 83205,
+      "date": "2026-10-18",
+      "home": "Borussia Mönchengladbach",
+      "away": "TSG Hoffenheim",
+      "score": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 83212,
+      "date": "2026-10-23",
+      "home": "VfB Stuttgart",
+      "away": "Borussia Mönchengladbach",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 83210,
+      "date": "2026-10-24",
+      "home": "Borussia Dortmund",
+      "away": "Eintracht Frankfurt",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 83211,
+      "date": "2026-10-24",
+      "home": "RB Leipzig",
+      "away": "SV 07 Elversberg",
+      "score": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": 83215,
+      "date": "2026-10-24",
+      "home": "FC Augsburg",
+      "away": "1. FC Union Berlin",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 83216,
+      "date": "2026-10-24",
+      "home": "1. FSV Mainz 05",
+      "away": "SV Werder Bremen",
+      "score": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": 83217,
+      "date": "2026-10-24",
+      "home": "1. FC Köln",
+      "away": "FC Schalke 04",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 83218,
+      "date": "2026-10-24",
+      "home": "SC Paderborn 07",
+      "away": "Hamburger SV",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 83213,
+      "date": "2026-10-25",
+      "home": "TSG Hoffenheim",
+      "away": "Bayer 04 Leverkusen",
+      "score": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": 83214,
+      "date": "2026-10-25",
+      "home": "SC Freiburg",
+      "away": "FC Bayern München",
+      "score": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": 83227,
+      "date": "2026-10-30",
+      "home": "SV 07 Elversberg",
+      "away": "1. FSV Mainz 05",
+      "score": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": 83219,
+      "date": "2026-10-31",
+      "home": "FC Bayern München",
+      "away": "Borussia Dortmund",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 83220,
+      "date": "2026-10-31",
+      "home": "Bayer 04 Leverkusen",
+      "away": "VfB Stuttgart",
+      "score": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": 83222,
+      "date": "2026-10-31",
+      "home": "FC Augsburg",
+      "away": "SC Freiburg",
+      "score": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 83224,
+      "date": "2026-10-31",
+      "home": "Borussia Mönchengladbach",
+      "away": "SC Paderborn 07",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 83225,
+      "date": "2026-10-31",
+      "home": "SV Werder Bremen",
+      "away": "TSG Hoffenheim",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 83226,
+      "date": "2026-10-31",
+      "home": "FC Schalke 04",
+      "away": "RB Leipzig",
+      "score": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": 83221,
+      "date": "2026-11-01",
+      "home": "Eintracht Frankfurt",
+      "away": "Hamburger SV",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 83223,
+      "date": "2026-11-01",
+      "home": "1. FC Union Berlin",
+      "away": "1. FC Köln",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 83234,
+      "date": "2026-11-06",
+      "home": "Hamburger SV",
+      "away": "Borussia Mönchengladbach",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 83228,
+      "date": "2026-11-07",
+      "home": "Borussia Dortmund",
+      "away": "SV 07 Elversberg",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 83229,
+      "date": "2026-11-07",
+      "home": "RB Leipzig",
+      "away": "FC Augsburg",
+      "score": [
+        5,
+        2
+      ]
+    },
+    {
+      "id": 83230,
+      "date": "2026-11-07",
+      "home": "VfB Stuttgart",
+      "away": "SV Werder Bremen",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 83233,
+      "date": "2026-11-07",
+      "home": "1. FSV Mainz 05",
+      "away": "FC Bayern München",
+      "score": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 83236,
+      "date": "2026-11-07",
+      "home": "SC Paderborn 07",
+      "away": "Eintracht Frankfurt",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 83231,
+      "date": "2026-11-08",
+      "home": "TSG Hoffenheim",
+      "away": "FC Schalke 04",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 83232,
+      "date": "2026-11-08",
+      "home": "SC Freiburg",
+      "away": "1. FC Union Berlin",
+      "score": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 83235,
+      "date": "2026-11-08",
+      "home": "1. FC Köln",
+      "away": "Bayer 04 Leverkusen",
+      "score": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 83237,
+      "date": "2026-11-20",
+      "home": "FC Bayern München",
+      "away": "1. FC Köln",
+      "score": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 83238,
+      "date": "2026-11-21",
+      "home": "Bayer 04 Leverkusen",
+      "away": "SC Paderborn 07",
+      "score": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": 83239,
+      "date": "2026-11-21",
+      "home": "Eintracht Frankfurt",
+      "away": "TSG Hoffenheim",
+      "score": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": 83241,
+      "date": "2026-11-21",
+      "home": "1. FC Union Berlin",
+      "away": "RB Leipzig",
+      "score": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": 83242,
+      "date": "2026-11-21",
+      "home": "Borussia Mönchengladbach",
+      "away": "Borussia Dortmund",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 83244,
+      "date": "2026-11-21",
+      "home": "FC Schalke 04",
+      "away": "VfB Stuttgart",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 83245,
+      "date": "2026-11-21",
+      "home": "SV 07 Elversberg",
+      "away": "SC Freiburg",
+      "score": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 83240,
+      "date": "2026-11-22",
+      "home": "FC Augsburg",
+      "away": "1. FSV Mainz 05",
+      "score": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 83243,
+      "date": "2026-11-22",
+      "home": "SV Werder Bremen",
+      "away": "Hamburger SV",
+      "score": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": 83253,
+      "date": "2026-11-27",
+      "home": "SV Werder Bremen",
+      "away": "Borussia Mönchengladbach",
+      "score": [
+        3,
+        3
+      ]
+    },
+    {
+      "id": 83247,
+      "date": "2026-11-28",
+      "home": "VfB Stuttgart",
+      "away": "Eintracht Frankfurt",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 83250,
+      "date": "2026-11-28",
+      "home": "1. FSV Mainz 05",
+      "away": "1. FC Union Berlin",
+      "score": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 83251,
+      "date": "2026-11-28",
+      "home": "Hamburger SV",
+      "away": "FC Bayern München",
+      "score": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 83252,
+      "date": "2026-11-28",
+      "home": "1. FC Köln",
+      "away": "SV 07 Elversberg",
+      "score": [
+        5,
+        0
+      ]
+    },
+    {
+      "id": 83254,
+      "date": "2026-11-28",
+      "home": "SC Paderborn 07",
+      "away": "FC Schalke 04",
+      "score": [
+        8,
+        1
+      ]
+    },
+    {
+      "id": 83246,
+      "date": "2026-11-29",
+      "home": "Borussia Dortmund",
+      "away": "Bayer 04 Leverkusen",
+      "score": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 83248,
+      "date": "2026-11-29",
+      "home": "TSG Hoffenheim",
+      "away": "FC Augsburg",
+      "score": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": 83249,
+      "date": "2026-11-29",
+      "home": "SC Freiburg",
+      "away": "RB Leipzig",
+      "score": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": 83255,
+      "date": "2026-12-04",
+      "home": "FC Bayern München",
+      "away": "SC Paderborn 07",
+      "score": null
+    },
+    {
+      "id": 83256,
+      "date": "2026-12-05",
+      "home": "RB Leipzig",
+      "away": "1. FSV Mainz 05",
+      "score": null
+    },
+    {
+      "id": 83257,
+      "date": "2026-12-05",
+      "home": "Bayer 04 Leverkusen",
+      "away": "Borussia Mönchengladbach",
+      "score": null
+    },
+    {
+      "id": 83258,
+      "date": "2026-12-05",
+      "home": "SC Freiburg",
+      "away": "TSG Hoffenheim",
+      "score": null
+    },
+    {
+      "id": 83259,
+      "date": "2026-12-05",
+      "home": "Eintracht Frankfurt",
+      "away": "SV Werder Bremen",
+      "score": null
+    },
+    {
+      "id": 83260,
+      "date": "2026-12-05",
+      "home": "FC Augsburg",
+      "away": "1. FC Köln",
+      "score": null
+    },
+    {
+      "id": 83261,
+      "date": "2026-12-05",
+      "home": "1. FC Union Berlin",
+      "away": "Hamburger SV",
+      "score": null
+    },
+    {
+      "id": 83262,
+      "date": "2026-12-06",
+      "home": "FC Schalke 04",
+      "away": "Borussia Dortmund",
+      "score": null
+    },
+    {
+      "id": 83263,
+      "date": "2026-12-06",
+      "home": "SV 07 Elversberg",
+      "away": "VfB Stuttgart",
+      "score": null
+    },
+    {
+      "id": 83269,
+      "date": "2026-12-11",
+      "home": "Hamburger SV",
+      "away": "FC Schalke 04",
+      "score": null
+    },
+    {
+      "id": 83264,
+      "date": "2026-12-12",
+      "home": "Borussia Dortmund",
+      "away": "FC Augsburg",
+      "score": null
+    },
+    {
+      "id": 83265,
+      "date": "2026-12-12",
+      "home": "VfB Stuttgart",
+      "away": "1. FC Union Berlin",
+      "score": null
+    },
+    {
+      "id": 83268,
+      "date": "2026-12-12",
+      "home": "Borussia Mönchengladbach",
+      "away": "Eintracht Frankfurt",
+      "score": null
+    },
+    {
+      "id": 83270,
+      "date": "2026-12-12",
+      "home": "1. FC Köln",
+      "away": "RB Leipzig",
+      "score": null
+    },
+    {
+      "id": 83272,
+      "date": "2026-12-12",
+      "home": "SC Paderborn 07",
+      "away": "SV 07 Elversberg",
+      "score": null
+    },
+    {
+      "id": 83266,
+      "date": "2026-12-13",
+      "home": "TSG Hoffenheim",
+      "away": "FC Bayern München",
+      "score": null
+    },
+    {
+      "id": 83267,
+      "date": "2026-12-13",
+      "home": "1. FSV Mainz 05",
+      "away": "SC Freiburg",
+      "score": null
+    },
+    {
+      "id": 83271,
+      "date": "2026-12-13",
+      "home": "SV Werder Bremen",
+      "away": "Bayer 04 Leverkusen",
+      "score": null
+    },
+    {
+      "id": 83273,
+      "date": "2026-12-18",
+      "home": "FC Bayern München",
+      "away": "SV Werder Bremen",
+      "score": null
+    },
+    {
+      "id": 83274,
+      "date": "2026-12-19",
+      "home": "RB Leipzig",
+      "away": "Borussia Dortmund",
+      "score": null
+    },
+    {
+      "id": 83275,
+      "date": "2026-12-19",
+      "home": "Bayer 04 Leverkusen",
+      "away": "Eintracht Frankfurt",
+      "score": null
+    },
+    {
+      "id": 83277,
+      "date": "2026-12-19",
+      "home": "FC Augsburg",
+      "away": "SC Paderborn 07",
+      "score": null
+    },
+    {
+      "id": 83278,
+      "date": "2026-12-19",
+      "home": "1. FSV Mainz 05",
+      "away": "1. FC Köln",
+      "score": null
+    },
+    {
+      "id": 83281,
+      "date": "2026-12-19",
+      "home": "SV 07 Elversberg",
+      "away": "Hamburger SV",
+      "score": null
+    },
+    {
+      "id": 83276,
+      "date": "2026-12-20",
+      "home": "SC Freiburg",
+      "away": "VfB Stuttgart",
+      "score": null
+    },
+    {
+      "id": 83279,
+      "date": "2026-12-20",
+      "home": "1. FC Union Berlin",
+      "away": "TSG Hoffenheim",
+      "score": null
+    },
+    {
+      "id": 83280,
+      "date": "2026-12-20",
+      "home": "FC Schalke 04",
+      "away": "Borussia Mönchengladbach",
+      "score": null
+    },
+    {
+      "id": 83282,
+      "date": "2027-01-08",
+      "home": "Borussia Dortmund",
+      "away": "1. FSV Mainz 05",
+      "score": null
+    },
+    {
+      "id": 83283,
+      "date": "2027-01-09",
+      "home": "VfB Stuttgart",
+      "away": "FC Augsburg",
+      "score": null
+    },
+    {
+      "id": 83284,
+      "date": "2027-01-09",
+      "home": "TSG Hoffenheim",
+      "away": "SV 07 Elversberg",
+      "score": null
+    },
+    {
+      "id": 83285,
+      "date": "2027-01-09",
+      "home": "Eintracht Frankfurt",
+      "away": "FC Schalke 04",
+      "score": null
+    },
+    {
+      "id": 83286,
+      "date": "2027-01-09",
+      "home": "Borussia Mönchengladbach",
+      "away": "FC Bayern München",
+      "score": null
+    },
+    {
+      "id": 83288,
+      "date": "2027-01-09",
+      "home": "1. FC Köln",
+      "away": "SC Freiburg",
+      "score": null
+    },
+    {
+      "id": 83290,
+      "date": "2027-01-09",
+      "home": "SC Paderborn 07",
+      "away": "RB Leipzig",
+      "score": null
+    },
+    {
+      "id": 83287,
+      "date": "2027-01-10",
+      "home": "Hamburger SV",
+      "away": "Bayer 04 Leverkusen",
+      "score": null
+    },
+    {
+      "id": 83289,
+      "date": "2027-01-10",
+      "home": "SV Werder Bremen",
+      "away": "1. FC Union Berlin",
+      "score": null
+    },
+    {
+      "id": 83292,
+      "date": "2027-01-12",
+      "home": "RB Leipzig",
+      "away": "VfB Stuttgart",
+      "score": null
+    },
+    {
+      "id": 83294,
+      "date": "2027-01-12",
+      "home": "FC Augsburg",
+      "away": "Borussia Mönchengladbach",
+      "score": null
+    },
+    {
+      "id": 83295,
+      "date": "2027-01-12",
+      "home": "1. FSV Mainz 05",
+      "away": "TSG Hoffenheim",
+      "score": null
+    },
+    {
+      "id": 83297,
+      "date": "2027-01-12",
+      "home": "1. FC Köln",
+      "away": "Borussia Dortmund",
+      "score": null
+    },
+    {
+      "id": 83291,
+      "date": "2027-01-13",
+      "home": "FC Bayern München",
+      "away": "Bayer 04 Leverkusen",
+      "score": null
+    },
+    {
+      "id": 83293,
+      "date": "2027-01-13",
+      "home": "SC Freiburg",
+      "away": "Hamburger SV",
+      "score": null
+    },
+    {
+      "id": 83296,
+      "date": "2027-01-13",
+      "home": "1. FC Union Berlin",
+      "away": "SC Paderborn 07",
+      "score": null
+    },
+    {
+      "id": 83298,
+      "date": "2027-01-13",
+      "home": "FC Schalke 04",
+      "away": "SV Werder Bremen",
+      "score": null
+    },
+    {
+      "id": 83299,
+      "date": "2027-01-13",
+      "home": "SV 07 Elversberg",
+      "away": "Eintracht Frankfurt",
+      "score": null
+    },
+    {
+      "id": 83301,
+      "date": "2027-01-15",
+      "home": "VfB Stuttgart",
+      "away": "1. FSV Mainz 05",
+      "score": null
+    },
+    {
+      "id": 83300,
+      "date": "2027-01-16",
+      "home": "Borussia Dortmund",
+      "away": "SC Freiburg",
+      "score": null
+    },
+    {
+      "id": 83302,
+      "date": "2027-01-16",
+      "home": "TSG Hoffenheim",
+      "away": "RB Leipzig",
+      "score": null
+    },
+    {
+      "id": 83304,
+      "date": "2027-01-16",
+      "home": "Eintracht Frankfurt",
+      "away": "FC Bayern München",
+      "score": null
+    },
+    {
+      "id": 83305,
+      "date": "2027-01-16",
+      "home": "Borussia Mönchengladbach",
+      "away": "1. FC Union Berlin",
+      "score": null
+    },
+    {
+      "id": 83306,
+      "date": "2027-01-16",
+      "home": "Hamburger SV",
+      "away": "FC Augsburg",
+      "score": null
+    },
+    {
+      "id": 83308,
+      "date": "2027-01-16",
+      "home": "SC Paderborn 07",
+      "away": "1. FC Köln",
+      "score": null
+    },
+    {
+      "id": 83303,
+      "date": "2027-01-17",
+      "home": "Bayer 04 Leverkusen",
+      "away": "FC Schalke 04",
+      "score": null
+    },
+    {
+      "id": 83307,
+      "date": "2027-01-17",
+      "home": "SV Werder Bremen",
+      "away": "SV 07 Elversberg",
+      "score": null
+    },
+    {
+      "id": 83315,
+      "date": "2027-01-22",
+      "home": "SV Werder Bremen",
+      "away": "SC Freiburg",
+      "score": null
+    },
+    {
+      "id": 83309,
+      "date": "2027-01-23",
+      "home": "VfB Stuttgart",
+      "away": "FC Bayern München",
+      "score": null
+    },
+    {
+      "id": 83313,
+      "date": "2027-01-23",
+      "home": "Borussia Mönchengladbach",
+      "away": "RB Leipzig",
+      "score": null
+    },
+    {
+      "id": 83314,
+      "date": "2027-01-23",
+      "home": "Hamburger SV",
+      "away": "Borussia Dortmund",
+      "score": null
+    },
+    {
+      "id": 83316,
+      "date": "2027-01-23",
+      "home": "FC Schalke 04",
+      "away": "FC Augsburg",
+      "score": null
+    },
+    {
+      "id": 83317,
+      "date": "2027-01-23",
+      "home": "SC Paderborn 07",
+      "away": "1. FSV Mainz 05",
+      "score": null
+    },
+    {
+      "id": 83310,
+      "date": "2027-01-24",
+      "home": "TSG Hoffenheim",
+      "away": "1. FC Köln",
+      "score": null
+    },
+    {
+      "id": 83311,
+      "date": "2027-01-24",
+      "home": "Bayer 04 Leverkusen",
+      "away": "SV 07 Elversberg",
+      "score": null
+    },
+    {
+      "id": 83312,
+      "date": "2027-01-24",
+      "home": "Eintracht Frankfurt",
+      "away": "1. FC Union Berlin",
+      "score": null
+    },
+    {
+      "id": 83318,
+      "date": "2027-01-30",
+      "home": "FC Bayern München",
+      "away": "FC Schalke 04",
+      "score": null
+    },
+    {
+      "id": 83319,
+      "date": "2027-01-30",
+      "home": "Borussia Dortmund",
+      "away": "TSG Hoffenheim",
+      "score": null
+    },
+    {
+      "id": 83320,
+      "date": "2027-01-30",
+      "home": "RB Leipzig",
+      "away": "SV Werder Bremen",
+      "score": null
+    },
+    {
+      "id": 83321,
+      "date": "2027-01-30",
+      "home": "SC Freiburg",
+      "away": "SC Paderborn 07",
+      "score": null
+    },
+    {
+      "id": 83322,
+      "date": "2027-01-30",
+      "home": "FC Augsburg",
+      "away": "Eintracht Frankfurt",
+      "score": null
+    },
+    {
+      "id": 83323,
+      "date": "2027-01-30",
+      "home": "1. FSV Mainz 05",
+      "away": "Hamburger SV",
+      "score": null
+    },
+    {
+      "id": 83324,
+      "date": "2027-01-30",
+      "home": "1. FC Union Berlin",
+      "away": "Bayer 04 Leverkusen",
+      "score": null
+    },
+    {
+      "id": 83325,
+      "date": "2027-01-30",
+      "home": "1. FC Köln",
+      "away": "VfB Stuttgart",
+      "score": null
+    },
+    {
+      "id": 83326,
+      "date": "2027-01-30",
+      "home": "SV 07 Elversberg",
+      "away": "Borussia Mönchengladbach",
+      "score": null
+    },
+    {
+      "id": 83327,
+      "date": "2027-02-06",
+      "home": "FC Bayern München",
+      "away": "SV 07 Elversberg",
+      "score": null
+    },
+    {
+      "id": 83328,
+      "date": "2027-02-06",
+      "home": "VfB Stuttgart",
+      "away": "TSG Hoffenheim",
+      "score": null
+    },
+    {
+      "id": 83329,
+      "date": "2027-02-06",
+      "home": "Bayer 04 Leverkusen",
+      "away": "FC Augsburg",
+      "score": null
+    },
+    {
+      "id": 83330,
+      "date": "2027-02-06",
+      "home": "Eintracht Frankfurt",
+      "away": "1. FSV Mainz 05",
+      "score": null
+    },
+    {
+      "id": 83331,
+      "date": "2027-02-06",
+      "home": "Borussia Mönchengladbach",
+      "away": "SC Freiburg",
+      "score": null
+    },
+    {
+      "id": 83332,
+      "date": "2027-02-06",
+      "home": "Hamburger SV",
+      "away": "RB Leipzig",
+      "score": null
+    },
+    {
+      "id": 83333,
+      "date": "2027-02-06",
+      "home": "SV Werder Bremen",
+      "away": "1. FC Köln",
+      "score": null
+    },
+    {
+      "id": 83334,
+      "date": "2027-02-06",
+      "home": "FC Schalke 04",
+      "away": "1. FC Union Berlin",
+      "score": null
+    },
+    {
+      "id": 83335,
+      "date": "2027-02-06",
+      "home": "SC Paderborn 07",
+      "away": "Borussia Dortmund",
+      "score": null
+    },
+    {
+      "id": 83336,
+      "date": "2027-02-13",
+      "home": "Borussia Dortmund",
+      "away": "VfB Stuttgart",
+      "score": null
+    },
+    {
+      "id": 83337,
+      "date": "2027-02-13",
+      "home": "RB Leipzig",
+      "away": "Bayer 04 Leverkusen",
+      "score": null
+    },
+    {
+      "id": 83338,
+      "date": "2027-02-13",
+      "home": "TSG Hoffenheim",
+      "away": "SC Paderborn 07",
+      "score": null
+    },
+    {
+      "id": 83339,
+      "date": "2027-02-13",
+      "home": "SC Freiburg",
+      "away": "Eintracht Frankfurt",
+      "score": null
+    },
+    {
+      "id": 83340,
+      "date": "2027-02-13",
+      "home": "FC Augsburg",
+      "away": "SV Werder Bremen",
+      "score": null
+    },
+    {
+      "id": 83341,
+      "date": "2027-02-13",
+      "home": "1. FSV Mainz 05",
+      "away": "Borussia Mönchengladbach",
+      "score": null
+    },
+    {
+      "id": 83342,
+      "date": "2027-02-13",
+      "home": "1. FC Union Berlin",
+      "away": "FC Bayern München",
+      "score": null
+    },
+    {
+      "id": 83343,
+      "date": "2027-02-13",
+      "home": "1. FC Köln",
+      "away": "Hamburger SV",
+      "score": null
+    },
+    {
+      "id": 83344,
+      "date": "2027-02-13",
+      "home": "SV 07 Elversberg",
+      "away": "FC Schalke 04",
+      "score": null
+    },
+    {
+      "id": 83345,
+      "date": "2027-02-20",
+      "home": "FC Bayern München",
+      "away": "FC Augsburg",
+      "score": null
+    },
+    {
+      "id": 83346,
+      "date": "2027-02-20",
+      "home": "VfB Stuttgart",
+      "away": "SC Paderborn 07",
+      "score": null
+    },
+    {
+      "id": 83347,
+      "date": "2027-02-20",
+      "home": "Bayer 04 Leverkusen",
+      "away": "1. FSV Mainz 05",
+      "score": null
+    },
+    {
+      "id": 83348,
+      "date": "2027-02-20",
+      "home": "Eintracht Frankfurt",
+      "away": "RB Leipzig",
+      "score": null
+    },
+    {
+      "id": 83349,
+      "date": "2027-02-20",
+      "home": "Borussia Mönchengladbach",
+      "away": "1. FC Köln",
+      "score": null
+    },
+    {
+      "id": 83350,
+      "date": "2027-02-20",
+      "home": "Hamburger SV",
+      "away": "TSG Hoffenheim",
+      "score": null
+    },
+    {
+      "id": 83351,
+      "date": "2027-02-20",
+      "home": "SV Werder Bremen",
+      "away": "Borussia Dortmund",
+      "score": null
+    },
+    {
+      "id": 83352,
+      "date": "2027-02-20",
+      "home": "FC Schalke 04",
+      "away": "SC Freiburg",
+      "score": null
+    },
+    {
+      "id": 83353,
+      "date": "2027-02-20",
+      "home": "SV 07 Elversberg",
+      "away": "1. FC Union Berlin",
+      "score": null
+    },
+    {
+      "id": 83354,
+      "date": "2027-02-27",
+      "home": "Borussia Dortmund",
+      "away": "1. FC Union Berlin",
+      "score": null
+    },
+    {
+      "id": 83355,
+      "date": "2027-02-27",
+      "home": "RB Leipzig",
+      "away": "FC Bayern München",
+      "score": null
+    },
+    {
+      "id": 83356,
+      "date": "2027-02-27",
+      "home": "VfB Stuttgart",
+      "away": "Hamburger SV",
+      "score": null
+    },
+    {
+      "id": 83357,
+      "date": "2027-02-27",
+      "home": "TSG Hoffenheim",
+      "away": "Borussia Mönchengladbach",
+      "score": null
+    },
+    {
+      "id": 83358,
+      "date": "2027-02-27",
+      "home": "SC Freiburg",
+      "away": "Bayer 04 Leverkusen",
+      "score": null
+    },
+    {
+      "id": 83359,
+      "date": "2027-02-27",
+      "home": "FC Augsburg",
+      "away": "SV 07 Elversberg",
+      "score": null
+    },
+    {
+      "id": 83360,
+      "date": "2027-02-27",
+      "home": "1. FSV Mainz 05",
+      "away": "FC Schalke 04",
+      "score": null
+    },
+    {
+      "id": 83361,
+      "date": "2027-02-27",
+      "home": "1. FC Köln",
+      "away": "Eintracht Frankfurt",
+      "score": null
+    },
+    {
+      "id": 83362,
+      "date": "2027-02-27",
+      "home": "SC Paderborn 07",
+      "away": "SV Werder Bremen",
+      "score": null
+    },
+    {
+      "id": 83363,
+      "date": "2027-03-02",
+      "home": "FC Bayern München",
+      "away": "SC Freiburg",
+      "score": null
+    },
+    {
+      "id": 83364,
+      "date": "2027-03-02",
+      "home": "Bayer 04 Leverkusen",
+      "away": "TSG Hoffenheim",
+      "score": null
+    },
+    {
+      "id": 83365,
+      "date": "2027-03-02",
+      "home": "Eintracht Frankfurt",
+      "away": "Borussia Dortmund",
+      "score": null
+    },
+    {
+      "id": 83366,
+      "date": "2027-03-02",
+      "home": "1. FC Union Berlin",
+      "away": "FC Augsburg",
+      "score": null
+    },
+    {
+      "id": 83367,
+      "date": "2027-03-02",
+      "home": "Borussia Mönchengladbach",
+      "away": "VfB Stuttgart",
+      "score": null
+    },
+    {
+      "id": 83368,
+      "date": "2027-03-02",
+      "home": "Hamburger SV",
+      "away": "SC Paderborn 07",
+      "score": null
+    },
+    {
+      "id": 83369,
+      "date": "2027-03-02",
+      "home": "SV Werder Bremen",
+      "away": "1. FSV Mainz 05",
+      "score": null
+    },
+    {
+      "id": 83370,
+      "date": "2027-03-02",
+      "home": "FC Schalke 04",
+      "away": "1. FC Köln",
+      "score": null
+    },
+    {
+      "id": 83371,
+      "date": "2027-03-02",
+      "home": "SV 07 Elversberg",
+      "away": "RB Leipzig",
+      "score": null
+    },
+    {
+      "id": 83372,
+      "date": "2027-03-06",
+      "home": "Borussia Dortmund",
+      "away": "FC Bayern München",
+      "score": null
+    },
+    {
+      "id": 83373,
+      "date": "2027-03-06",
+      "home": "RB Leipzig",
+      "away": "FC Schalke 04",
+      "score": null
+    },
+    {
+      "id": 83374,
+      "date": "2027-03-06",
+      "home": "VfB Stuttgart",
+      "away": "Bayer 04 Leverkusen",
+      "score": null
+    },
+    {
+      "id": 83375,
+      "date": "2027-03-06",
+      "home": "TSG Hoffenheim",
+      "away": "SV Werder Bremen",
+      "score": null
+    },
+    {
+      "id": 83376,
+      "date": "2027-03-06",
+      "home": "SC Freiburg",
+      "away": "FC Augsburg",
+      "score": null
+    },
+    {
+      "id": 83377,
+      "date": "2027-03-06",
+      "home": "1. FSV Mainz 05",
+      "away": "SV 07 Elversberg",
+      "score": null
+    },
+    {
+      "id": 83378,
+      "date": "2027-03-06",
+      "home": "Hamburger SV",
+      "away": "Eintracht Frankfurt",
+      "score": null
+    },
+    {
+      "id": 83379,
+      "date": "2027-03-06",
+      "home": "1. FC Köln",
+      "away": "1. FC Union Berlin",
+      "score": null
+    },
+    {
+      "id": 83380,
+      "date": "2027-03-06",
+      "home": "SC Paderborn 07",
+      "away": "Borussia Mönchengladbach",
+      "score": null
+    },
+    {
+      "id": 83381,
+      "date": "2027-03-13",
+      "home": "FC Bayern München",
+      "away": "1. FSV Mainz 05",
+      "score": null
+    },
+    {
+      "id": 83382,
+      "date": "2027-03-13",
+      "home": "Bayer 04 Leverkusen",
+      "away": "1. FC Köln",
+      "score": null
+    },
+    {
+      "id": 83383,
+      "date": "2027-03-13",
+      "home": "Eintracht Frankfurt",
+      "away": "SC Paderborn 07",
+      "score": null
+    },
+    {
+      "id": 83384,
+      "date": "2027-03-13",
+      "home": "FC Augsburg",
+      "away": "RB Leipzig",
+      "score": null
+    },
+    {
+      "id": 83385,
+      "date": "2027-03-13",
+      "home": "1. FC Union Berlin",
+      "away": "SC Freiburg",
+      "score": null
+    },
+    {
+      "id": 83386,
+      "date": "2027-03-13",
+      "home": "Borussia Mönchengladbach",
+      "away": "Hamburger SV",
+      "score": null
+    },
+    {
+      "id": 83387,
+      "date": "2027-03-13",
+      "home": "SV Werder Bremen",
+      "away": "VfB Stuttgart",
+      "score": null
+    },
+    {
+      "id": 83388,
+      "date": "2027-03-13",
+      "home": "FC Schalke 04",
+      "away": "TSG Hoffenheim",
+      "score": null
+    },
+    {
+      "id": 83389,
+      "date": "2027-03-13",
+      "home": "SV 07 Elversberg",
+      "away": "Borussia Dortmund",
+      "score": null
+    },
+    {
+      "id": 83390,
+      "date": "2027-03-20",
+      "home": "Borussia Dortmund",
+      "away": "Borussia Mönchengladbach",
+      "score": null
+    },
+    {
+      "id": 83391,
+      "date": "2027-03-20",
+      "home": "RB Leipzig",
+      "away": "1. FC Union Berlin",
+      "score": null
+    },
+    {
+      "id": 83392,
+      "date": "2027-03-20",
+      "home": "VfB Stuttgart",
+      "away": "FC Schalke 04",
+      "score": null
+    },
+    {
+      "id": 83393,
+      "date": "2027-03-20",
+      "home": "TSG Hoffenheim",
+      "away": "Eintracht Frankfurt",
+      "score": null
+    },
+    {
+      "id": 83394,
+      "date": "2027-03-20",
+      "home": "SC Freiburg",
+      "away": "SV 07 Elversberg",
+      "score": null
+    },
+    {
+      "id": 83395,
+      "date": "2027-03-20",
+      "home": "1. FSV Mainz 05",
+      "away": "FC Augsburg",
+      "score": null
+    },
+    {
+      "id": 83396,
+      "date": "2027-03-20",
+      "home": "Hamburger SV",
+      "away": "SV Werder Bremen",
+      "score": null
+    },
+    {
+      "id": 83397,
+      "date": "2027-03-20",
+      "home": "1. FC Köln",
+      "away": "FC Bayern München",
+      "score": null
+    },
+    {
+      "id": 83398,
+      "date": "2027-03-20",
+      "home": "SC Paderborn 07",
+      "away": "Bayer 04 Leverkusen",
+      "score": null
+    },
+    {
+      "id": 83399,
+      "date": "2027-04-03",
+      "home": "FC Bayern München",
+      "away": "Hamburger SV",
+      "score": null
+    },
+    {
+      "id": 83400,
+      "date": "2027-04-03",
+      "home": "RB Leipzig",
+      "away": "SC Freiburg",
+      "score": null
+    },
+    {
+      "id": 83401,
+      "date": "2027-04-03",
+      "home": "Bayer 04 Leverkusen",
+      "away": "Borussia Dortmund",
+      "score": null
+    },
+    {
+      "id": 83402,
+      "date": "2027-04-03",
+      "home": "Eintracht Frankfurt",
+      "away": "VfB Stuttgart",
+      "score": null
+    },
+    {
+      "id": 83403,
+      "date": "2027-04-03",
+      "home": "FC Augsburg",
+      "away": "TSG Hoffenheim",
+      "score": null
+    },
+    {
+      "id": 83404,
+      "date": "2027-04-03",
+      "home": "1. FC Union Berlin",
+      "away": "1. FSV Mainz 05",
+      "score": null
+    },
+    {
+      "id": 83405,
+      "date": "2027-04-03",
+      "home": "Borussia Mönchengladbach",
+      "away": "SV Werder Bremen",
+      "score": null
+    },
+    {
+      "id": 83406,
+      "date": "2027-04-03",
+      "home": "FC Schalke 04",
+      "away": "SC Paderborn 07",
+      "score": null
+    },
+    {
+      "id": 83407,
+      "date": "2027-04-03",
+      "home": "SV 07 Elversberg",
+      "away": "1. FC Köln",
+      "score": null
+    },
+    {
+      "id": 83408,
+      "date": "2027-04-10",
+      "home": "Borussia Dortmund",
+      "away": "FC Schalke 04",
+      "score": null
+    },
+    {
+      "id": 83409,
+      "date": "2027-04-10",
+      "home": "VfB Stuttgart",
+      "away": "SV 07 Elversberg",
+      "score": null
+    },
+    {
+      "id": 83410,
+      "date": "2027-04-10",
+      "home": "TSG Hoffenheim",
+      "away": "SC Freiburg",
+      "score": null
+    },
+    {
+      "id": 83411,
+      "date": "2027-04-10",
+      "home": "1. FSV Mainz 05",
+      "away": "RB Leipzig",
+      "score": null
+    },
+    {
+      "id": 83412,
+      "date": "2027-04-10",
+      "home": "Borussia Mönchengladbach",
+      "away": "Bayer 04 Leverkusen",
+      "score": null
+    },
+    {
+      "id": 83413,
+      "date": "2027-04-10",
+      "home": "Hamburger SV",
+      "away": "1. FC Union Berlin",
+      "score": null
+    },
+    {
+      "id": 83414,
+      "date": "2027-04-10",
+      "home": "1. FC Köln",
+      "away": "FC Augsburg",
+      "score": null
+    },
+    {
+      "id": 83415,
+      "date": "2027-04-10",
+      "home": "SV Werder Bremen",
+      "away": "Eintracht Frankfurt",
+      "score": null
+    },
+    {
+      "id": 83416,
+      "date": "2027-04-10",
+      "home": "SC Paderborn 07",
+      "away": "FC Bayern München",
+      "score": null
+    },
+    {
+      "id": 83417,
+      "date": "2027-04-17",
+      "home": "FC Bayern München",
+      "away": "TSG Hoffenheim",
+      "score": null
+    },
+    {
+      "id": 83418,
+      "date": "2027-04-17",
+      "home": "RB Leipzig",
+      "away": "1. FC Köln",
+      "score": null
+    },
+    {
+      "id": 83419,
+      "date": "2027-04-17",
+      "home": "Bayer 04 Leverkusen",
+      "away": "SV Werder Bremen",
+      "score": null
+    },
+    {
+      "id": 83420,
+      "date": "2027-04-17",
+      "home": "SC Freiburg",
+      "away": "1. FSV Mainz 05",
+      "score": null
+    },
+    {
+      "id": 83421,
+      "date": "2027-04-17",
+      "home": "Eintracht Frankfurt",
+      "away": "Borussia Mönchengladbach",
+      "score": null
+    },
+    {
+      "id": 83422,
+      "date": "2027-04-17",
+      "home": "FC Augsburg",
+      "away": "Borussia Dortmund",
+      "score": null
+    },
+    {
+      "id": 83423,
+      "date": "2027-04-17",
+      "home": "1. FC Union Berlin",
+      "away": "VfB Stuttgart",
+      "score": null
+    },
+    {
+      "id": 83424,
+      "date": "2027-04-17",
+      "home": "FC Schalke 04",
+      "away": "Hamburger SV",
+      "score": null
+    },
+    {
+      "id": 83425,
+      "date": "2027-04-17",
+      "home": "SV 07 Elversberg",
+      "away": "SC Paderborn 07",
+      "score": null
+    },
+    {
+      "id": 83426,
+      "date": "2027-04-24",
+      "home": "Borussia Dortmund",
+      "away": "RB Leipzig",
+      "score": null
+    },
+    {
+      "id": 83427,
+      "date": "2027-04-24",
+      "home": "VfB Stuttgart",
+      "away": "SC Freiburg",
+      "score": null
+    },
+    {
+      "id": 83428,
+      "date": "2027-04-24",
+      "home": "TSG Hoffenheim",
+      "away": "1. FC Union Berlin",
+      "score": null
+    },
+    {
+      "id": 83429,
+      "date": "2027-04-24",
+      "home": "Eintracht Frankfurt",
+      "away": "Bayer 04 Leverkusen",
+      "score": null
+    },
+    {
+      "id": 83430,
+      "date": "2027-04-24",
+      "home": "Borussia Mönchengladbach",
+      "away": "FC Schalke 04",
+      "score": null
+    },
+    {
+      "id": 83431,
+      "date": "2027-04-24",
+      "home": "Hamburger SV",
+      "away": "SV 07 Elversberg",
+      "score": null
+    },
+    {
+      "id": 83432,
+      "date": "2027-04-24",
+      "home": "1. FC Köln",
+      "away": "1. FSV Mainz 05",
+      "score": null
+    },
+    {
+      "id": 83433,
+      "date": "2027-04-24",
+      "home": "SV Werder Bremen",
+      "away": "FC Bayern München",
+      "score": null
+    },
+    {
+      "id": 83434,
+      "date": "2027-04-24",
+      "home": "SC Paderborn 07",
+      "away": "FC Augsburg",
+      "score": null
+    },
+    {
+      "id": 83435,
+      "date": "2027-05-08",
+      "home": "FC Bayern München",
+      "away": "Borussia Mönchengladbach",
+      "score": null
+    },
+    {
+      "id": 83436,
+      "date": "2027-05-08",
+      "home": "RB Leipzig",
+      "away": "SC Paderborn 07",
+      "score": null
+    },
+    {
+      "id": 83437,
+      "date": "2027-05-08",
+      "home": "Bayer 04 Leverkusen",
+      "away": "Hamburger SV",
+      "score": null
+    },
+    {
+      "id": 83438,
+      "date": "2027-05-08",
+      "home": "SC Freiburg",
+      "away": "1. FC Köln",
+      "score": null
+    },
+    {
+      "id": 83439,
+      "date": "2027-05-08",
+      "home": "FC Augsburg",
+      "away": "VfB Stuttgart",
+      "score": null
+    },
+    {
+      "id": 83440,
+      "date": "2027-05-08",
+      "home": "1. FSV Mainz 05",
+      "away": "Borussia Dortmund",
+      "score": null
+    },
+    {
+      "id": 83441,
+      "date": "2027-05-08",
+      "home": "1. FC Union Berlin",
+      "away": "SV Werder Bremen",
+      "score": null
+    },
+    {
+      "id": 83442,
+      "date": "2027-05-08",
+      "home": "FC Schalke 04",
+      "away": "Eintracht Frankfurt",
+      "score": null
+    },
+    {
+      "id": 83443,
+      "date": "2027-05-08",
+      "home": "SV 07 Elversberg",
+      "away": "TSG Hoffenheim",
+      "score": null
+    },
+    {
+      "id": 83444,
+      "date": "2027-05-15",
+      "home": "Borussia Dortmund",
+      "away": "1. FC Köln",
+      "score": null
+    },
+    {
+      "id": 83445,
+      "date": "2027-05-15",
+      "home": "VfB Stuttgart",
+      "away": "RB Leipzig",
+      "score": null
+    },
+    {
+      "id": 83446,
+      "date": "2027-05-15",
+      "home": "TSG Hoffenheim",
+      "away": "1. FSV Mainz 05",
+      "score": null
+    },
+    {
+      "id": 83447,
+      "date": "2027-05-15",
+      "home": "Bayer 04 Leverkusen",
+      "away": "FC Bayern München",
+      "score": null
+    },
+    {
+      "id": 83448,
+      "date": "2027-05-15",
+      "home": "Eintracht Frankfurt",
+      "away": "SV 07 Elversberg",
+      "score": null
+    },
+    {
+      "id": 83449,
+      "date": "2027-05-15",
+      "home": "Borussia Mönchengladbach",
+      "away": "FC Augsburg",
+      "score": null
+    },
+    {
+      "id": 83450,
+      "date": "2027-05-15",
+      "home": "Hamburger SV",
+      "away": "SC Freiburg",
+      "score": null
+    },
+    {
+      "id": 83451,
+      "date": "2027-05-15",
+      "home": "SV Werder Bremen",
+      "away": "FC Schalke 04",
+      "score": null
+    },
+    {
+      "id": 83452,
+      "date": "2027-05-15",
+      "home": "SC Paderborn 07",
+      "away": "1. FC Union Berlin",
+      "score": null
+    },
+    {
+      "id": 83453,
+      "date": "2027-05-22",
+      "home": "FC Bayern München",
+      "away": "Eintracht Frankfurt",
+      "score": null
+    },
+    {
+      "id": 83454,
+      "date": "2027-05-22",
+      "home": "RB Leipzig",
+      "away": "TSG Hoffenheim",
+      "score": null
+    },
+    {
+      "id": 83455,
+      "date": "2027-05-22",
+      "home": "SC Freiburg",
+      "away": "Borussia Dortmund",
+      "score": null
+    },
+    {
+      "id": 83456,
+      "date": "2027-05-22",
+      "home": "FC Augsburg",
+      "away": "Hamburger SV",
+      "score": null
+    },
+    {
+      "id": 83457,
+      "date": "2027-05-22",
+      "home": "1. FSV Mainz 05",
+      "away": "VfB Stuttgart",
+      "score": null
+    },
+    {
+      "id": 83458,
+      "date": "2027-05-22",
+      "home": "1. FC Union Berlin",
+      "away": "Borussia Mönchengladbach",
+      "score": null
+    },
+    {
+      "id": 83459,
+      "date": "2027-05-22",
+      "home": "1. FC Köln",
+      "away": "SC Paderborn 07",
+      "score": null
+    },
+    {
+      "id": 83460,
+      "date": "2027-05-22",
+      "home": "FC Schalke 04",
+      "away": "Bayer 04 Leverkusen",
+      "score": null
+    },
+    {
+      "id": 83461,
+      "date": "2027-05-22",
+      "home": "SV 07 Elversberg",
+      "away": "SV Werder Bremen",
+      "score": null
+    }
+  ]
+}
