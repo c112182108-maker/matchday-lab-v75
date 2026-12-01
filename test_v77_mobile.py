@@ -97,6 +97,41 @@ try:
                     assert "近期走勢" in page.locator("#details").inner_text()
                     assert "單場進球分布" in page.locator("#details").inner_text()
                 if path=="learn.html":
+                    # Sample exact event boundaries and 101 frames for all authored scenarios.
+                    check=page.evaluate("""() => {
+                        const E=window.V77Coaching,keys=Object.keys(E.scenes);
+                        const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+                        for(const k of keys){
+                            const sc=E.scenes[k];let prev=sc.initial;
+                            for(const e of sc.events){
+                                if(e.from.join()!==prev.join())return 'broken possession '+k;
+                                if(dist(E.sample(k,e.start-1e-7).ball,E.sample(k,e.start+1e-7).ball)>.001)return 'jump at pass start '+k;
+                                if(dist(E.sample(k,e.end-1e-7).ball,E.sample(k,e.end+1e-7).ball)>.001)return 'jump at reception '+k;
+                                prev=e.to;
+                            }
+                            for(let i=0;i<=100;i++){
+                                const v=E.sample(k,i/100);
+                                if(v.a.length!==11||v.b.length!==11||!v.cover.length)return 'bad shape '+k;
+                                if([...v.a,...v.b,v.ball].some(p=>p.some(x=>!Number.isFinite(x)||x<0||x>100)))return 'out of bounds '+k;
+                                if(!v.active&&dist(v.ball,(v.holder[0]==='blue'?v.a:v.b)[v.holder[1]])>.001)return 'ball not attached '+k;
+                            }
+                        }
+                        for(const k of ['counter','press','real','arsenal']){
+                            if(E.sample(k,0).holder[0]!=='red'||E.sample(k,1).holder[0]!=='blue')return 'no turnover '+k;
+                        }
+                        return keys.length;
+                    }""")
+                    assert check==9,check
+                    page.locator("#sport").select_option("soccer")
+                    page.locator("#term").select_option("counter")
+                    page.locator("#demoProgress").evaluate("(e)=>{e.value=0;e.dispatchEvent(new Event('input'))}")
+                    assert "紅隊持球" in page.locator("#demoPhase").inner_text()
+                    page.locator("#demoProgress").evaluate("(e)=>{e.value=100;e.dispatchEvent(new Event('input'))}")
+                    assert "藍隊持球" in page.locator("#demoPhase").inner_text()
+                    if width==390:
+                        Path("v77-visual").mkdir(exist_ok=True)
+                        page.locator("#basics").screenshot(path="v77-visual/academy-counter-mobile.png")
+                    page.locator("#demoSpeed").select_option("2")
                     for term in ("counter","press","wide","narrow","utility"):
                         page.locator("#term").select_option(term)
                         for sport in ("soccer","basket","base"):
@@ -117,6 +152,8 @@ try:
                         after=page.locator("#clubPitch [data-player]").evaluate_all("(xs)=>xs.map(x=>[x.getAttribute('cx'),x.getAttribute('cy')])")
                         assert before!=after
                         assert "階段 4 / 4" in page.locator("#clubStep").inner_text()
+                    if width==390:
+                        page.locator("#club-tactics").screenshot(path="v77-visual/club-tactics-mobile.png")
                     page.locator("#clubReset").click()
                     page.locator("#clubPlay").click()
                     page.wait_for_function("Number(document.getElementById('clubProgress').value)>10")
