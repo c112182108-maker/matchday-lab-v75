@@ -1,12 +1,15 @@
 """Display-only standings; ESPN access requires appropriate display rights."""
 from datetime import date, datetime, timezone
+from collections import Counter
+import json
 from functools import lru_cache
 import math
 import os
 import time
 from urllib.parse import urlsplit
 import httpx
-from history_data import club_key
+from history_data import club_key, club_name, valid_score
+from openliga import SNAPSHOTS, PROVIDER_ALIASES
 
 CODES = {'EPL':'eng.1','LaLiga':'esp.1','SerieA':'ita.1','Bundesliga':'ger.1','Ligue1':'fra.1','UCL':'uefa.champions'}
 BASE = 'https://site.api.espn.com/apis'
@@ -71,6 +74,54 @@ def fetch_espn(league,season,teams,bucket):
                 errors.append(kind)
     return groups,logos,errors,datetime.now(timezone.utc).isoformat()
 
+@lru_cache(maxsize=12)
+def _read_standings(path, stamp, data_end):
+    from pathlib import Path
+    snapshot=json.loads(Path(path).read_text(encoding='utf-8'))
+    if snapshot['data_end']!=data_end:
+        raise ValueError('standings snapshot does not match model report')
+    rows=[(date.fromisoformat(d),h,a,hg,ag) for d,h,a,hg,ag in snapshot['rows']]
+    return {'teams':snapshot['teams'],'rows':rows,'report':{'serving_data_end':data_end}}
+
+def standings_input(league, data_end):
+    """Use the exact reconciled training snapshot, independent of records storage."""
+    from research import MODELS
+    path=MODELS/f'{league}.standings.json'
+    return _read_standings(str(path),path.stat().st_mtime_ns,data_end)
+
+def ucl_league_phase(artifact, season):
+    """Accept only a complete, structurally verified 36-club, 8-match league-phase schedule."""
+    try:
+        feed=json.loads((SNAPSHOTS/str(season)/'UCL.json').read_text(encoding='utf-8'))
+        if feed['competition']!='UCL' or feed['season']!=season or feed['license']!='ODbL-1.0':
+            return None
+        matches=feed['matches']
+        if len(matches)!=144 or len({m['id'] for m in matches})!=144:
+            return None
+        labels={club_key(t):t for t in artifact['teams']}
+        def key(t):
+            return club_key(PROVIDER_ALIASES.get(t.strip(),t.strip()))
+        counts=Counter(); pairs=set(); teams={}; rows=[]
+        cutoff=date.fromisoformat(artifact['report']['serving_data_end'])
+        for m in matches:
+            d=date.fromisoformat(m['date']); h,a=key(m['home']),key(m['away'])
+            if not date(season,9,1)<=d<=date(season+1,1,31) or h==a or (h,a) in pairs or (a,h) in pairs:
+                return None
+            pairs.add((h,a)); counts.update([h,a])
+            for k,t in [(h,m['home']),(a,m['away'])]:
+                teams[k]=labels.get(k,club_name(PROVIDER_ALIASES.get(t.strip(),t.strip())))
+            score=m['score']
+            if score is not None:
+                if not valid_score(score):
+                    return None
+                if d<=cutoff:
+                    rows.append((d,h,a,*score))
+        if len(counts)!=36 or set(counts.values())!={8}:
+            return None
+        return {'teams':sorted(teams.values()),'rows':[(d,teams[h],teams[a],hg,ag) for d,h,a,hg,ag in rows],'report':artifact['report']}
+    except (OSError,ValueError,TypeError,KeyError):
+        return None
+
 def snapshot_table(artifact,season):
     rows={t:dict(team=t,played=0,wins=0,draws=0,losses=0,gf=0,ga=0,gd=0,points=0) for t in artifact['teams']}
     start,end=date(season,7,1),date(season+1,7,1)
@@ -98,6 +149,10 @@ def view(league,artifact,now):
     if enabled:
         groups,logos,errors,retrieved=fetch_espn(league,season,tuple(artifact['teams']),int(time.time()//300))
     live=bool(groups)
-    if not groups and league!='UCL':
-        groups=snapshot_table(artifact,season)
+    if not groups:
+        local=ucl_league_phase(artifact,season) if league=='UCL' else artifact
+        if local is not None:
+            groups=snapshot_table(local,season)
+            if groups and league=='UCL':
+                groups[0]['name']='歐冠聯賽階段（36 隊，依已收錄賽果計算）'
     return dict(league=league,season=season,groups=groups,logos=logos,live=live,espn_enabled=enabled,retrieved_at=retrieved if live else None,data_end=None if live else artifact['report']['serving_data_end'],source_url=f'https://www.espn.com/soccer/standings/_/league/{CODES[league]}',source='ESPN' if live else 'result snapshot' if groups else 'unavailable',errors=errors,note='ESPN 取得時間不等於賽事更新時間。' if live else '依已收錄賽果計算，未計扣分及特殊同分規則；非即時官方排名。' if groups else '歐冠聯賽階段排名尚無可核對來源；請查閱 ESPN，不混算資格賽及淘汰賽。')

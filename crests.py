@@ -26,4 +26,20 @@ def manifest():
         return {'clubs': {}, 'total': 0, 'missing': []}
 
 def crest_for(team):
-    return manifest()['clubs'].get(club_key(team))
+    return combined_manifest()['clubs'].get(club_key(team))
+
+@lru_cache(maxsize=1)
+def combined_manifest():
+    base=manifest()
+    clubs=dict(base['clubs'])
+    missing=list(base['missing'])
+    # User-provided assets are identified separately from Commons licensing.
+    assets=json.loads((MANIFEST.parent/'user_crests.json').read_text(encoding='utf-8'))
+    for record in assets:
+        key=club_key(record['team'])
+        if key in {club_key(t) for t in missing}:
+            clubs[key]=record
+            missing=[t for t in missing if club_key(t)!=key]
+    return {**base,'clubs':clubs,'missing':missing,'commons_count':len(base['clubs']),
+            'user_supplied_count':len(clubs)-len(base['clubs'])}
+

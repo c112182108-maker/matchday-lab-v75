@@ -319,6 +319,11 @@ def train(league, as_of=None, competitions=None, *, quiet=False, serving_competi
         tmp.replace(MODELS/f'{league}.joblib')
     finally:
         tmp.unlink(missing_ok=True)
+    # Store the same reconciled serving results as a small independent table input.
+    # The records directory may be replaced by a test/production storage volume.
+    table_snapshot={'teams':active,'data_end':str(latest),
+                    'rows':[[d.isoformat(),h,a,hg,ag] for d,h,a,hg,ag in serving_rows if d>=current_start]}
+    atomic_write(MODELS/f'{league}.standings.json',json.dumps(table_snapshot,ensure_ascii=False).encode())
     atomic_write(MODELS/f'{league}.json',json.dumps(report,ensure_ascii=False,indent=2).encode())
     if not quiet:
         print(f'{league}: {len(serving_rows)} serving matches through {latest}; selected {chosen} using validation ({int(te.sum())} test matches)',flush=True)

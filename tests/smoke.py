@@ -48,14 +48,25 @@ class RealDataSmoke(unittest.TestCase):
                     self.assertFalse(result['live'])
                     self.assertEqual(result['logos'],{})
                     self.assertIn(CODES[league],result['source_url'])
+                    rows=result['groups'][0]['rows']
+                    self.assertTrue(rows)
                     if league=='UCL':
-                        self.assertEqual(result['groups'],[])
-                    else:
-                        rows=result['groups'][0]['rows']
-                        self.assertTrue(rows)
-                        for r in rows:
-                            self.assertEqual(r['played'],r['wins']+r['draws']+r['losses'])
-                            self.assertEqual(r['points'],3*r['wins']+r['draws'])
+                        self.assertEqual(len(rows),36)
+                        self.assertTrue(all(r['played']==5 for r in rows))
+                    for r in rows:
+                        self.assertEqual(r['played'],r['wins']+r['draws']+r['losses'])
+                        self.assertEqual(r['points'],3*r['wins']+r['draws'])
+
+    def test_user_supplied_crest_assets(self):
+        import hashlib
+        from crests import combined_manifest, MANIFEST, crest_for
+        for team in ('Arsenal FC','AFC Bournemouth'):
+            r=crest_for(team)
+            self.assertEqual(r['source'],'user supplied')
+            img=(MANIFEST.parent/r['url'].split('/')[-1]).read_bytes()
+            self.assertTrue(img.startswith(b'\x89PNG\r\n\x1a\n'))
+            self.assertEqual(hashlib.sha256(img).hexdigest()[:24],r['url'].split('/')[-1].split('.')[0])
+        self.assertEqual(combined_manifest()['user_supplied_count'],2)
 
     def test_wikimedia_results_overlay(self):
         evidence = {
