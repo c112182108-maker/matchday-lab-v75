@@ -35,3 +35,16 @@ class ModerationTests(unittest.TestCase):
             with self.assertRaises(HTTPException) as e:
                 queue("Bearer 錯誤")
             self.assertEqual(e.exception.status_code,403)
+
+    def test_spam_limits_and_duplicate_after_delete(self):
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, {"BANTER_DB_PATH":d+"/comments.db","BANTER_ADMIN_TOKEN":"test-token","BANTER_SUBMISSIONS_ENABLED":"1","BANTER_DATABASE_URL":""}):
+            submit(Comment(body="球隊 Ａ"))
+            remove(queue("Bearer test-token")[0]["id"],"Bearer test-token")
+            with self.assertRaises(HTTPException) as e:
+                submit(Comment(body="球隊 a"))
+            self.assertEqual(e.exception.status_code,409)
+            for i in range(4):
+                submit(Comment(body="不同觀點 "+str(i)))
+            with self.assertRaises(HTTPException) as e:
+                submit(Comment(body="第六則留言"))
+            self.assertEqual(e.exception.status_code,429)
