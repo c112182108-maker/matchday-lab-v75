@@ -37,9 +37,9 @@ function link(url, text) {
   return esc(text);
 }
 
-function table(headers, rows, selected = null) {
+function table(headers, rows, selected = null, cell = esc) {
   const head = headers.map(h => `<th scope="col">${esc(h)}</th>`).join('');
-  const body = rows.map(row => `<tr${row[0] === selected ? ' class="selected"' : ''}>${row.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  const body = rows.map(row => `<tr${row[0] === selected ? ' class="selected"' : ''}>${row.map((value, column) => `<td>${cell(value, column)}</td>`).join('')}</tr>`).join('');
   return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
@@ -65,20 +65,26 @@ async function api(path, body, token = '') {
   return data;
 }
 
-function crestMarkup(team, large = false) {
-  const local = teamCrests[team];
+function localCrestCredit(crest) {
+  if (crest?.source === 'user supplied') return '使用者提供';
+  if (crest?.provider === 'football-logos.cc') return 'football-logos.cc';
+  return 'Wikimedia Commons';
+}
+
+function crestMarkup(team, large = false, local = teamCrests[team]) {
   const item = espnCrests[team] || local;
   const initials = team.split(/\s+/).filter(Boolean).slice(0,3).map(s => Array.from(s)[0]).join('').toUpperCase();
   const fallback = `<span class="crest-fallback" aria-hidden="true">${esc(initials)}</span>`;
   const localUrl = local?.url && /^\/crests\/[0-9a-f]{24}\.(png|jpg)$/.test(local.url) ? local.url : '';
   const remote = item?.source === 'ESPN' && /^https:\/\/a[1-5]?\.espncdn\.com\/i\/teamlogos\/soccer\//.test(item.url);
   const url = remote ? item.url : localUrl;
-  const image = url ? `<img class="club-crest-image" src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-local="${esc(remote ? localUrl : '')}" title="${esc(team)} — ${remote ? 'ESPN' : local?.source === 'user supplied' ? '使用者提供' : 'Wikimedia Commons'}" />` : '';
+  const credit = localCrestCredit(local);
+  const image = url ? `<img class="club-crest-image" src="${esc(url)}" alt="" loading="${large ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" data-local="${esc(remote ? localUrl : '')}" data-local-credit="${esc(credit)}" title="${esc(team)} — ${remote ? 'ESPN' : esc(credit)}" />` : '';
   return `<span data-crest-team="${esc(team)}" class="club-crest${large?' crest-large':''}${image?' has-image':''}">${fallback}${image}</span>`;
 }
 
-function clubMarkup(team, large = false) {
-  return `<span class="club-identity">${crestMarkup(team, large)}<span>${esc(team)}</span></span>`;
+function clubMarkup(team, large = false, local) {
+  return `<span class="club-identity">${crestMarkup(team, large, local)}<span>${esc(team)}</span></span>`;
 }
 
 document.addEventListener('load', event => {
@@ -95,7 +101,7 @@ document.addEventListener('error', event => {
     if (img.dataset.local) {
       const fallback = img.dataset.local;
       img.dataset.local = '';
-      img.title = 'Wikimedia Commons';
+      img.title = img.dataset.localCredit;
       img.src = fallback;
       return;
     }
@@ -205,12 +211,15 @@ function renderStandings(data) {
   espnCrests = Object.assign(Object.create(null), data.logos || {});
   if (JSON.stringify(espnCrests) !== before) {
     for (const node of document.querySelectorAll('[data-crest-team]')) {
+      if (node.closest('#standings-table')) continue;
       node.outerHTML = crestMarkup(node.dataset.crestTeam, node.classList.contains('crest-large'));
     }
   }
   $('standings-table').innerHTML = data.groups.length ? data.groups.map(g => '<h3>'+esc(g.name)+'</h3>'+table(
     ['排名','球隊','場','勝','和','負','進','失','淨勝','積分'],
-    g.rows.map(r=>[r.rank,r.team,r.played,r.wins,r.draws,r.losses,r.gf,r.ga,r.gd,r.points]))).join('') : '<p>目前無可核對的排名資料，請使用上方來源連結。</p>';
+    g.rows.map(r=>[r.rank,r.team,r.played,r.wins,r.draws,r.losses,r.gf,r.ga,r.gd,r.points]),
+    null, (value, column) => column === 1 ? clubMarkup(value, false, data.crests?.[value]) : esc(value)
+  )).join('') : '<p>目前無可核對的排名資料，請使用上方來源連結。</p>';
 }
 async function loadStandings() {
   const league = $('league').value;

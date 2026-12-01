@@ -2,6 +2,12 @@
 
 截至 2026-12-01（台北時間），基準提交為 `7a2c85f81f9816a5ebaf939cae242381480ce327`。所有程式、測試與部署設定都在 `matchday-lab-v75`。
 
+## 7.5.14 補齊球隊隊徽
+
+確認正式站先前只有 30 支球隊有隊徽。補入 81 張經球隊名稱與來源頁核對的 PNG，五大聯賽與歐冠目前 111 支不同球隊均有隊徽。沿用 28 張 Wikimedia Commons 圖檔和 2 張使用者提供圖檔。新增圖檔由網站直接提供，依條款在頁尾、README 和逐隊來源 API 標註。 [隊徽來源 football-logos.cc](https://football-logos.cc/) · [使用條款](https://football-logos.cc/license/)
+
+本機通過 111 張圖檔及來源檢查、12 項整合測試與 Chromium 瀏覽器測試。瀏覽器逐張請求圖檔，檢查六項賽事積分榜，並在 390 像素寬度驗證 Chelsea 和 Manchester City 的顯示、Tier List 和圖檔錯誤時的縮寫。賽季球隊清單異動時需核對並更新快照。
+
 ## 7.5.3 新增近期賽果
 
 透過具修訂版本和 CC BY-SA 4.0 標示的維基百科賽果，新增西甲 70 場、義甲 80 場、法甲 63 場。新截止日期為西甲和義甲 2026-11-30、法甲 2026-11-29。重疊比分與比賽日期逐場比對，最新賽果經聯賽官方資料抽查。 [西甲賽報](https://www.laliga.com/es-EG/partido/temporada-2026-2027-laliga-ea-sports-rcd-espanyol-de-barcelona-getafe-cf-14) · [義甲賽報](https://www.legaseriea.it/serie-a/news/lecce-atalanta-1-2-bergamaschi-corsari-al-via-del-mare) · [法甲賽報](https://ligue1.com/fr/articles/l1_article_6146-j12-les-enseignements-du-week-end-ligue-1-2026-2027)

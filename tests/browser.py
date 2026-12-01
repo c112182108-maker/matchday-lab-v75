@@ -17,25 +17,26 @@ def main():
         ratings = epl['elo_rankings']
         assert set(epl['crests']) == set(epl['teams'])
         credits = client.get('/api/crest-credits').raise_for_status().json()
-        assert len(credits['clubs']) >= 5 and credits['total'] == len(credits['clubs']) + len(credits['missing'])
+        assert not credits['missing'] and credits['total'] == len(credits['clubs'])
+        assert credits['editorial_count'] > 0
         for crest in credits['clubs'].values():
-            assert crest['source'].startswith('https://commons.wikimedia.org/wiki/File:') or crest['source']=='user supplied'
+            assert (crest['source'].startswith(('https://commons.wikimedia.org/wiki/File:',
+                                                'https://football-logos.cc/'))
+                    or crest['source'] == 'user supplied')
             assert crest['license'] and crest['url'].startswith('/crests/')
             asset = client.get(crest['url']).raise_for_status()
             assert asset.headers['content-type'].split(';')[0] in ('image/png','image/jpeg')
             assert asset.content.startswith((b'\x89PNG\r\n\x1a\n', b'\xff\xd8\xff'))
-        crest_league = crest_team = image_url = None
         for code in ('EPL','LaLiga','SerieA','Bundesliga','Ligue1','UCL'):
             data = client.get('/api/teams', params={'league':code}).raise_for_status().json()
-            for row in data['elo_rankings']:
-                team = row['team']
-                crest = data['crests'].get(team)
-                if crest and crest.get('url'):
-                    crest_league, crest_team, image_url = code, team, crest['url']
-                    break
-            if crest_league:
-                break
-        assert crest_league and crest_team and image_url, 'requires a real crest in an Elo tier'
+            assert set(data['crests']) == set(data['teams'])
+            assert all(crest and crest['url'].startswith('/crests/') for crest in data['crests'].values()), code
+            standings = client.get('/api/standings', params={'league':code}).raise_for_status().json()
+            assert standings['crests']
+            assert all(crest and crest['url'].startswith('/crests/') for crest in standings['crests'].values()), code
+        crest_league, crest_team = 'EPL', 'Chelsea FC'
+        image_url = epl['crests'][crest_team]['url']
+        assert epl['crests'][crest_team]['provider'] == 'football-logos.cc'
         assert len(ratings) == len(epl['teams']) and {r['team'] for r in ratings} == set(epl['teams'])
         scored = [r for r in ratings if r['elo'] is not None]
         assert scored and scored[0]['tier'] == 'S'
@@ -113,6 +114,7 @@ def main():
             page.locator('#league').select_option(code)
             expect(page.locator('#standings-source')).to_have_attribute('href','https://www.espn.com/soccer/standings/_/league/'+slug)
             expect(page.locator('#standings-table tbody tr')).to_have_count(count)
+            expect(page.locator('#standings-table img.club-crest-image')).to_have_count(count)
             navigate('tiers')
             expect(page.locator('#elo-tier-board')).to_be_visible()
             assert page.locator('#league').input_value()==code
@@ -124,6 +126,16 @@ def main():
         expect(page.locator('#match-crests img.club-crest-image')).to_have_count(2)
         expect(page.locator('#match-crests .crest-loaded')).to_have_count(2)
         assert page.locator('#match-crests img').evaluate_all('(imgs) => imgs.every(i=>i.complete && i.naturalWidth>0)')
+        page.locator('#home').select_option('Chelsea FC')
+        page.locator('#away').select_option('Manchester City FC')
+        expect(page.locator('#match-crests .crest-loaded')).to_have_count(2)
+        expect(page.locator('#match-crests img').first).to_have_attribute('src', image_url)
+        expect(page.locator('#match-crests img').last).to_have_attribute('src', epl['crests']['Manchester City FC']['url'])
+        navigate('standings')
+        chelsea = page.locator('#standings-table tbody tr').filter(has=page.get_by_text('Chelsea FC', exact=True))
+        chelsea.scroll_into_view_if_needed()
+        expect(chelsea.locator('.crest-loaded img')).to_have_attribute('src', image_url)
+        navigate('prediction')
         page.locator('#fixture').select_option(str(fixture_index))
         expect(page.locator('#squads button[data-absence]')).to_have_count(4)
         page.locator('#add').click()

@@ -40,4 +40,5 @@ flowchart LR
 - `app.py` 提供模型狀態、球隊／快照賽程、驗證與測試兩組結果、量化預測、名單及紀錄。報告獨立載入，模型只在需要時載入，記憶體最多快取兩項賽事。模型換版後依檔案時間戳重新載入。LightGBM 推論限制為一個緒，Docker 使用 CPU 版 XGBoost。
 - `squad_data.py` 驗證具日期與來源的資料，提供 ESPN 深連結、球員出賽與進攻統計、比賽當日的傷停／停賽。傷停可帶入手動 Poisson 情境。球員歷史資料涵蓋不足時，回測及基準模型維持球隊特徵。
 - `static/` 依照 API 回傳的數值呈現比分熱力圖、球隊表現與 Elo、模型比較和紀錄。日期與球隊改動後會清除上次結果與傷停情境，防止錯用不同對戰資訊。
+- `crests.py` 以與模型相同的 `club_key` 對應 Commons、使用者提供與 football-logos.cc 的圖檔。球隊和積分榜 API 傳回本地圖檔 URL，`/api/crest-credits` 保留逐隊來源及使用條件。CI 比對六個模型的球隊清單並驗證所有圖檔。 [隊徽來源 football-logos.cc](https://football-logos.cc/)
 - `records_store.py` 依環境使用 SQLite 或 Neon 相容 PostgreSQL。唯一鍵防止同一個預測重複寫入。自動核對使用最新部署模型內的已結束賽果；另有不可重複覆寫、具來源的人工核對表。雲端寫入需要管理員權杖，SQLite 只在本機模式使用。
