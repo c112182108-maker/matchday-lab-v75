@@ -16,10 +16,16 @@ try:
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.route("**/api/leagues?*",lambda r:r.fulfill(json=[]))
             page.route("**/api/banter/comments",lambda r:r.fulfill(json=[]))
-            for path in ("learn.html","roles.html","team.html","banter.html","banter-admin.html"):
+            for path in ("learn.html","roles.html","team.html","banter.html","banter-admin.html","goat.html"):
                 page.goto(base+"/"+path)
                 assert page.locator("h1").is_visible(),path
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),(width,path)
+                if path=="goat.html":
+                    page.locator("#mute").check()
+                    page.locator("#messi").click()
+                    page.locator("#ronaldo").click()
+                    assert "梅西 1" in page.locator("#personal").inner_text()
+                    assert "C羅 1" in page.locator("#personal").inner_text()
                 if path=="roles.html":
                     page.locator("#q").fill("False Nine")
                     assert page.locator("#out article").count()==1
