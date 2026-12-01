@@ -374,4 +374,15 @@ def records(limit: int = Query(100, ge=1, le=500)):
             'note': f'統計最近 {limit} 筆。按聯賽、日期及主客隊核對，改期可由管理員附來源手動核對。'}
 
 
+@app.get('/api/team-intelligence')
+def team_intelligence(league: str, team: str, limit: int = Query(20, ge=1, le=100)):
+    from team_intelligence import summarize_team
+    artifact = model(league)
+    roster = {club_key(t): t for t in artifact['teams']}
+    canonical = roster.get(club_key(team))
+    if not canonical:
+        raise HTTPException(400, '找不到球隊')
+    return summarize_team(artifact['rows'], canonical, limit)
+
+
 app.mount('/', StaticFiles(directory=ROOT / 'static', html=True), name='site')
