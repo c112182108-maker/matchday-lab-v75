@@ -34,5 +34,21 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(r['recent_5']['matches'],5)
         self.assertEqual(r['recent_10']['matches'],10)
         self.assertEqual(r['overall']['matches'],12)
+    def test_scoreline_metrics_and_chronology(self):
+        r=summarize_team([('2026-01-03','A','B',3,0),('2026-01-01','B','A',0,0),('2026-01-02','A','C',0,1)],'A')
+        o=r['overall']
+        self.assertEqual(o['clean_sheets'],2)
+        self.assertEqual(o['won_to_nil'],1)
+        self.assertEqual(o['lost_to_nil'],1)
+        self.assertEqual(o['goalless_draws'],1)
+        self.assertEqual(o['lost_by_one'],1)
+        self.assertEqual(o['scored_three_plus_rate'],1/3)
+        self.assertEqual(o['data_start'],'2026-01-01')
+        self.assertEqual(o['data_end'],'2026-01-03')
+        self.assertEqual([x['points'] for x in r['rolling']],[1,1,4])
+        self.assertAlmostEqual(r['rolling'][-1]['points_per_game'],o['points_per_game'])
+        self.assertIsNone(r['possession'])
+        self.assertEqual(summarize_team([], 'A')['rolling'],[])
+        self.assertIsNone(summarize_team([], 'A')['overall']['won_to_nil_rate'])
 if __name__=='__main__':
     unittest.main()
