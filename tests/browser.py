@@ -242,6 +242,10 @@ def main():
         actual = sent.value.post_data_json['absences'][0]
         assert (actual['name'], actual['side'], actual['position']) == ('Test Forward', 'away', 'mid'), actual
         expect(page.locator('#results')).to_be_visible()
+        expect(page.locator('#impact-panel')).to_be_visible()
+        expect(page.locator('#impact-players')).to_contain_text('Test Forward')
+        expect(page.locator('#impact-comparison')).to_contain_text('缺席情境')
+        expect(page.locator('#models-heading')).to_contain_text('各模型缺席情境預測')
         page.locator('#clear').click()
         if token:
             page.locator('#record-token').fill(token)
