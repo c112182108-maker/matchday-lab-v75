@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Matchday Lab | V7.7 RC1 · Football Intelligence</title>
-  <link rel="stylesheet" href="/style.css?v=7.7-rc1">
+  <link rel="stylesheet" href="/style.css?v=7.7-score-v2">
   <link rel="manifest" href="/manifest-v77.webmanifest">
   <meta name="theme-color" content="#09131f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="/v77-icon.svg">
   <script defer src="/tactics.js?v=7.7-rc1"></script>
-  <script defer src="/dashboard.js?v=7.7-rc1"></script>
+  <script defer src="/dashboard.js?v=7.7-score-v2"></script>
 </head>
 <body>
   <header><div class="shell masthead"><strong>Matchday Lab</strong><small>V7.7 RC1 · Football Intelligence</small></div></header>
@@ -57,7 +57,7 @@
       <label id="token-label" hidden>管理員權杖（寫入用）<input id="record-token" type="password" autocomplete="off"></label>
       <p id="status" class="notice" role="status">載入模型狀態…</p></section>
         <div id="results" hidden>
-      <section class="score-panel"><h2 id="match"></h2><div id="score" class="score"></div><div id="prob" class="prob"></div><p id="details"></p><div id="top"></div></section>
+      <section class="score-panel"><h2 id="match"></h2><p id="score-outcome" class="score-outcome"></p><div id="score" class="score"></div><p id="score-probability" class="score-probability"></p><div id="prob" class="prob"></div><p id="global-score" class="global-score"></p><p class="score-explanation">主要比分取自機率最高的勝／和／負情境；全局比分為所有比分中機率最高者。兩者可不同，且原始機率、歷史紀錄及回測口徑不變。</p><p id="details"></p><div id="top"></div></section>
       <div class="grid">
         <section><h2>比分熱力圖</h2><p id="heat-coverage"></p><div id="heat" class="scroll"></div></section>
         <section><h2>各模型本場預測</h2><div id="models" class="scroll"></div></section>
