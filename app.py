@@ -23,6 +23,7 @@ from squad_data import Name, Position, load_squads, squad_view
 from wiki_squads import current_roster
 from standings import view as standings_view, standings_input
 from match_context import match_context
+from player_impact import impact_report, adjust_models
 
 app = FastAPI(title='Matchday Lab Research', version=VERSION)
 DB = DATA / 'predictions.sqlite3'
@@ -217,6 +218,7 @@ class Absence(BaseModel):
     position: Position
     importance: float = Field(ge=0, le=.18)
     availability: float = Field(ge=0, le=1, description='absence fraction')
+    impact_mode: Literal['manual', 'auto'] = 'manual'
 
 
 class PredictionRequest(BaseModel):
@@ -228,20 +230,18 @@ class PredictionRequest(BaseModel):
     save: bool = False
 
 
-def apply_absences(baseline, absences):
-    effects = {'home': [0., 0.], 'away': [0., 0.]}
-    seen = set()
-    for player in absences:
-        key = player.side, player.name.casefold()
-        if key in seen:
-            raise HTTPException(400, '缺席球員重複')
-        seen.add(key)
-        weight = player.importance * player.availability
-        effects[player.side][0] += weight * {'attack': 1, 'mid': .65}.get(player.position, 0)
-        effects[player.side][1] += weight * {'def': 1, 'gk': 1, 'mid': .35}.get(player.position, 0)
-    (ha, hd), (aa, ad) = [[min(.45, effect) for effect in side] for side in effects.values()]
-    h, a = baseline['expected_goals']
-    return summarize(matrix([h * math.exp(ad-ha), a * math.exp(hd-aa)]))
+def player_impact_snapshots(league, home, away, match_date, now):
+    # Use only the server's authorized statistical snapshots; no roster web call on prediction.
+    path = Path(os.getenv('MATCHDAY_SQUADS_FILE', DATA / 'squads.json'))
+    try:
+        data = load_squads(path, path.stat().st_mtime_ns)
+    except FileNotFoundError:
+        return {}
+    except (ValueError, OSError):
+        LOG.warning('Player impact statistical snapshot unavailable; using manual fallback')
+        return {}
+    return {side: squad_view(data.get(club_key(team)), league, team, match_date, now)
+            for side, team in [('home',home),('away',away)]}
 
 
 def team_profile(state, team, d, feature_values, home):
@@ -278,16 +278,28 @@ def predict(req: PredictionRequest, authorization: str | None = Header(None)):
     x = features(state, home, away, d)
     if min(x[-2:]) < report['min_history']:
         raise HTTPException(400, f'至少需要雙方各 {report["min_history"]} 場同賽事歷史紀錄')
-    models = {name: summarize(p[0]) for name, p in distributions(artifact['models'], x).items()}
+    native = {name: p[0] for name, p in distributions(artifact['models'], x).items()}
+    baseline_models = {name: summarize(p) for name,p in native.items()}
     chosen = report['selected']
-    baseline = models[chosen]
-    result = apply_absences(baseline, req.absences) if req.absences else baseline
+    baseline = baseline_models[chosen]
+    impact = None
+    models = baseline_models
+    if req.absences:
+        snapshots = (player_impact_snapshots(req.league, home, away, d, now)
+                     if any(p.impact_mode == 'auto' for p in req.absences) else {})
+        try:
+            impact = impact_report(req.absences, snapshots)
+        except ValueError:
+            raise HTTPException(400, '缺席球員重複')
+        models = {name: summarize(p) for name,p in adjust_models(native, impact).items()}
+    result = models[chosen]
     fixture = (d, home, away) in artifact['fixtures']
     output = {
         'league': req.league, 'home': team_profile(state, home, d, x, True),
         'away': team_profile(state, away, d, x, False), 'match_date': d, 'data_end': data_end,
         'model': chosen, 'prediction': result, 'baseline': baseline, 'scenario': bool(req.absences),
-        'models': models, 'report': report, 'saved': False, 'fixture_in_snapshot': fixture,
+        'models': models, 'baseline_models': baseline_models, 'player_impact': impact,
+        'report': report, 'saved': False, 'fixture_in_snapshot': fixture,
         'match_context': match_context(artifact['rows'], home, away, d),
         'warning': ('對戰可在來源快照中查到，開賽時間請以賽事方公告為準。' if fixture else
                     '此日期與對戰為自訂分析。') + ' 賽果可能有延遲。',
