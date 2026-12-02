@@ -239,7 +239,19 @@ def ranked_scores(p):
 def summarize(p):
     flat=p.ravel(); ids=ranked_scores(p);top=[{'score':f'{i//p.shape[1]} : {i%p.shape[1]}','probability':float(flat[i])} for i in ids]
     h,d,a=map(float,outcomes(p))
-    return {'home_win':h,'draw':d,'away_win':a,'top_scores':top,'score':top[0]['score'],'expected_goals':[float((p*GOALS[:,None]).sum()),float((p*GOALS).sum())],'heatmap':p[:6,:6].tolist()}
+    # Keep the legacy score and top-five ranking for historical exact-score evaluation.
+    # Select a display score from the entire distribution, not the truncated heatmap/top five.
+    # Ties use the existing outcome order (home, draw, away) and row-major score order.
+    outcome_index = int(np.argmax([h, d, a]))
+    candidates = np.flatnonzero(OUTCOME_MASKS[outcome_index].ravel())
+    primary_id = int(candidates[np.argmax(flat[candidates])])
+    primary = {'score': f'{primary_id//p.shape[1]} : {primary_id%p.shape[1]}',
+               'probability': float(flat[primary_id])}
+    return {'home_win':h,'draw':d,'away_win':a,'top_scores':top,'score':top[0]['score'],
+            'primary_outcome': ('home_win', 'draw', 'away_win')[outcome_index],
+            'primary_score': primary['score'], 'primary_score_probability': primary['probability'],
+            'global_best_score': top[0]['score'], 'global_best_score_probability': top[0]['probability'],
+            'expected_goals':[float((p*GOALS[:,None]).sum()),float((p*GOALS).sum())],'heatmap':p[:6,:6].tolist()}
 def metrics(P,Y):
     h,a=Y.T
     w=np.where(h>a,0,np.where(h==a,1,2))
