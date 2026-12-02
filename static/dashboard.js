@@ -320,7 +320,7 @@ function renderBacktest() {
   if (!report) return;
   const split = $('split').value;
   $('evaluation-context').textContent = `回測資料截至 ${report.data_end} · 訓練 ${report.train_n} 場 · 驗證 ${report.validation_n} 場（${report.validation_start} 起） · 測試 ${report.test_n} 場（${report.test_start} 起）。以驗證集比分 Log Loss 選模。`;
-  $('backtest').innerHTML = table(['模型', '勝和負', '精確比分', '前五比分', '比分 Log Loss', '勝和負 Log Loss'],
+  $('backtest').innerHTML = table(['模型', '勝和負', '精確比分（全局）', '前五比分', '比分 Log Loss', '勝和負 Log Loss'],
     Object.entries(report[split]).map(([n, m]) => [n, pct(m.outcome), pct(m.exact), pct(m.top5), m.score_log_loss.toFixed(3), m.wdl_log_loss.toFixed(3)]), report.selected);
   const sources = report.sources.map(s => `<li>${s.url ? link(s.url, `${s.season}/${s.season + 1} · ${s.license}`) : esc(s.file)}${s.unscored_past_fixtures ? ` · ${esc(s.unscored_past_fixtures)} 筆過往賽程無比分` : ''}${(s.supplements ?? []).map(x => ` · ${link(x.url, `補齊 ${x.filled} 場`)}`).join('')}</li>`);
   const coverage = Object.entries(report.serving_calendar_coverage ?? report.calendar_coverage).map(([l, end]) => `${esc(l)} 至 ${esc(end)}`).join('、');
@@ -471,19 +471,24 @@ function renderMatchContext(data) {
 function renderPrediction(data) {
   const p = data.prediction;
   $('match').innerHTML = clubMarkup(data.home.name, true) + ' <span class="crest-vs">–</span> ' + clubMarkup(data.away.name, true);
-  $('score').textContent = p.score;
-  $('prob').innerHTML = [['主勝', p.home_win], ['和局', p.draw], ['客勝', p.away_win]]
-    .map(([label, value]) => `<div>${label}<strong>${pct(value)}</strong></div>`).join('');
+  const outcomeLabels = {home_win:'主勝', draw:'和局', away_win:'客勝'};
+  const outcome = p.primary_outcome;
+  $('score').textContent = p.primary_score;
+  $('score-outcome').textContent = '最可能賽果：' + outcomeLabels[outcome] + '（' + pct(p[outcome]) + '）';
+  $('score-probability').textContent = '此單一比分機率 ' + pct(p.primary_score_probability);
+  $('global-score').textContent = '全局最高機率比分：' + p.global_best_score + '（' + pct(p.global_best_score_probability) + '）';
+  $('prob').innerHTML = [['home_win', p.home_win], ['draw', p.draw], ['away_win', p.away_win]]
+    .map(([key, value]) => `<div class="${key === outcome ? 'prob-leading' : ''}">${outcomeLabels[key]}<strong>${pct(value)}</strong>${key === outcome ? '<small>最高賽果機率</small>' : ''}</div>`).join('');
   $('details').textContent = `${data.match_date} · ${data.scenario ? '缺席情境' : data.model} · 預期進球 ${p.expected_goals.map(v => v.toFixed(2)).join(' : ')}。${data.warning}`;
-  $('top').innerHTML = table(['前五比分', '機率'], p.top_scores.map(s => [s.score, pct(s.probability)]));
+  $('top').innerHTML = table(['全局前五比分', '機率'], p.top_scores.map(s => [s.score, pct(s.probability)]));
   const goals = p.heatmap.map((_, i) => i);
   const max = Math.max(...p.heatmap.flat());
   const covered = p.heatmap.flat().reduce((total, p) => total + p, 0);
   $('heat-coverage').textContent = `主客各 0–5 球，涵蓋 ${pct(covered)} 的比分機率。`;
   $('heat').innerHTML = `<table class="heat"><thead><tr><th scope="col">主＼客</th>${goals.map(n => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${p.heatmap.map((row, i) =>
     `<tr><th scope="row">${i}</th>${row.map(v => `<td style="background:rgba(23,98,71,${.40 * v / max})">${pct(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  $('models').innerHTML = table(['模型', '比分', '主勝', '和局', '客勝'],
-    Object.entries(data.models).map(([name, m]) => [name, m.score, pct(m.home_win), pct(m.draw), pct(m.away_win)]), data.model);
+  $('models').innerHTML = table(['模型', '最可能賽果', '情境比分', '比分機率', '全局最高比分', '主勝', '和局', '客勝'],
+    Object.entries(data.models).map(([name, m]) => [name, outcomeLabels[m.primary_outcome], m.primary_score, pct(m.primary_score_probability), m.global_best_score + ' (' + pct(m.global_best_score_probability) + ')', pct(m.home_win), pct(m.draw), pct(m.away_win)]), data.model);
   $('recent').innerHTML = [data.home, data.away].map((team, i) => `<div class="scroll">
     <h3>${esc(team.name)}</h3><p>Elo ${esc(team.elo)} · 近十場修正場均積分 ${esc(team.points_per_game)}</p>
     <p>${i ? '客場' : '主場'}修正場均進／失球 ${esc(team.venue_goals_for)}／${esc(team.venue_goals_against)}<br>
@@ -523,8 +528,8 @@ async function loadRecords() {
   try {
     const data = await api('/api/records');
     if (requestId !== recordGeneration) return;
-    $('record-stats').textContent = `已核對 ${data.settled} 筆｜勝和負 ${pct(data.outcome)}｜精確比分 ${pct(data.exact)}｜前五 ${pct(data.top5)}。${data.note}`;
-    $('records').innerHTML = data.records.length ? table(['紀錄', '預測日期', '實際日期', '主隊', '客隊', '模型', '預測', '實際', '狀態'],
+    $('record-stats').textContent = `已核對 ${data.settled} 筆｜勝和負 ${pct(data.outcome)}｜精確比分（全局） ${pct(data.exact)}｜前五 ${pct(data.top5)}。${data.note}`;
+    $('records').innerHTML = data.records.length ? table(['紀錄', '預測日期', '實際日期', '主隊', '客隊', '模型', '全局最高比分', '實際', '狀態'],
       data.records.map(r => [r.id, r.match_date, r.played_on, r.home, r.away, r.model, r.score, r.actual, r.status])) : '<p>尚無預測紀錄。</p>';
     const audited = data.records.filter(r => r.source_url);
     if (audited.length) $('records').insertAdjacentHTML('beforeend', `<p>人工核對來源 ${audited.map(r => link(r.source_url, `#${r.id}`)).join(' · ')}</p>`);
