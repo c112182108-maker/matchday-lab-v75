@@ -363,7 +363,7 @@ function addAbsence(prefill = {}) {
     <label>球員姓名<select class="name" aria-label="球員姓名"></select><small class="roster-note"></small></label>
     <label class="manual-label" hidden>其他球員姓名<input class="manual-name" maxlength="100"></label>
     <label>位置（可自行調整）<select class="position">${Object.entries(positionLabels).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
-    <label>情境權重<select class="importance"><option value=".18">核心主力</option><option value=".10">固定先發</option><option value=".05" selected>輪換</option><option value=".02">替補</option></select></label>
+    <label>影響力估計<select class="impact-mode"><option value="auto">自動（有資料時）</option><option value="manual">手動</option></select></label><label>手動／缺資料備用權重<select class="importance"><option value=".18">核心主力</option><option value=".10">固定先發</option><option value=".05" selected>輪換</option><option value=".02">替補</option></select></label>
     <label>缺席狀態<select class="availability"><option value="1">缺席</option><option value=".5">存疑</option></select></label>
     <button class="secondary" type="button">移除</button>`;
   if (prefill.name && [...$('absences').children].some(r => absenceName(r).toLowerCase() === prefill.name.toLowerCase() && r.querySelector('.side').value === (prefill.side ?? 'home'))) return;
@@ -489,6 +489,25 @@ function renderPrediction(data) {
     `<tr><th scope="row">${i}</th>${row.map(v => `<td style="background:rgba(23,98,71,${.40 * v / max})">${pct(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   $('models').innerHTML = table(['模型', '最可能賽果', '情境比分', '比分機率', '全局最高比分', '主勝', '和局', '客勝'],
     Object.entries(data.models).map(([name, m]) => [name, outcomeLabels[m.primary_outcome], m.primary_score, pct(m.primary_score_probability), m.global_best_score + ' (' + pct(m.global_best_score_probability) + ')', pct(m.home_win), pct(m.draw), pct(m.away_win)]), data.model);
+  $('impact-panel').hidden = !data.player_impact;
+  if (data.player_impact) {
+    const impact = data.player_impact;
+    const b = data.baseline, signed = v => (v >= 0 ? '+' : '') + (v*100).toFixed(1) + ' pp';
+    $('impact-comparison').innerHTML = table(['指標','基準','缺席情境','差異'], [
+      ...[['主勝','home_win'],['和局','draw'],['客勝','away_win']].map(([label,k])=>[label,pct(b[k]),pct(p[k]),signed(p[k]-b[k])]),
+      ['主隊預期進球',b.expected_goals[0].toFixed(2),p.expected_goals[0].toFixed(2),(p.expected_goals[0]-b.expected_goals[0]).toFixed(2)],
+      ['客隊預期進球',b.expected_goals[1].toFixed(2),p.expected_goals[1].toFixed(2),(p.expected_goals[1]-b.expected_goals[1]).toFixed(2)]
+    ]);
+    const modes={manual:'手動／備用',minutes_proxy:'出場時間代理',attack_proxy:'時間＋進球助攻代理'};
+    const reasons={manual_selected:'手動指定',no_fresh_scoped_statistics:'無近期同範圍統計',player_or_position_not_verified:'球員或位置不符',insufficient_minutes:'出場不足270分鐘',no_available_position_peers:'缺少可比較隊友',minutes_only_not_skill:'出場時間，不代表防守能力',minutes_and_shrunk_goal_contributions:'同位置隊友與樣本收縮'};
+    $('impact-players').innerHTML=table(['球員','估計方式','依據／限制','權重','攻擊懲罰','防守懲罰','樣本'],impact.players.map(r=>[
+      (r.side==='home'?'主隊：':'客隊：')+r.name,modes[r.mode],reasons[r.reason],r.weight.toFixed(3),r.attack_penalty.toFixed(3),r.defence_penalty.toFixed(3),
+      r.source ? r.source.provider+' · '+r.source.as_of+' · '+r.source.stats_scope+' · '+r.minutes+' 分鐘 · '+r.peer_count+' 位隊友' : 'N/A'
+    ]));
+    $('impact-note').textContent=impact.note+'；每隊攻守懲罰各上限 '+impact.cap+'。原始 Elo、基準模型與回測不變。';
+    $('impact-sources').innerHTML=impact.players.filter(r=>r.source?.source_url).map(r=>'<p>'+esc(r.name)+'：'+link(r.source.source_url,r.source.provider+' '+r.source.as_of)+'</p>').join('');
+  }
+  $('models-heading').textContent=data.scenario?'各模型缺席情境預測':'各模型本場預測';
   $('recent').innerHTML = [data.home, data.away].map((team, i) => `<div class="scroll">
     <h3>${esc(team.name)}</h3><p>Elo ${esc(team.elo)} · 近十場修正場均積分 ${esc(team.points_per_game)}</p>
     <p>${i ? '客場' : '主場'}修正場均進／失球 ${esc(team.venue_goals_for)}／${esc(team.venue_goals_against)}<br>
@@ -507,6 +526,7 @@ async function predict(save) {
       name: absenceName(row), side: row.querySelector('.side').value,
       position: row.querySelector('.position').value, importance: Number(row.querySelector('.importance').value),
       availability: Number(row.querySelector('.availability').value),
+      impact_mode: row.querySelector('.impact-mode').value,
     }));
     const data = await api('/api/predict', {...selection(), absences, save}, save ? $('record-token').value.trim() : '');
     if (data.saved) loadRecords();
