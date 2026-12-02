@@ -168,6 +168,18 @@ def main():
         expect(page.locator('#squads h3 .club-crest')).to_have_count(2)
         expect(page.locator('#heat td')).to_have_count(36)
         expect(page.locator('#models tbody tr')).to_have_count(6)
+        expect(page.locator('#score-outcome')).to_contain_text('最可能賽果')
+        expect(page.locator('#global-score')).to_contain_text('全局最高機率比分')
+        expect(page.locator('#score-probability')).to_contain_text('此單一比分機率')
+        expect(page.locator('#prob .prob-leading')).to_have_count(1)
+        labels=['主勝','和局','客勝']
+        h,a=map(int,page.locator('#score').inner_text().split(':'))
+        assert labels[0 if h>a else 1 if h==a else 2] in page.locator('#score-outcome').inner_text()
+        for row in page.locator('#models tbody tr').all():
+            cells=row.locator('td').all_text_contents()
+            h,a=map(int,cells[2].split(':'))
+            assert cells[1]==labels[0 if h>a else 1 if h==a else 2], cells
+        expect(page.locator('#top')).to_contain_text('全局前五比分')
         expect(page.locator('#recent svg')).to_have_count(2)
         expect(page.locator('#match-context')).to_be_visible()
         expect(page.locator('#season-stats')).to_contain_text('近期對手平均 Elo')
