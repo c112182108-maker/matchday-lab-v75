@@ -249,6 +249,49 @@ class RealDataSmoke(unittest.TestCase):
             elo_params, _ = artifact['models']['Elo']
             np.testing.assert_allclose(research.outcomes(result['Elo']), research.softmax(research.elo_logits(elo_params, x[None]), axis=1))
 
+    def test_player_impact_model(self):
+        from player_impact import impact_report, adjust_models
+        def absence(name='A',side='home',position='attack',importance=.18,availability=1,impact_mode='auto'):
+            return app.Absence(name=name,side=side,position=position,importance=importance,availability=availability,impact_mode=impact_mode)
+        snapshot={'snapshot':{'provider':'club','stats_scope':'synthetic test season','as_of':'2026-11-30','stale':False},
+                  'players':[{'name':'A','position':'attack','minutes':900,'goals':10,'assists':3},
+                             {'name':'B','position':'attack','minutes':450,'goals':1,'assists':1},
+                             {'name':'C','position':'attack','minutes':300,'goals':0,'assists':0}]}
+        report=impact_report([absence()],{'home':snapshot})
+        row=report['players'][0]
+        self.assertEqual(row['mode'],'attack_proxy')
+        self.assertGreater(row['weight'],.1)
+        self.assertLessEqual(row['weight'],.18)
+        self.assertEqual(row['peer_count'],2)
+        self.assertFalse(report['calibrated'])
+        fallback=impact_report([absence()],{})
+        self.assertEqual(fallback['players'][0]['mode'],'manual')
+        self.assertEqual(fallback['players'][0]['weight'],.18)
+        stale={**snapshot,'snapshot':{**snapshot['snapshot'],'stale':True}}
+        self.assertEqual(impact_report([absence()],{'home':stale})['players'][0]['reason'],'no_fresh_scoped_statistics')
+        self.assertEqual(impact_report([absence(position='def')],{'home':snapshot})['players'][0]['reason'],'player_or_position_not_verified')
+        other=impact_report([absence(),absence('B')],{'home':snapshot})
+        self.assertEqual(other['players'][0]['peer_count'],1)
+        with self.assertRaises(ValueError):
+            impact_report([absence(availability=0),absence()],{})
+        cap=impact_report([absence(str(i),impact_mode='manual') for i in range(10)],{})
+        self.assertAlmostEqual(cap['effects']['home']['attack'],.45)
+        original=research.matrix([1.26,1.71])
+        native={'Poisson':original,'Dixon-Coles':research.matrix([1.26,1.71],-.1)}
+        native['Ensemble']=np.mean(list(native.values()),axis=0)
+        copies={k:v.copy() for k,v in native.items()}
+        adjusted=adjust_models(native,fallback)
+        for name,p in adjusted.items():
+            self.assertAlmostEqual(p.sum(),1)
+            self.assertGreaterEqual(p.min(),0)
+            self.assertLess(research.summarize(p)['expected_goals'][0],research.summarize(native[name])['expected_goals'][0])
+            np.testing.assert_array_equal(native[name],copies[name])
+        self.assertFalse(np.allclose(adjusted['Poisson'],adjusted['Dixon-Coles']))
+        np.testing.assert_allclose(adjusted['Ensemble'],(adjusted['Poisson']+adjusted['Dixon-Coles'])/2)
+        zero=impact_report([absence(availability=0)],{})
+        for k,p in adjust_models(native,zero).items():
+            np.testing.assert_array_equal(p,native[k])
+
     def test_outcome_consistent_score_display(self):
         # User-reported case: the most probable exact score is a draw,
         # even though the sum of away-win scores is greatest.
@@ -328,6 +371,18 @@ class RealDataSmoke(unittest.TestCase):
                 scenario_payload = {**payload, 'save': False, 'absences': [absence]}
                 scenario = request('POST', '/api/predict', json=scenario_payload).json()
                 self.assertTrue(scenario['scenario'])
+                self.assertEqual(scenario['baseline_models'],result['models'])
+                self.assertEqual(scenario['home']['elo'],result['home']['elo'])
+                self.assertEqual(scenario['away']['elo'],result['away']['elo'])
+                self.assertEqual(set(scenario['models']),MODELS)
+                self.assertEqual(scenario['player_impact']['players'][0]['mode'],'manual')
+                for name in MODELS:
+                    self.assertLess(scenario['models'][name]['expected_goals'][0],result['models'][name]['expected_goals'][0])
+                zero=request('POST','/api/predict',json={**scenario_payload,'absences':[{**absence,'availability':0}]}).json()
+                self.assertEqual(zero['models'],result['models'])
+                with patch('app.player_impact_snapshots',return_value={}):
+                    automatic=request('POST','/api/predict',json={**scenario_payload,'absences':[{**absence,'impact_mode':'auto'}]}).json()
+                self.assertEqual(automatic['player_impact']['players'][0]['reason'],'no_fresh_scoped_statistics')
                 sp=scenario['prediction']
                 h,a=map(int,sp['primary_score'].split(':'))
                 self.assertEqual(sp['primary_outcome'],'home_win' if h>a else 'draw' if h==a else 'away_win')
