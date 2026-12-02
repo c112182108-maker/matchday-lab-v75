@@ -249,6 +249,47 @@ class RealDataSmoke(unittest.TestCase):
             elo_params, _ = artifact['models']['Elo']
             np.testing.assert_allclose(research.outcomes(result['Elo']), research.softmax(research.elo_logits(elo_params, x[None]), axis=1))
 
+    def test_outcome_consistent_score_display(self):
+        # User-reported case: the most probable exact score is a draw,
+        # even though the sum of away-win scores is greatest.
+        p = np.zeros((len(research.GOALS), len(research.GOALS)))
+        for (h, a), prob in {
+            (1,1):.110,(1,2):.096,(0,1):.090,(0,2):.075,(2,1):.066,
+            (2,3):.080,(1,3):.080,(0,3):.063,
+            (0,0):.065,(2,2):.060,
+            (1,0):.080,(2,0):.070,(3,1):.065
+        }.items():
+            p[h,a] = prob
+        p /= p.sum()
+        before = p.copy()
+        s = research.summarize(p)
+        self.assertEqual(s['primary_outcome'], 'away_win')
+        self.assertEqual(s['primary_score'], '1 : 2')
+        self.assertEqual(s['global_best_score'], '1 : 1')
+        self.assertEqual(s['score'], '1 : 1')
+        self.assertAlmostEqual(s['primary_score_probability'], p[1,2])
+        self.assertAlmostEqual(s['global_best_score_probability'], p[1,1])
+        np.testing.assert_array_equal(p, before)
+        np.testing.assert_allclose([s['home_win'],s['draw'],s['away_win']],research.outcomes(p))
+        # Highest score in the leading outcome can be outside the displayed 0–5 grid and top five.
+        p[:] = 0
+        for h,a in [(0,0),(1,1),(2,2),(3,3),(4,4)]:
+            p[h,a] = .08
+        for h,a in [(6,7),(6,8),(7,8),(7,9),(8,9),(8,10),(9,10),(9,11)]:
+            p[h,a] = .075
+        s=research.summarize(p)
+        self.assertEqual(s['primary_outcome'],'away_win')
+        self.assertEqual(s['primary_score'],'6 : 7')
+        self.assertNotIn(s['primary_score'],[v['score'] for v in s['top_scores']])
+        # Deterministic ties follow home, draw, away then row-major score order.
+        p[:] = 0
+        p[1,0]=p[0,0]=p[0,1]=1/3
+        self.assertEqual(research.summarize(p)['primary_outcome'],'home_win')
+        for h,a,key in [(2,0,'home_win'),(0,0,'draw'),(0,2,'away_win')]:
+            p[:]=0
+            p[h,a]=1
+            self.assertEqual(research.summarize(p)['primary_outcome'],key)
+
     def test_prediction_scenarios_and_settlement(self):
         good = Path(app.MODELS)
         when = datetime(2026, 8, 20, 10, tzinfo=timezone.utc)
@@ -270,6 +311,14 @@ class RealDataSmoke(unittest.TestCase):
                 result = response.json()
                 self.assertTrue(result['saved'] and result['fixture_in_snapshot'])
                 self.assertEqual(set(result['models']), MODELS)
+                for summary in [*result['models'].values(), result['prediction'], result['baseline']]:
+                    h,a=map(int,summary['primary_score'].split(':'))
+                    key='home_win' if h>a else 'draw' if h==a else 'away_win'
+                    self.assertEqual(summary['primary_outcome'],key)
+                    self.assertEqual(summary[key],max(summary[k] for k in ('home_win','draw','away_win')))
+                    self.assertEqual(summary['global_best_score'],summary['top_scores'][0]['score'])
+                    self.assertEqual(summary['score'],summary['global_best_score'])
+                    self.assertLessEqual(summary['primary_score_probability'],summary['global_best_score_probability'])
                 self.assertEqual(request('POST', '/api/predict', json=payload, headers=headers).status_code, 409)
                 with patch.object(app, 'current_roster', return_value=None):
                     squad = request('GET', '/api/squads', params={k: v for k, v in payload.items() if k != 'save'}).json()
@@ -279,6 +328,10 @@ class RealDataSmoke(unittest.TestCase):
                 scenario_payload = {**payload, 'save': False, 'absences': [absence]}
                 scenario = request('POST', '/api/predict', json=scenario_payload).json()
                 self.assertTrue(scenario['scenario'])
+                sp=scenario['prediction']
+                h,a=map(int,sp['primary_score'].split(':'))
+                self.assertEqual(sp['primary_outcome'],'home_win' if h>a else 'draw' if h==a else 'away_win')
+                self.assertEqual(sp[sp['primary_outcome']],max(sp[k] for k in ('home_win','draw','away_win')))
                 self.assertLess(scenario['prediction']['expected_goals'][0], scenario['baseline']['expected_goals'][0])
                 self.assertEqual(request('POST', '/api/predict', json={**scenario_payload, 'save': True}, headers=headers).status_code, 400)
                 self.assertEqual(request('POST', '/api/predict', json={**scenario_payload, 'absences': [absence, absence]}).status_code, 400)
