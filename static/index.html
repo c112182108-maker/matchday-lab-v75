@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="/v77-icon.svg">
   <script defer src="/tactics.js?v=7.7-rc1"></script>
-  <script defer src="/dashboard.js?v=7.7-score-v2"></script>
+  <script defer src="/dashboard.js?v=7.7-impact-v1"></script>
 </head>
 <body>
   <header><div class="shell masthead"><strong>Matchday Lab</strong><small>V7.7 RC1 · Football Intelligence</small></div></header>
@@ -45,7 +45,7 @@
       <p>選擇對戰後自動查閱雙方名單；點選球員可加入缺席情境。名單不等於本場先發，傷停仍需核對。</p>
       <div id="squads" class="grid" aria-live="polite"></div>
       <h3>缺席球員（直接下拉選擇）</h3>
-      <p>按新增缺席球員，選擇主隊或客隊，再從球員姓名下拉選單選擇；位置預設自動填入，也可依實際出賽位置自行修改。球員姓名不受位置限制。調整權重後以獨立 Poisson 情境估計，基準模型和回測維持原值。</p>
+      <p>按新增缺席球員，選擇主隊或客隊，再從球員姓名下拉選單選擇；位置預設自動填入，也可依實際出賽位置自行修改。球員姓名不受位置限制。Player Impact Model（實驗版）：有近期同範圍出場統計時使用資料代理估計，否則使用手動備用權重。六模型保留原生比分分布再修正；基準 Elo、歷史紀錄與回測不變。</p>
       <div id="absences"></div>
       <div class="actions"><button id="add" class="secondary">新增缺席球員</button><button id="clear" class="secondary">清除缺席設定</button></div>
     </section>
@@ -60,9 +60,9 @@
       <section class="score-panel"><h2 id="match"></h2><p id="score-outcome" class="score-outcome"></p><div id="score" class="score"></div><p id="score-probability" class="score-probability"></p><div id="prob" class="prob"></div><p id="global-score" class="global-score"></p><p class="score-explanation">主要比分取自機率最高的勝／和／負情境；全局比分為所有比分中機率最高者。兩者可不同，且原始機率、歷史紀錄及回測口徑不變。</p><p id="details"></p><div id="top"></div></section>
       <div class="grid">
         <section><h2>比分熱力圖</h2><p id="heat-coverage"></p><div id="heat" class="scroll"></div></section>
-        <section><h2>各模型本場預測</h2><div id="models" class="scroll"></div></section>
+        <section><h2 id="models-heading">各模型本場預測</h2><div id="models" class="scroll"></div></section>
       </div>
-      <section><h2>球隊表現與 Elo</h2><div id="recent" class="grid"></div></section>
+      <section id="impact-panel" hidden><h2>Player Impact Model · 傷停影響分析</h2><p id="impact-note"></p><div id="impact-comparison" class="scroll"></div><h3>逐位球員影響與資料依據</h3><div id="impact-players" class="scroll"></div><div id="impact-sources"></div></section><section><h2>球隊表現與 Elo</h2><div id="recent" class="grid"></div></section>
       <section id="match-context"><h2>歷史交手與對手強度</h2><p id="context-scope"></p><div id="h2h" class="scroll"></div><div id="season-stats" class="scroll"></div><details><summary>近期對手賽前 Elo 明細</summary><div id="opponent-elo" class="grid"></div></details></section>
     </div>
       </div>
