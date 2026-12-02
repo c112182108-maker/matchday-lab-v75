@@ -1,5 +1,4 @@
 """V7.7 experimental player impact model. Not fitted to historical lineup outcomes."""
-import math
 from statistics import median
 import numpy as np
 
@@ -67,10 +66,12 @@ def estimate(player, squad, absent_names):
 
 def impact_report(absences, squads):
     absent = {'home': set(), 'away': set()}
+    seen = set()
     for p in absences:
         key = p.name.casefold()
-        if key in absent[p.side]:
+        if (p.side, key) in seen:
             raise ValueError('duplicate absence')
+        seen.add((p.side, key))
         # A zero-absence entry is not unavailable for peer estimation.
         if p.availability > 0:
             absent[p.side].add(key)
