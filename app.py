@@ -354,7 +354,7 @@ def records(limit: int = Query(100, ge=1, le=500)):
     with open_store(DB) as store:
         rows = [dict(row) for row in store.execute('''SELECT p.*, v.played_on, v.home_goals, v.away_goals, v.source_url
                                                       FROM predictions p LEFT JOIN verified_results v ON p.id=v.prediction_id
-                                                      ORDER BY p.id DESC LIMIT ?''', (limit,))]
+                                                      ORDER BY p.id DESC''')]
     by_league = {}
     settled = outcome = exact = top5 = 0
     for r in rows:
@@ -389,9 +389,11 @@ def records(limit: int = Query(100, ge=1, le=500)):
             exact += r['exact_correct']
             top5 += r['actual'] in [s['score'] for s in p['top_scores']]
             outcome += r['outcome_correct']
-    return {'records': rows, 'settled': settled, 'exact': exact/settled if settled else None,
+    return {'records': rows[:limit], 'total': len(rows), 'settled': settled,
+            'success': outcome, 'failure': settled - outcome, 'pending': len(rows) - settled,
+            'exact': exact/settled if settled else None,
             'top5': top5/settled if settled else None, 'outcome': outcome/settled if settled else None,
-            'note': f'統計最近 {limit} 筆。按聯賽、日期及主客隊核對，改期可由管理員附來源手動核對。'}
+            'note': f'計數器涵蓋全部已保存的基準預測，表格顯示最近 {limit} 筆。未核對不算失敗；賽果依模型資料快照或人工核對。'}
 
 
 @app.get('/api/elo-audit')
