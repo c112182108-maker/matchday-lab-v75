@@ -188,3 +188,10 @@ svg.chart { width: 100%; height: auto; display: block; }
 }
 
 .score-outcome{text-align:center;font-weight:700;color:var(--green);margin:12px 0 0}.score-probability{text-align:center;margin:0 0 12px}.prob>div.prob-leading{background:#e3f1e7;box-shadow:inset 0 0 0 1px #83ad94;border-radius:6px;color:#155d3d}.prob-leading small{display:block;font-size:11px}.global-score{margin:14px 0 4px;font-weight:700;color:var(--ink)}.score-explanation{font-size:12px;line-height:1.6}
+
+/* Prospective forecast ledger */
+.record-counter {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0;}
+.record-counter>div {border:1px solid currentColor;border-radius:12px;padding:12px;min-width:0;display:grid;gap:5px;}
+.record-counter span {font-size:.85rem;}
+.record-counter strong {font-size:clamp(1.4rem,4vw,2rem);font-variant-numeric:tabular-nums;}
+@media(max-width:600px){.record-counter {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}}
