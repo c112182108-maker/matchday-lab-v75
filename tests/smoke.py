@@ -32,6 +32,20 @@ def request(method, path, **kwargs):
 
 
 class RealDataSmoke(unittest.TestCase):
+    def test_v77_preview_status_and_security_headers(self):
+        env={k:'' for k in ('BANTER_DATABASE_URL','BANTER_ADMIN_TOKEN','BANTER_RATE_SECRET','GOAT_RATE_SECRET','BANTER_SUBMISSIONS_ENABLED','GOAT_CLICKS_ENABLED')}
+        with patch.dict(os.environ,env):
+            r=request('GET','/api/preview-status').raise_for_status()
+            self.assertEqual(r.json()['edition'],'7.7-rc1')
+            self.assertFalse(r.json()['community_configured'])
+            self.assertFalse(r.json()['global_goat_configured'])
+            self.assertEqual(r.headers['cache-control'],'no-store')
+            self.assertEqual(r.headers['x-content-type-options'],'nosniff')
+            self.assertEqual(request('POST','/api/banter/comments',json={'body':'preview test'}).status_code,503)
+            self.assertEqual(request('GET','/api/banter/admin/comments').status_code,403)
+        self.assertEqual(request('GET','/api/health').json()['edition'],'7.7-rc1')
+        self.assertEqual(request('GET','/preview.html').status_code,200)
+
     def test_restored_v55_context_real_matches(self):
         from match_context import match_context
         for league in research.LEAGUES:
@@ -235,6 +249,118 @@ class RealDataSmoke(unittest.TestCase):
             elo_params, _ = artifact['models']['Elo']
             np.testing.assert_allclose(research.outcomes(result['Elo']), research.softmax(research.elo_logits(elo_params, x[None]), axis=1))
 
+    def test_future_fixture_filter(self):
+        from datetime import timedelta
+        now = date(2026, 12, 3)
+        previous, tomorrow, later = now-timedelta(days=1), now+timedelta(days=1), now+timedelta(days=2)
+        artifact = {'report': {'serving_data_end': previous.isoformat()},
+                    'rows': [(later,'C','D',2,0)],
+                    'fixtures': [(previous,'A','B'),(now,'A','B'),(tomorrow,'A','B'),
+                                 (later,'C','D'),(now+timedelta(days=91),'A','B')]}
+        self.assertEqual(app.future_fixtures(artifact, now), [(tomorrow,'A','B')])
+
+    def test_elo_snapshot_audit(self):
+        for league in research.LEAGUES:
+            response = request('GET', '/api/elo-audit', params={'league': league, 'limit': 3})
+            self.assertEqual(response.status_code, 200)
+            data = response.json()
+            self.assertEqual(data['scope'], 'serving_snapshot_only')
+            self.assertTrue(data['elo_replay_matches'], data['elo_mismatched_teams'])
+            self.assertEqual(data['duplicate_match_keys'], 0)
+            self.assertEqual(len(data['events']), 3)
+            self.assertEqual(data['events'][0]['match_date'], data['serving_data_end'])
+            for event in data['events']:
+                self.assertTrue(event['included_in_serving_snapshot'])
+                expected = 1 / (1 + 10 ** ((event['away_before'] - event['home_before'] - 55) / 400))
+                hg, ag = event['home_goals'], event['away_goals']
+                actual = 1 if hg > ag else .5 if hg == ag else 0
+                self.assertAlmostEqual(event['home_delta'], 20 * (actual - expected), places=8)
+                self.assertAlmostEqual(event['away_delta'], -event['home_delta'], places=8)
+
+    def test_player_impact_model(self):
+        from player_impact import impact_report, adjust_models
+        def absence(name='A',side='home',position='attack',importance=.18,availability=1,impact_mode='auto'):
+            return app.Absence(name=name,side=side,position=position,importance=importance,availability=availability,impact_mode=impact_mode)
+        snapshot={'snapshot':{'provider':'club','stats_scope':'synthetic test season','as_of':'2026-11-30','stale':False},
+                  'players':[{'name':'A','position':'attack','minutes':900,'goals':10,'assists':3},
+                             {'name':'B','position':'attack','minutes':450,'goals':1,'assists':1},
+                             {'name':'C','position':'attack','minutes':300,'goals':0,'assists':0}]}
+        report=impact_report([absence()],{'home':snapshot})
+        row=report['players'][0]
+        self.assertEqual(row['mode'],'attack_proxy')
+        self.assertGreater(row['weight'],.1)
+        self.assertLessEqual(row['weight'],.18)
+        self.assertEqual(row['peer_count'],2)
+        self.assertFalse(report['calibrated'])
+        fallback=impact_report([absence()],{})
+        self.assertEqual(fallback['players'][0]['mode'],'manual')
+        self.assertEqual(fallback['players'][0]['weight'],.18)
+        stale={**snapshot,'snapshot':{**snapshot['snapshot'],'stale':True}}
+        self.assertEqual(impact_report([absence()],{'home':stale})['players'][0]['reason'],'no_fresh_scoped_statistics')
+        self.assertEqual(impact_report([absence(position='def')],{'home':snapshot})['players'][0]['reason'],'player_or_position_not_verified')
+        other=impact_report([absence(),absence('B')],{'home':snapshot})
+        self.assertEqual(other['players'][0]['peer_count'],1)
+        with self.assertRaises(ValueError):
+            impact_report([absence(availability=0),absence()],{})
+        cap=impact_report([absence(str(i),impact_mode='manual') for i in range(10)],{})
+        self.assertAlmostEqual(cap['effects']['home']['attack'],.45)
+        original=research.matrix([1.26,1.71])
+        native={'Poisson':original,'Dixon-Coles':research.matrix([1.26,1.71],-.1)}
+        native['Ensemble']=np.mean(list(native.values()),axis=0)
+        copies={k:v.copy() for k,v in native.items()}
+        adjusted=adjust_models(native,fallback)
+        for name,p in adjusted.items():
+            self.assertAlmostEqual(p.sum(),1)
+            self.assertGreaterEqual(p.min(),0)
+            self.assertLess(research.summarize(p)['expected_goals'][0],research.summarize(native[name])['expected_goals'][0])
+            np.testing.assert_array_equal(native[name],copies[name])
+        self.assertFalse(np.allclose(adjusted['Poisson'],adjusted['Dixon-Coles']))
+        np.testing.assert_allclose(adjusted['Ensemble'],(adjusted['Poisson']+adjusted['Dixon-Coles'])/2)
+        zero=impact_report([absence(availability=0)],{})
+        for k,p in adjust_models(native,zero).items():
+            np.testing.assert_array_equal(p,native[k])
+
+    def test_outcome_consistent_score_display(self):
+        # User-reported case: the most probable exact score is a draw,
+        # even though the sum of away-win scores is greatest.
+        p = np.zeros((len(research.GOALS), len(research.GOALS)))
+        for (h, a), prob in {
+            (1,1):.110,(1,2):.096,(0,1):.090,(0,2):.075,(2,1):.066,
+            (2,3):.080,(1,3):.080,(0,3):.063,
+            (0,0):.065,(2,2):.060,
+            (1,0):.080,(2,0):.070,(3,1):.065
+        }.items():
+            p[h,a] = prob
+        p /= p.sum()
+        before = p.copy()
+        s = research.summarize(p)
+        self.assertEqual(s['primary_outcome'], 'away_win')
+        self.assertEqual(s['primary_score'], '1 : 2')
+        self.assertEqual(s['global_best_score'], '1 : 1')
+        self.assertEqual(s['score'], '1 : 1')
+        self.assertAlmostEqual(s['primary_score_probability'], p[1,2])
+        self.assertAlmostEqual(s['global_best_score_probability'], p[1,1])
+        np.testing.assert_array_equal(p, before)
+        np.testing.assert_allclose([s['home_win'],s['draw'],s['away_win']],research.outcomes(p))
+        # Highest score in the leading outcome can be outside the displayed 0–5 grid and top five.
+        p[:] = 0
+        for h,a in [(0,0),(1,1),(2,2),(3,3),(4,4)]:
+            p[h,a] = .08
+        for h,a in [(6,7),(6,8),(7,8),(7,9),(8,9),(8,10),(9,10),(9,11)]:
+            p[h,a] = .075
+        s=research.summarize(p)
+        self.assertEqual(s['primary_outcome'],'away_win')
+        self.assertEqual(s['primary_score'],'6 : 7')
+        self.assertNotIn(s['primary_score'],[v['score'] for v in s['top_scores']])
+        # Deterministic ties follow home, draw, away then row-major score order.
+        p[:] = 0
+        p[1,0]=p[0,0]=p[0,1]=1/3
+        self.assertEqual(research.summarize(p)['primary_outcome'],'home_win')
+        for h,a,key in [(2,0,'home_win'),(0,0,'draw'),(0,2,'away_win')]:
+            p[:]=0
+            p[h,a]=1
+            self.assertEqual(research.summarize(p)['primary_outcome'],key)
+
     def test_prediction_scenarios_and_settlement(self):
         good = Path(app.MODELS)
         when = datetime(2026, 8, 20, 10, tzinfo=timezone.utc)
@@ -251,11 +377,23 @@ class RealDataSmoke(unittest.TestCase):
                 app.cached_report.cache_clear()
                 self.assertEqual(request('GET', '/api/teams?league=UCL').status_code, 503)
                 self.assertEqual(request('POST', '/api/predict', json=payload).status_code, 401)
+                for day in ('2026-08-19', '2026-08-20', '2026-08-21'):
+                    bad = {**payload, 'match_date': day, 'save': False}
+                    self.assertEqual(request('POST', '/api/predict', json=bad).status_code, 400)
+                self.assertEqual(request('POST', '/api/predict', json={**payload, 'home': payload['away'], 'away': payload['home'], 'save': False}).status_code, 400)
                 response = request('POST', '/api/predict', json=payload, headers=headers)
                 self.assertEqual(response.status_code, 200, response.text)
                 result = response.json()
                 self.assertTrue(result['saved'] and result['fixture_in_snapshot'])
                 self.assertEqual(set(result['models']), MODELS)
+                for summary in [*result['models'].values(), result['prediction'], result['baseline']]:
+                    h,a=map(int,summary['primary_score'].split(':'))
+                    key='home_win' if h>a else 'draw' if h==a else 'away_win'
+                    self.assertEqual(summary['primary_outcome'],key)
+                    self.assertEqual(summary[key],max(summary[k] for k in ('home_win','draw','away_win')))
+                    self.assertEqual(summary['global_best_score'],summary['top_scores'][0]['score'])
+                    self.assertEqual(summary['score'],summary['global_best_score'])
+                    self.assertLessEqual(summary['primary_score_probability'],summary['global_best_score_probability'])
                 self.assertEqual(request('POST', '/api/predict', json=payload, headers=headers).status_code, 409)
                 with patch.object(app, 'current_roster', return_value=None):
                     squad = request('GET', '/api/squads', params={k: v for k, v in payload.items() if k != 'save'}).json()
@@ -265,13 +403,42 @@ class RealDataSmoke(unittest.TestCase):
                 scenario_payload = {**payload, 'save': False, 'absences': [absence]}
                 scenario = request('POST', '/api/predict', json=scenario_payload).json()
                 self.assertTrue(scenario['scenario'])
+                self.assertEqual(scenario['baseline_models'],result['models'])
+                self.assertEqual(scenario['home']['elo'],result['home']['elo'])
+                self.assertEqual(scenario['away']['elo'],result['away']['elo'])
+                self.assertEqual(set(scenario['models']),MODELS)
+                self.assertEqual(scenario['player_impact']['players'][0]['mode'],'manual')
+                for name in MODELS:
+                    self.assertLess(scenario['models'][name]['expected_goals'][0],result['models'][name]['expected_goals'][0])
+                zero=request('POST','/api/predict',json={**scenario_payload,'absences':[{**absence,'availability':0}]}).json()
+                self.assertEqual(zero['models'],result['models'])
+                with patch('app.player_impact_snapshots',return_value={}):
+                    automatic=request('POST','/api/predict',json={**scenario_payload,'absences':[{**absence,'impact_mode':'auto'}]}).json()
+                self.assertEqual(automatic['player_impact']['players'][0]['reason'],'no_fresh_scoped_statistics')
+                sp=scenario['prediction']
+                h,a=map(int,sp['primary_score'].split(':'))
+                self.assertEqual(sp['primary_outcome'],'home_win' if h>a else 'draw' if h==a else 'away_win')
+                self.assertEqual(sp[sp['primary_outcome']],max(sp[k] for k in ('home_win','draw','away_win')))
                 self.assertLess(scenario['prediction']['expected_goals'][0], scenario['baseline']['expected_goals'][0])
                 self.assertEqual(request('POST', '/api/predict', json={**scenario_payload, 'save': True}, headers=headers).status_code, 400)
                 self.assertEqual(request('POST', '/api/predict', json={**scenario_payload, 'absences': [absence, absence]}).status_code, 400)
                 ledger = request('GET', '/api/records').json()
                 self.assertEqual(ledger['settled'], 0)
+                self.assertEqual((ledger['success'], ledger['failure'], ledger['pending'], ledger['total']), (0, 0, 1, 1))
                 self.assertEqual(len(ledger['records']), 1)
+                self.assertIsNone(ledger['records'][0]['outcome_correct'])
+                self.assertIsNone(ledger['records'][0]['actual_outcome'])
                 record_id = ledger['records'][0]['id']
+                # A newly selected model must not produce a second official forecast.
+                artifact = app.model('EPL')
+                old_selected = artifact['report']['selected']
+                alternate = next(n for n in MODELS if n != old_selected)
+                try:
+                    artifact['report']['selected'] = alternate
+                    self.assertEqual(request('POST', '/api/predict', json=payload, headers=headers).status_code, 409)
+                finally:
+                    artifact['report']['selected'] = old_selected
+
                 # Load the later data and leave the originally saved forecast in the same database.
                 with patch.object(app, 'MODELS', good), patch.object(app, 'clock', return_value=final):
                     app.cached.cache_clear()
@@ -279,12 +446,26 @@ class RealDataSmoke(unittest.TestCase):
                     app.final_results.cache_clear()
                     ledger = request('GET', '/api/records').json()
                     self.assertEqual(ledger['settled'], 1)
+                    self.assertEqual(ledger['success'] + ledger['failure'], 1)
+                    self.assertEqual(ledger['pending'], 0)
+                    self.assertEqual(ledger['total'], 1)
                     self.assertEqual(ledger['records'][0]['actual'], '2 : 0')
+                    entry = ledger['records'][0]
+                    self.assertEqual(entry['actual_outcome'], 'home_win')
+                    self.assertEqual(entry['outcome_correct'], entry['predicted_outcome'] == 'home_win')
+                    self.assertEqual(ledger['success'], int(entry['outcome_correct']))
+                    self.assertEqual(ledger['failure'], int(not entry['outcome_correct']))
+                    repeated = request('GET', '/api/records', params={'limit': 1}).json()
+                    for key in ('success', 'failure', 'pending', 'total'):
+                        self.assertEqual(repeated[key], ledger[key])
+                    self.assertEqual(entry['exact_correct'], entry['score'] == '2 : 0')
                     self.assertEqual(ledger['records'][0]['score'], result['prediction']['score'])
                     source = 'https://www.premierleague.com/en/news/4693877/blues-see-off-palace-to-start-season-in-style'
                     fix = {'played_on': payload['match_date'], 'home_goals': 2, 'away_goals': 0, 'source_url': source}
                     path = f'/api/records/{record_id}/result'
                     self.assertEqual(request('POST', path, json=fix).status_code, 401)
+                    self.assertEqual(request('POST', path, json={**fix, 'home_goals': 0}, headers=headers).status_code, 409)
+                    self.assertEqual(request('POST', path, json={**fix, 'played_on': '2026-08-23'}, headers=headers).status_code, 400)
                     self.assertEqual(request('POST', path, json=fix, headers=headers).status_code, 201)
                     self.assertEqual(request('POST', path, json=fix, headers=headers).status_code, 409)
                     audited = request('GET', '/api/records').json()['records'][0]
