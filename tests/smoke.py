@@ -410,6 +410,7 @@ class RealDataSmoke(unittest.TestCase):
                 self.assertEqual(request('POST', '/api/predict', json={**scenario_payload, 'absences': [absence, absence]}).status_code, 400)
                 ledger = request('GET', '/api/records').json()
                 self.assertEqual(ledger['settled'], 0)
+                self.assertEqual((ledger['success'], ledger['failure'], ledger['pending'], ledger['total']), (0, 0, 1, 1))
                 self.assertEqual(len(ledger['records']), 1)
                 self.assertIsNone(ledger['records'][0]['outcome_correct'])
                 self.assertIsNone(ledger['records'][0]['actual_outcome'])
@@ -421,10 +422,18 @@ class RealDataSmoke(unittest.TestCase):
                     app.final_results.cache_clear()
                     ledger = request('GET', '/api/records').json()
                     self.assertEqual(ledger['settled'], 1)
+                    self.assertEqual(ledger['success'] + ledger['failure'], 1)
+                    self.assertEqual(ledger['pending'], 0)
+                    self.assertEqual(ledger['total'], 1)
                     self.assertEqual(ledger['records'][0]['actual'], '2 : 0')
                     entry = ledger['records'][0]
                     self.assertEqual(entry['actual_outcome'], 'home_win')
                     self.assertEqual(entry['outcome_correct'], entry['predicted_outcome'] == 'home_win')
+                    self.assertEqual(ledger['success'], int(entry['outcome_correct']))
+                    self.assertEqual(ledger['failure'], int(not entry['outcome_correct']))
+                    repeated = request('GET', '/api/records', params={'limit': 1}).json()
+                    for key in ('success', 'failure', 'pending', 'total'):
+                        self.assertEqual(repeated[key], ledger[key])
                     self.assertEqual(entry['exact_correct'], entry['score'] == '2 : 0')
                     self.assertEqual(ledger['records'][0]['score'], result['prediction']['score'])
                     source = 'https://www.premierleague.com/en/news/4693877/blues-see-off-palace-to-start-season-in-style'
