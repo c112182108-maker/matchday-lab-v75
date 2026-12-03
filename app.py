@@ -319,6 +319,17 @@ def predict(req: PredictionRequest, authorization: str | None = Header(None)):
     if req.save:
         payload = {**result, 'model_version': VERSION, 'data_end': data_end, 'fixture_in_snapshot': fixture}
         with open_store(DB) as store:
+            # Serialize fixture-level saves across all model names; preserve old rows.
+            if store.postgres:
+                store.execute('SELECT pg_advisory_xact_lock(7501730)')
+            else:
+                store.execute('BEGIN IMMEDIATE')
+            if d <= today():
+                raise HTTPException(400, '預測期限已過，不能保存')
+            existing = store.execute('SELECT id FROM predictions WHERE league=? AND home=? AND away=? AND match_date=? LIMIT 1',
+                                     (req.league, home, away, d.isoformat())).fetchone()
+            if existing is not None:
+                raise HTTPException(409, '已有相同賽事的預測紀錄')
             cursor = store.execute('''INSERT INTO predictions(league,home,away,match_date,created,model,score,payload)
                                       VALUES(?,?,?,?,?,?,?,?) ON CONFLICT (league,home,away,match_date,model) DO NOTHING''',
                                    (req.league, home, away, d.isoformat(), clock().isoformat(),
@@ -340,12 +351,21 @@ class VerifiedResult(BaseModel):
 def verify_result(record_id: int, req: VerifiedResult, authorization: str | None = Header(None)):
     check_write(authorization)
     with open_store(DB) as store:
-        found = store.execute('SELECT created,match_date FROM predictions WHERE id=?', (record_id,)).fetchone()
+        found = store.execute('SELECT created,match_date,league,home,away FROM predictions WHERE id=?', (record_id,)).fetchone()
         if found is None:
             raise HTTPException(404, '找不到原始預測')
         created = datetime.fromisoformat(found['created']).astimezone(TZ).date()
         if not created < req.played_on < today():
             raise HTTPException(400, '實際比賽日必須晚於建立日且已結束')
+        if req.played_on.isoformat() != found['match_date']:
+            raise HTTPException(400, '改期賽事需先確認正式賽事 ID，不能直接填入其他日期')
+        try:
+            confirmed = final_results(found['league'], (MODELS / f"{found['league']}.joblib").stat().st_mtime_ns).get(
+                (found['match_date'], club_key(found['home']), club_key(found['away'])))
+        except (OSError, HTTPException):
+            confirmed = None
+        if confirmed is not None and confirmed != (req.home_goals, req.away_goals):
+            raise HTTPException(409, '人工輸入與來源賽果衝突')
         cursor = store.execute('''INSERT INTO verified_results VALUES(?,?,?,?,?,?)
                                   ON CONFLICT (prediction_id) DO NOTHING''',
                                (record_id, req.played_on.isoformat(), req.home_goals, req.away_goals,
@@ -367,6 +387,17 @@ def records(limit: int = Query(100, ge=1, le=500)):
         rows = [dict(row) for row in store.execute('''SELECT p.*, v.played_on, v.home_goals, v.away_goals, v.source_url
                                                       FROM predictions p LEFT JOIN verified_results v ON p.id=v.prediction_id
                                                       ORDER BY p.id DESC''')]
+    # One official forecast per fixture, first saved wins even after model changes.
+    unique = {}
+    excluded = 0
+    for row in reversed(rows):
+        key = (row['league'], row['match_date'], club_key(row['home']), club_key(row['away']))
+        payload = json.loads(row['payload'])
+        if not payload.get('fixture_in_snapshot') or key in unique:
+            excluded += 1
+            continue
+        unique[key] = row
+    rows = list(reversed(list(unique.values())))
     by_league = {}
     settled = outcome = exact = top5 = 0
     for r in rows:
@@ -378,13 +409,17 @@ def records(limit: int = Query(100, ge=1, le=500)):
                 by_league[league] = {}
         actual = by_league[league].get((r['match_date'], club_key(r['home']), club_key(r['away'])))
         gh, ga = r.pop('home_goals'), r.pop('away_goals')
-        if r['played_on']:
-            actual = (gh, ga)
+        manual = (gh, ga) if r['played_on'] else None
+        conflict = manual is not None and actual is not None and (
+            manual != actual or r['played_on'] != r['match_date'])
+        if conflict:
+            actual = None
         elif actual is not None:
             r['played_on'] = r['match_date']
         p = json.loads(r.pop('payload'))
         r['actual'] = f'{actual[0]} : {actual[1]}' if actual is not None else None
-        r['status'] = '人工核對' if r['source_url'] else '賽果已核對' if actual is not None else '待核對'
+        r['status'] = ('賽果衝突' if conflict else '人工核對' if manual is not None and actual is not None
+                       else '賽果已核對' if actual is not None else '待來源確認' if manual is not None else '待核對')
         r['model_version'] = p.get('model_version')
         r['data_end'] = p.get('data_end')
         probs = [p['home_win'], p['draw'], p['away_win']]
@@ -403,9 +438,10 @@ def records(limit: int = Query(100, ge=1, le=500)):
             outcome += r['outcome_correct']
     return {'records': rows[:limit], 'total': len(rows), 'settled': settled,
             'success': outcome, 'failure': settled - outcome, 'pending': len(rows) - settled,
+            'excluded_legacy_records': excluded,
             'exact': exact/settled if settled else None,
             'top5': top5/settled if settled else None, 'outcome': outcome/settled if settled else None,
-            'note': f'計數器涵蓋全部已保存的基準預測，表格顯示最近 {limit} 筆。未核對不算失敗；賽果依模型資料快照或人工核對。'}
+            'note': f'計數器涵蓋全部已保存的基準預測，表格顯示最近 {limit} 筆。未核對及來源衝突不算失敗；僅來源確認賽果計入，重複及非正式舊紀錄排除。'}
 
 
 @app.get('/api/elo-audit')
