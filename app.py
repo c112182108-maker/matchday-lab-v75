@@ -114,7 +114,8 @@ def ready_leagues():
 def health():
     now = today()
     return {'version': VERSION, 'edition': '7.7-rc1', 'trained': ready_leagues(), 'record_token_required': writes_require_token(),
-            'today': now.isoformat(), 'last_predictable_date': (now + timedelta(days=90)).isoformat()}
+            'today': now.isoformat(), 'first_predictable_date': (now + timedelta(days=1)).isoformat(),
+            'last_predictable_date': (now + timedelta(days=90)).isoformat()}
 
 
 @app.get('/api/update-status')
@@ -138,12 +139,21 @@ def leagues():
     return [{'id': code, 'name': data[1], 'ready': code in trained} for code, data in LEAGUES.items()]
 
 
+def future_fixtures(artifact, now):
+    # Date-only snapshots cannot prove today's kickoff has not occurred.
+    # Fail closed until a trusted timestamp/status feed is integrated.
+    completed = {(d, h, a) for d, h, a, _, _ in artifact['rows']}
+    cutoff = date.fromisoformat(artifact['report']['serving_data_end'])
+    return sorted({(d, h, a) for d, h, a in artifact['fixtures']
+                   if max(now, cutoff) < d <= now + timedelta(days=90)
+                   and (d, h, a) not in completed})
+
+
 @app.get('/api/teams')
 def teams(league: str):
     artifact = model(league)
     start = today()
-    fixtures = [{'date': d, 'home': h, 'away': a} for d, h, a in artifact['fixtures']
-                if start <= d <= start + timedelta(days=90)]
+    fixtures = [{'date': d, 'home': h, 'away': a} for d, h, a in future_fixtures(artifact, start)]
     ratings = artifact['state']['elo']
     elo_rows = sorted([{'team': t, 'elo': round(float(ratings[t]), 1) if t in ratings else None}
                        for t in artifact['teams']],
@@ -268,12 +278,14 @@ def predict(req: PredictionRequest, authorization: str | None = Header(None)):
     data_end = report['serving_data_end']
     home, away = match_teams(artifact, req.home, req.away)
     now = today()
-    if d < now or d > now + timedelta(days=90):
-        raise HTTPException(400, '請選擇今天到未來 90 天內日期')
+    if d <= now or d > now + timedelta(days=90):
+        raise HTTPException(400, '僅可預測明日至未來 90 天內的賽程；今日場次待可靠開賽時間確認後開放')
     if d <= date.fromisoformat(data_end):
         raise HTTPException(400, '預測日期必須晚於歷史資料截止日')
-    if req.save and (req.absences or d == now):
-        raise HTTPException(400, '只保存明日或更晚的基準模型預測')
+    if (d, home, away) not in future_fixtures(artifact, now):
+        raise HTTPException(400, '此對戰不是來源快照中可確認的未來賽程')
+    if req.save and req.absences:
+        raise HTTPException(400, '只保存賽前基準模型預測')
 
     x = features(state, home, away, d)
     if min(x[-2:]) < report['min_history']:
