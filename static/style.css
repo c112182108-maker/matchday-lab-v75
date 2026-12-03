@@ -195,3 +195,7 @@ svg.chart { width: 100%; height: auto; display: block; }
 .record-counter span {font-size:.85rem;}
 .record-counter strong {font-size:clamp(1.4rem,4vw,2rem);font-variant-numeric:tabular-nums;}
 @media(max-width:600px){.record-counter {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}}
+
+/* Roster absence toggles: selected is the inverse of the secondary button. */
+#squads button[data-absence][aria-pressed="true"] { background:var(--green);color:white;border-color:var(--green); }
+#squads button[data-absence] { min-width:6em; }
