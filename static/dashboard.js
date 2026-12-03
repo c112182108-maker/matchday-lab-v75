@@ -564,12 +564,13 @@ async function loadRecords() {
     const outcomeName = value => ({home_win:'主勝',draw:'和局',away_win:'客勝'})[value] || '—';
     $('record-stats').textContent = `累計 ${data.total} 筆｜已核對 ${data.settled} 筆。${data.note}`;
     $('records').innerHTML = data.records.length ? table(['紀錄', '比賽日期', '主隊', '客隊', '預測勝和負', '實際勝和負', '實際比分', '預測結果'],
-      data.records.map(r => [r.id, r.match_date, r.home, r.away, outcomeName(r.predicted_outcome), outcomeName(r.actual_outcome), r.actual, r.outcome_correct == null ? '等待賽果' : r.outcome_correct ? '成功' : '失敗'])) : '<p>尚無預測紀錄。</p>';
+      data.records.map(r => [r.id, r.match_date, r.home, r.away, outcomeName(r.predicted_outcome), outcomeName(r.actual_outcome), r.actual, r.outcome_correct == null ? (r.status === '賽果衝突' || r.status === '待來源確認' ? r.status : '等待賽果') : r.outcome_correct ? '成功' : '失敗'])) : '<p>尚無預測紀錄。</p>';
     const audited = data.records.filter(r => r.source_url);
     if (audited.length) $('records').insertAdjacentHTML('beforeend', `<p>人工核對來源 ${audited.map(r => link(r.source_url, `#${r.id}`)).join(' · ')}</p>`);
   } catch (err) {
     if (requestId === recordGeneration) {
       for (const id of ['record-success','record-failure','record-pending','record-rate']) $(id).textContent = '—';
+      $('records').replaceChildren();
       $('record-stats').textContent = err.message;
     }
   }
@@ -607,6 +608,7 @@ function showView(view, scroll = true) {
   $('page-title').textContent = selected.textContent;
   $('page-description').textContent = viewDescriptions[view];
   if (view === 'tactics') renderTactics();
+  if (view === 'records') loadRecords();
   if (scroll) window.scrollTo(0,0);
 }
 for (const button of document.querySelectorAll('.nav-button')) {
