@@ -51,7 +51,7 @@
     </section>
         <section aria-label="執行預測"><div class="actions">
         <button id="predict" disabled>分析對戰</button>
-        <button id="save" class="secondary" disabled>保存賽前基準預測</button>
+        <button id="save" class="secondary" disabled>保存預測（計入紀錄）</button>
         <button id="refresh" class="secondary">重新載入</button>
       </div>
       <label id="token-label" hidden>管理員權杖（寫入用）<input id="record-token" type="password" autocomplete="off"></label>
@@ -100,6 +100,12 @@
     </section></div>
       <div class="workspace-pane" id="view-records" data-pane="records" hidden><section>
       <div class="section-heading"><h2>預測紀錄</h2><button id="records-btn" class="secondary">更新紀錄</button></div>
+      <div class="record-counter" aria-label="累計預測成果">
+        <div><span>預測成功</span><strong id="record-success">—</strong></div>
+        <div><span>預測失敗</span><strong id="record-failure">—</strong></div>
+        <div><span>等待賽果</span><strong id="record-pending">—</strong></div>
+        <div><span>勝和負命中率</span><strong id="record-rate">—</strong></div>
+      </div><p>保存明日或之後的賽前基準預測；實際勝和負一致即成功 +1，不一致即失敗 +1，待賽果不計入。比分不必完全相同。</p>
       <p id="record-stats" role="status"></p><div id="records" class="scroll"></div>
     </section></div>
       <footer>隊徽來源 <a href="https://football-logos.cc/">football-logos.cc</a>、Wikimedia Commons 與使用者提供素材 · <a href="/api/crest-credits">逐隊來源與使用條件</a><br>隊徽屬各權利人所有，供非商業研究中的球隊識別使用。圖檔載入失敗時顯示縮寫。<br>90 分鐘比分研究 · <a href="https://www.openligadb.de/en/license">OpenLigaDB（ODbL 1.0）</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">維基百科（CC BY-SA 4.0）</a> · <a href="/docs">API 文件</a></footer>
