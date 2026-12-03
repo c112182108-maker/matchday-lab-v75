@@ -249,6 +249,16 @@ class RealDataSmoke(unittest.TestCase):
             elo_params, _ = artifact['models']['Elo']
             np.testing.assert_allclose(research.outcomes(result['Elo']), research.softmax(research.elo_logits(elo_params, x[None]), axis=1))
 
+    def test_future_fixture_filter(self):
+        from datetime import timedelta
+        now = date(2026, 12, 3)
+        previous, tomorrow, later = now-timedelta(days=1), now+timedelta(days=1), now+timedelta(days=2)
+        artifact = {'report': {'serving_data_end': previous.isoformat()},
+                    'rows': [(later,'C','D',2,0)],
+                    'fixtures': [(previous,'A','B'),(now,'A','B'),(tomorrow,'A','B'),
+                                 (later,'C','D'),(now+timedelta(days=91),'A','B')]}
+        self.assertEqual(app.future_fixtures(artifact, now), [(tomorrow,'A','B')])
+
     def test_elo_snapshot_audit(self):
         for league in research.LEAGUES:
             response = request('GET', '/api/elo-audit', params={'league': league, 'limit': 3})
@@ -367,6 +377,10 @@ class RealDataSmoke(unittest.TestCase):
                 app.cached_report.cache_clear()
                 self.assertEqual(request('GET', '/api/teams?league=UCL').status_code, 503)
                 self.assertEqual(request('POST', '/api/predict', json=payload).status_code, 401)
+                for day in ('2026-08-19', '2026-08-20', '2026-08-21'):
+                    bad = {**payload, 'match_date': day, 'save': False}
+                    self.assertEqual(request('POST', '/api/predict', json=bad).status_code, 400)
+                self.assertEqual(request('POST', '/api/predict', json={**payload, 'home': payload['away'], 'away': payload['home'], 'save': False}).status_code, 400)
                 response = request('POST', '/api/predict', json=payload, headers=headers)
                 self.assertEqual(response.status_code, 200, response.text)
                 result = response.json()
