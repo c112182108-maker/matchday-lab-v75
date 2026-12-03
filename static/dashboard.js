@@ -128,6 +128,7 @@ function syncButtons() {
   $('predict').disabled = pending || !scheduled || incomplete;
   $('save').disabled = pending || !scheduled || $('absences').childElementCount > 0;
   $('add').disabled = !valid || $('absences').childElementCount >= 20;
+  syncRosterAbsenceButtons();
 }
 
 async function load() {
@@ -344,6 +345,40 @@ function absenceName(row) {
   return value === '__manual__' ? row.querySelector('.manual-name').value.trim() : value.trim();
 }
 
+function matchingAbsenceRows(item) {
+  if (!item?.name) return [];
+  const key = name => name.trim().normalize('NFKC').toLowerCase().replace(/\s+/g, ' ');
+  return [...$('absences').children].filter(row =>
+    row.querySelector('.side').value === (item.side ?? 'home') &&
+    key(absenceName(row)) === key(item.name));
+}
+
+function syncRosterAbsenceButtons() {
+  for (const button of $('squads').querySelectorAll('button[data-absence]')) {
+    const item = suggested[Number(button.dataset.absence)];
+    if (!item) continue;
+    const selected = matchingAbsenceRows(item).length > 0;
+    if (!button.dataset.originalLabel) button.dataset.originalLabel = button.textContent;
+    button.setAttribute('aria-pressed', String(selected));
+    button.textContent = selected ? '取消缺席' : button.dataset.originalLabel;
+    button.disabled = !selected && $('absences').childElementCount >= 20;
+  }
+}
+
+function toggleAbsence(item) {
+  if (!item) return;
+  const rows = matchingAbsenceRows(item);
+  if (rows.length) {
+    for (const row of rows) row.remove();
+    syncButtons();
+  } else {
+    addAbsence(item);
+  }
+  $('results').hidden = true;
+  // Ignore a prediction that was started before this selection changed.
+  if (pending && report) { ++generation; pending = false; syncButtons(); }
+}
+
 function syncAbsencePlayer(row, preferred = '', position = '') {
   const side = row.querySelector('.side').value;
   const select = row.querySelector('.name');
@@ -375,7 +410,7 @@ function addAbsence(prefill = {}) {
     <label>影響力估計<select class="impact-mode"><option value="auto">自動（有資料時）</option><option value="manual">手動</option></select></label><label>手動／缺資料備用權重<select class="importance"><option value=".18">核心主力</option><option value=".10">固定先發</option><option value=".05" selected>輪換</option><option value=".02">替補</option></select></label>
     <label>缺席狀態<select class="availability"><option value="1">缺席</option><option value=".5">存疑</option></select></label>
     <button class="secondary" type="button">移除</button>`;
-  if (prefill.name && [...$('absences').children].some(r => absenceName(r).toLowerCase() === prefill.name.toLowerCase() && r.querySelector('.side').value === (prefill.side ?? 'home'))) return;
+  if (prefill.name && matchingAbsenceRows(prefill).length) return;
   row.querySelector('.side').value = prefill.side ?? 'home';
   row.querySelector('.position').value = prefill.position ?? 'attack';
   row.querySelector('.availability').value = prefill.status === 'doubtful' ? '.5' : '1';
@@ -431,6 +466,7 @@ async function loadSquads() {
       });
       return `<div class="scroll"><h3>${clubMarkup(s.club)}</h3><p>${link(s.espn_url, '前往 ESPN 查閱名單')}</p>${roster}${s.snapshot?.provider === 'Wikipedia' ? '<p>Wikipedia 一隊名單 · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · 已轉換位置與背號；不代表本場先發或傷停。</p>' : ''}${select}${players}${absences.join('') || '<p>本場無可核對的傷停資訊。</p>'}</div>`;
     }).join('');
+    syncRosterAbsenceButtons();
   } catch (err) {
     if (requestId === squadGeneration) {
       rosterLoading = false;
@@ -638,7 +674,7 @@ $('squads').onchange = event => {
 };
 $('squads').onclick = event => {
   const index = event.target.closest('button[data-absence]')?.dataset.absence;
-  if (index !== undefined) addAbsence(suggested[Number(index)]);
+  if (index !== undefined) toggleAbsence(suggested[Number(index)]);
 };
 $('tier-copy').onclick = () => {
   const own = loadPersonalTiers();
