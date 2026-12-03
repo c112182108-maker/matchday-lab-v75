@@ -429,6 +429,16 @@ class RealDataSmoke(unittest.TestCase):
                 self.assertIsNone(ledger['records'][0]['outcome_correct'])
                 self.assertIsNone(ledger['records'][0]['actual_outcome'])
                 record_id = ledger['records'][0]['id']
+                # A newly selected model must not produce a second official forecast.
+                artifact = app.model('EPL')
+                old_selected = artifact['report']['selected']
+                alternate = next(n for n in MODELS if n != old_selected)
+                try:
+                    artifact['report']['selected'] = alternate
+                    self.assertEqual(request('POST', '/api/predict', json=payload, headers=headers).status_code, 409)
+                finally:
+                    artifact['report']['selected'] = old_selected
+
                 # Load the later data and leave the originally saved forecast in the same database.
                 with patch.object(app, 'MODELS', good), patch.object(app, 'clock', return_value=final):
                     app.cached.cache_clear()
@@ -454,6 +464,8 @@ class RealDataSmoke(unittest.TestCase):
                     fix = {'played_on': payload['match_date'], 'home_goals': 2, 'away_goals': 0, 'source_url': source}
                     path = f'/api/records/{record_id}/result'
                     self.assertEqual(request('POST', path, json=fix).status_code, 401)
+                    self.assertEqual(request('POST', path, json={**fix, 'home_goals': 0}, headers=headers).status_code, 409)
+                    self.assertEqual(request('POST', path, json={**fix, 'played_on': '2026-08-23'}, headers=headers).status_code, 400)
                     self.assertEqual(request('POST', path, json=fix, headers=headers).status_code, 201)
                     self.assertEqual(request('POST', path, json=fix, headers=headers).status_code, 409)
                     audited = request('GET', '/api/records').json()['records'][0]
