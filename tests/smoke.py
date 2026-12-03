@@ -249,6 +249,24 @@ class RealDataSmoke(unittest.TestCase):
             elo_params, _ = artifact['models']['Elo']
             np.testing.assert_allclose(research.outcomes(result['Elo']), research.softmax(research.elo_logits(elo_params, x[None]), axis=1))
 
+    def test_elo_snapshot_audit(self):
+        for league in research.LEAGUES:
+            response = request('GET', '/api/elo-audit', params={'league': league, 'limit': 3})
+            self.assertEqual(response.status_code, 200)
+            data = response.json()
+            self.assertEqual(data['scope'], 'serving_snapshot_only')
+            self.assertTrue(data['elo_replay_matches'], data['elo_mismatched_teams'])
+            self.assertEqual(data['duplicate_match_keys'], 0)
+            self.assertEqual(len(data['events']), 3)
+            self.assertEqual(data['events'][0]['match_date'], data['serving_data_end'])
+            for event in data['events']:
+                self.assertTrue(event['included_in_serving_snapshot'])
+                expected = 1 / (1 + 10 ** ((event['away_before'] - event['home_before'] - 55) / 400))
+                hg, ag = event['home_goals'], event['away_goals']
+                actual = 1 if hg > ag else .5 if hg == ag else 0
+                self.assertAlmostEqual(event['home_delta'], 20 * (actual - expected), places=8)
+                self.assertAlmostEqual(event['away_delta'], -event['home_delta'], places=8)
+
     def test_player_impact_model(self):
         from player_impact import impact_report, adjust_models
         def absence(name='A',side='home',position='attack',importance=.18,availability=1,impact_mode='auto'):
@@ -393,6 +411,8 @@ class RealDataSmoke(unittest.TestCase):
                 ledger = request('GET', '/api/records').json()
                 self.assertEqual(ledger['settled'], 0)
                 self.assertEqual(len(ledger['records']), 1)
+                self.assertIsNone(ledger['records'][0]['outcome_correct'])
+                self.assertIsNone(ledger['records'][0]['actual_outcome'])
                 record_id = ledger['records'][0]['id']
                 # Load the later data and leave the originally saved forecast in the same database.
                 with patch.object(app, 'MODELS', good), patch.object(app, 'clock', return_value=final):
@@ -402,6 +422,10 @@ class RealDataSmoke(unittest.TestCase):
                     ledger = request('GET', '/api/records').json()
                     self.assertEqual(ledger['settled'], 1)
                     self.assertEqual(ledger['records'][0]['actual'], '2 : 0')
+                    entry = ledger['records'][0]
+                    self.assertEqual(entry['actual_outcome'], 'home_win')
+                    self.assertEqual(entry['outcome_correct'], entry['predicted_outcome'] == 'home_win')
+                    self.assertEqual(entry['exact_correct'], entry['score'] == '2 : 0')
                     self.assertEqual(ledger['records'][0]['score'], result['prediction']['score'])
                     source = 'https://www.premierleague.com/en/news/4693877/blues-see-off-palace-to-start-season-in-style'
                     fix = {'played_on': payload['match_date'], 'home_goals': 2, 'away_goals': 0, 'source_url': source}
