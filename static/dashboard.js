@@ -123,9 +123,10 @@ function selection() {
 function syncButtons() {
   const {home, away, match_date} = selection();
   const valid = report && home && away && home !== away && match_date && $('date').validity.valid;
+  const scheduled = valid && match_date > today && fixtures.some(f => f.date === match_date && f.home === home && f.away === away);
   const incomplete = [...$('absences').children].some(row => !absenceName(row));
-  $('predict').disabled = pending || !valid || incomplete;
-  $('save').disabled = pending || !valid || match_date <= today || $('absences').childElementCount > 0;
+  $('predict').disabled = pending || !scheduled || incomplete;
+  $('save').disabled = pending || !scheduled || $('absences').childElementCount > 0;
   $('add').disabled = !valid || $('absences').childElementCount >= 20;
 }
 
@@ -137,9 +138,9 @@ async function load() {
     const [health, leagues] = await Promise.all([api('/api/health'), api('/api/leagues')]);
     if (requestId !== generation) return;
     today = health.today;
-    $('date').min = today;
+    $('date').min = health.first_predictable_date;
     $('date').max = health.last_predictable_date;
-    if (!$('date').value || $('date').value < today) $('date').value = today;
+    if (!$('date').value || $('date').value < health.first_predictable_date) $('date').value = health.first_predictable_date;
     $('token-label').hidden = !health.record_token_required;
     const selected = $('league').value;
     $('league').replaceChildren(...leagues.map(l => option(l.id, l.name + (l.ready ? '' : '（未訓練）'))));
@@ -178,11 +179,15 @@ async function loadTeams() {
   try {
     const data = await api('/api/teams?league=' + encodeURIComponent($('league').value));
     if (requestId !== generation) return;
-    fixtures = data.fixtures;
+    fixtures = data.fixtures.filter(f => f.date > today);
     for (const id of ['home', 'away']) $(id).replaceChildren(...data.teams.map(team => option(team, team)));
     if (data.teams.length > 1) $('away').selectedIndex = 1;
-    $('fixture').replaceChildren(option('', '自訂對戰'), ...fixtures.map((f, i) => option(i, `${f.date} · ${f.home} – ${f.away}`)));
-    $('fixture-label').hidden = !fixtures.length;
+    $('fixture').replaceChildren(option('', fixtures.length ? '請選擇未來正式賽程' : '目前沒有可確認的未來賽程'), ...fixtures.map((f, i) => option(i, `${f.date} · ${f.home} – ${f.away}`)));
+    $('fixture-label').hidden = false;
+    if (fixtures.length) {
+      const first = fixtures[0];
+      $('fixture').value = '0'; $('home').value = first.home; $('away').value = first.away; $('date').value = first.date;
+    }
     report = data.report;
     teamCrests = Object.assign(Object.create(null), data.crests || {});
     renderMatchCrests();
@@ -243,7 +248,11 @@ function changeMatch(keepFixture = false) {
   ++generation;
   pending = false;
   $('results').hidden = true;
-  if (!keepFixture) $('fixture').value = '';
+  if (!keepFixture) {
+    const {home, away, match_date} = selection();
+    const index = fixtures.findIndex(f => f.home === home && f.away === away && f.date === match_date);
+    $('fixture').value = index < 0 ? '' : String(index);
+  }
   renderMatchCrests();
   $('absences').replaceChildren();
   syncButtons();
