@@ -548,13 +548,21 @@ async function loadRecords() {
   try {
     const data = await api('/api/records');
     if (requestId !== recordGeneration) return;
-    $('record-stats').textContent = `已核對 ${data.settled} 筆｜勝和負 ${pct(data.outcome)}｜精確比分（全局） ${pct(data.exact)}｜前五 ${pct(data.top5)}。${data.note}`;
-    $('records').innerHTML = data.records.length ? table(['紀錄', '預測日期', '實際日期', '主隊', '客隊', '模型', '全局最高比分', '實際', '狀態'],
-      data.records.map(r => [r.id, r.match_date, r.played_on, r.home, r.away, r.model, r.score, r.actual, r.status])) : '<p>尚無預測紀錄。</p>';
+    $('record-success').textContent = data.success;
+    $('record-failure').textContent = data.failure;
+    $('record-pending').textContent = data.pending;
+    $('record-rate').textContent = pct(data.outcome);
+    const outcomeName = value => ({home_win:'主勝',draw:'和局',away_win:'客勝'})[value] || '—';
+    $('record-stats').textContent = `累計 ${data.total} 筆｜已核對 ${data.settled} 筆。${data.note}`;
+    $('records').innerHTML = data.records.length ? table(['紀錄', '比賽日期', '主隊', '客隊', '預測勝和負', '實際勝和負', '實際比分', '預測結果'],
+      data.records.map(r => [r.id, r.match_date, r.home, r.away, outcomeName(r.predicted_outcome), outcomeName(r.actual_outcome), r.actual, r.outcome_correct == null ? '等待賽果' : r.outcome_correct ? '成功' : '失敗'])) : '<p>尚無預測紀錄。</p>';
     const audited = data.records.filter(r => r.source_url);
     if (audited.length) $('records').insertAdjacentHTML('beforeend', `<p>人工核對來源 ${audited.map(r => link(r.source_url, `#${r.id}`)).join(' · ')}</p>`);
   } catch (err) {
-    if (requestId === recordGeneration) $('record-stats').textContent = err.message;
+    if (requestId === recordGeneration) {
+      for (const id of ['record-success','record-failure','record-pending','record-rate']) $(id).textContent = '—';
+      $('record-stats').textContent = err.message;
+    }
   }
 }
 
