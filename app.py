@@ -375,15 +375,64 @@ def records(limit: int = Query(100, ge=1, le=500)):
         r['status'] = '人工核對' if r['source_url'] else '賽果已核對' if actual is not None else '待核對'
         r['model_version'] = p.get('model_version')
         r['data_end'] = p.get('data_end')
+        probs = [p['home_win'], p['draw'], p['away_win']]
+        labels = ['home_win', 'draw', 'away_win']
+        predicted = probs.index(max(probs))
+        actual_index = None if actual is None else (0 if actual[0] > actual[1] else 1 if actual[0] == actual[1] else 2)
+        r['probabilities'] = dict(zip(labels, probs))
+        r['predicted_outcome'] = labels[predicted]
+        r['actual_outcome'] = labels[actual_index] if actual_index is not None else None
+        r['outcome_correct'] = predicted == actual_index if actual_index is not None else None
+        r['exact_correct'] = r['score'] == r['actual'] if actual is not None else None
         if actual is not None:
             settled += 1
-            exact += r['score'] == r['actual']
+            exact += r['exact_correct']
             top5 += r['actual'] in [s['score'] for s in p['top_scores']]
-            probs = [p['home_win'], p['draw'], p['away_win']]
-            outcome += probs.index(max(probs)) == (0 if actual[0] > actual[1] else 1 if actual[0] == actual[1] else 2)
+            outcome += r['outcome_correct']
     return {'records': rows, 'settled': settled, 'exact': exact/settled if settled else None,
             'top5': top5/settled if settled else None, 'outcome': outcome/settled if settled else None,
             'note': f'統計最近 {limit} 筆。按聯賽、日期及主客隊核對，改期可由管理員附來源手動核對。'}
+
+
+@app.get('/api/elo-audit')
+def elo_audit(league: str, limit: int = Query(20, ge=1, le=100)):
+    """Replay the actual serving snapshot using the production Elo updater."""
+    from research import new_state, update
+    artifact = model(league)
+    rows = artifact['rows']
+    replay = new_state()
+    events = []
+    seen = set()
+    duplicates = 0
+    for i, row in enumerate(rows):
+        d, h, a, hg, ag = row
+        key = (str(d), club_key(h), club_key(a))
+        if key in seen:
+            duplicates += 1
+        seen.add(key)
+        rh, ra = replay['elo'].get(h, 1500), replay['elo'].get(a, 1500)
+        update(replay, row)
+        if i >= len(rows) - limit:
+            events.append({'match_date': str(d), 'home': h, 'away': a,
+                           'home_goals': int(hg), 'away_goals': int(ag),
+                           'home_before': rh, 'away_before': ra,
+                           'home_after': replay['elo'][h], 'away_after': replay['elo'][a],
+                           'home_delta': replay['elo'][h] - rh,
+                           'away_delta': replay['elo'][a] - ra,
+                           'included_in_serving_snapshot': True})
+    stored = artifact['state']['elo']
+    mismatches = sorted(t for t in set(stored) | set(replay['elo'])
+                        if t not in stored or t not in replay['elo']
+                        or not math.isclose(stored[t], replay['elo'][t], rel_tol=0, abs_tol=1e-8))
+    report = artifact['report']
+    return {'league': league, 'model_version': VERSION,
+            'checked_at': clock().isoformat(), 'model_as_of': report.get('as_of'),
+            'serving_data_end': report.get('serving_data_end'),
+            'serving_matches': len(rows), 'duplicate_match_keys': duplicates,
+            'elo_replay_matches': not mismatches and duplicates == 0,
+            'elo_mismatched_teams': mismatches, 'events': list(reversed(events)),
+            'scope': 'serving_snapshot_only',
+            'note': '僅證明目前模型快照已納入的賽果與 Elo 重播一致；未驗證外部最新賽果是否完整。'}
 
 
 @app.get('/api/team-intelligence')
