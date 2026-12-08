@@ -1,0 +1,45 @@
+name: V7.7 statistics
+on:
+  push:
+    branches: [feature/v77-football-intelligence]
+  pull_request:
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: goat_test
+          POSTGRES_PASSWORD: goat_test
+          POSTGRES_DB: goat_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U goat_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install fastapi playwright httpx 'psycopg[binary]'
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m unittest test_team_intelligence test_banter_store -v
+      - run: python -m unittest test_goat_postgres -v
+        env:
+          GOAT_TEST_DATABASE: '1'
+          BANTER_DATABASE_URL: postgresql://goat_test:goat_test@localhost:5432/goat_test
+          GOAT_CLICKS_ENABLED: '1'
+          GOAT_RATE_SECRET: ci-only-test-secret
+      - run: python test_v77_mobile.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v77-tactical-visuals
+          path: v77-visual/
+          if-no-files-found: warn
+          retention-days: 3
+      - run: python -m py_compile app.py team_intelligence.py

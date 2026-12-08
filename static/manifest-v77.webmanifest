@@ -1,0 +1,19 @@
+{
+  "id": "/v77",
+  "name": "Matchday Lab V7.7 Football Intelligence",
+  "short_name": "Matchday Lab",
+  "lang": "zh-Hant-TW",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#09131f",
+  "background_color": "#09131f",
+  "icons": [
+    {
+      "src": "/v77-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
