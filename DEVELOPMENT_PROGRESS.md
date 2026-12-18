@@ -97,3 +97,11 @@ Phase 1 的 GitHub CI 隨 PR 執行。正式站維持 V7.5，尚待分階段驗�
 依驗收回饋縮小附在球隊名稱旁的隊徽。一般位置的圖像框為 18 × 18px，比分選隊與結果的圖像框在桌面為 30 × 30px、手機為 26 × 26px。所有圖像在各自框內等比例縮放，圖檔與來源不變。
 
 「比分預測」新增戰術板按鈕，`/?view=tactics` 可直接進入。主客隊球場加入禁區和球門區標線。Chromium 回歸已驗證桌面與手機的隊徽框、置中、圖片載入失敗、戰術板直達、雙方球場和 375／390／430px 操作。以 Cloud Runtime 的獨立開發服務供驗收。指定 Render 網址仍須依各階段的驗收與部署順序發布。
+
+### V7.7 RC1 · Oracle Cloud 部署準備
+
+以發行提交 3bb8671 建立獨立部署分支。[部署流程](deploy/oci/README.md) 使用 OCI Resource Manager，預設不執行 Apply，不讀取 Render 或 Neon 機密。
+
+* 本機 x86_64 Docker 建置完成，六個賽事訓練、111/111 隊徽與 13/13 smoke 測試通過。以來源快照 AFC Bournemouth 對 Coventry City FC 呼叫預測，六個模型均有回應。未連接個人紀錄資料庫。
+* 在本機容器掛入測試網路的 CA 後可取得兩隊名單快照。Chromium 375、390、430px 驗證兩個球場與 22 個位置，首頁、預覽、球隊、角色頁無橫向溢出。尚未實機測 iPhone。
+* Python 3.12 ARM64 套件解析、Terraform 1.5.7 validate 與 fmt、Bash 語法、三項離線部署流程測試通過。尚未驗證 ARM 主機執行、帳戶免費額度、OCI Plan / Apply、公開 HTTPS 與線上資料庫。GitHub CI 以 PR 即時結果為準。
