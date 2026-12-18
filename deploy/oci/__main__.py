@@ -20,7 +20,12 @@ def main():
         sys.exit("請在 OCI Cloud Shell 直接執行 python3 matchday-v77.zip")
     regions = oci("iam", "region-subscription", "list", "--all")
     home, = [region for region in regions if region["is-home-region"]]
-    tenancy = home["tenancy-id"]
+    # The IAM region subscription response does not identify its tenancy.
+    compartments = oci("iam", "compartment", "list", "--include-root", "--all")
+    roots = [c["id"] for c in compartments if c["id"].startswith("ocid1.tenancy.")]
+    if len(roots) != 1:
+        sys.exit("無法確認唯一的根區間，未建立資源。")
+    tenancy = roots[0]
     region = home["region-name"]
     scope = ["--region", region, "--compartment-id", tenancy]
     stacks = oci("resource-manager", "stack", "list", *scope, "--all",

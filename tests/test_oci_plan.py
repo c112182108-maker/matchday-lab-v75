@@ -27,7 +27,8 @@ class TestPlan(unittest.TestCase):
         outputs = {
             ("iam", "region-subscription", "list"): [
                 {"is-home-region": False},
-                {"is-home-region": True, "region-name": "home", "tenancy-id": "root"}],
+                {"is-home-region": True, "region-name": "home"}],
+            ("iam", "compartment", "list"): [{"id": "ocid1.tenancy.oc1..root"}],
             ("resource-manager", "stack", "list"): self.stacks,
             ("resource-manager", "stack", "create"): {"id": "new-stack"},
             ("resource-manager", "job", "create-plan-job"): {"lifecycle-state": "ACCEPTED"}
@@ -43,18 +44,18 @@ class TestPlan(unittest.TestCase):
     def test_no_confirmation(self):
         with self.assertRaisesRegex(SystemExit, "未建立"):
             self.invoke("")
-        self.assertEqual(len(self.commands), 2)
+        self.assertEqual(len(self.commands), 3)
 
     def test_duplicate(self):
         self.stacks.append({"lifecycle-state": "ACTIVE"})
         with self.assertRaisesRegex(SystemExit, "同名"):
             self.invoke("FREE")
-        self.assertEqual(len(self.commands), 2)
+        self.assertEqual(len(self.commands), 3)
 
     def test_only_plan_in_home_region(self):
         self.invoke("FREE")
-        self.assertEqual(len(self.commands), 4)
-        for args in self.commands[1:]:
+        self.assertEqual(len(self.commands), 5)
+        for args in self.commands[2:]:
             self.assertEqual(args[args.index("--region") + 1], "home")
         self.assertEqual(self.commands[-1][3], "create-plan-job")
         self.assertIn("new-stack", self.commands[-1])
