@@ -8,7 +8,10 @@ from pathlib import Path
 import secrets
 from typing import Literal
 
-from fastapi import FastAPI, Header, HTTPException, Query
+import asyncio
+from contextlib import asynccontextmanager, suppress
+import personal_picks
+from fastapi import Response, FastAPI, Header, HTTPException, Query
 from fastapi.requests import Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -25,7 +28,18 @@ from wiki_squads import current_roster
 from standings import view as standings_view, standings_input
 from match_context import match_context
 
-app = FastAPI(title='Matchday Lab Research', version=VERSION)
+@asynccontextmanager
+async def lifespan(app):
+    task = asyncio.create_task(personal_picks.reconcile())
+    try:
+        yield
+    finally:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
+
+
+app = FastAPI(lifespan=lifespan, title='Matchday Lab Research', version=VERSION)
 DB = DATA / 'predictions.sqlite3'
 TZ = TIMEZONE
 LOG = logging.getLogger(__name__)
@@ -261,7 +275,7 @@ def team_profile(state, team, d, feature_values, home):
 
 
 @app.post('/api/predict')
-def predict(req: PredictionRequest, authorization: str | None = Header(None)):
+def predict(req: PredictionRequest, request: Request, response: Response, authorization: str | None = Header(None)):
     if req.save:
         check_write(authorization)
     artifact = model(req.league)
@@ -304,8 +318,23 @@ def predict(req: PredictionRequest, authorization: str | None = Header(None)):
                 raise HTTPException(409, '已有相同對戰與模型的紀錄')
         output['saved'] = True
     if not req.save:
+        owner = personal_picks.identity(request, response)
+        output['personal_pick'] = personal_picks.remember(owner, req.league, d, home, away, result)
         output['counts'] = prediction_counts(increment=True)
     return output
+
+
+@app.get('/api/my-predictions')
+def my_predictions(request: Request, response: Response,
+                   before: int = Query(9223372036854775807, ge=1, le=9223372036854775807)):
+    owner = personal_picks.identity(request, response)
+    if before == 9223372036854775807:
+        personal_picks.settle()
+    try:
+        return personal_picks.history(owner, before)
+    except Exception as exc:
+        LOG.warning('Cannot read personal history: %s', type(exc).__name__)
+        raise HTTPException(503, '個人紀錄暫時無法讀取，請稍後重試。') from None
 
 
 @app.get('/api/prediction-counts')

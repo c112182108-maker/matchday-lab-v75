@@ -140,7 +140,7 @@ async function load() {
     $('date').min = today;
     $('date').max = health.last_predictable_date;
     if (!$('date').value || $('date').value < today) $('date').value = today;
-    $('token-label').hidden = !health.record_token_required;
+    $('token-label').hidden = true;
     const selected = $('league').value;
     $('league').replaceChildren(...leagues.map(l => option(l.id, l.name + (l.ready ? '' : '（未訓練）'))));
     $('league').value = selected || leagues.find(l => l.ready)?.id || leagues[0]?.id;
@@ -512,7 +512,7 @@ async function predict(save) {
     if (data.saved) loadRecords();
     if (requestId !== generation) return;
     renderPrediction(data);
-    notice(data.saved ? '已保存賽前基準預測。' : `分析完成｜賽果截至 ${data.data_end}`);
+    notice(data.saved ? '已保存賽前基準預測。' : `分析完成｜${data.personal_pick ? '已記錄：'+data.personal_pick+'（待核對）' : '個人紀錄未儲存，請稍後再試'}｜賽果截至 ${data.data_end}`);
   } catch (err) {
     if (requestId === generation) notice(err.message, true);
   } finally {
@@ -523,18 +523,36 @@ async function predict(save) {
   }
 }
 
-async function loadRecords() {
-  const requestId = ++recordGeneration;
+let nextPick = null;
+function pickRow(r) {
+  const when = new Date(r.created).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false});
+  const cls = r.actual == null ? '' : r.pick === r.actual ? 'hit' : 'miss';
+  return `<article class="pick-row">
+    <small>${esc(r.league)} · ${esc(r.game_day)}</small>
+    <h3>${esc(r.home)} vs ${esc(r.away)}</h3>
+    <div><span>預測　${esc(r.pick)}</span><span>賽果　${esc(r.actual)}</span>
+    <b class="${cls}">${esc(r.verdict)}</b></div>
+    <small>分析時間　${esc(when)}（台灣）</small></article>`;
+}
+
+async function loadRecords(more = false) {
+  const id = ++recordGeneration;
+  $('record-stats').textContent = '正在核對賽果…';
+  $('more-picks').disabled = true;
   try {
-    const data = await api('/api/records');
-    if (requestId !== recordGeneration) return;
-    $('record-stats').textContent = `已核對 ${data.settled} 筆｜勝和負 ${pct(data.outcome)}｜精確比分 ${pct(data.exact)}｜前五 ${pct(data.top5)}。${data.note}`;
-    $('records').innerHTML = data.records.length ? table(['紀錄', '預測日期', '實際日期', '主隊', '客隊', '模型', '預測', '實際', '狀態'],
-      data.records.map(r => [r.id, r.match_date, r.played_on, r.home, r.away, r.model, r.score, r.actual, r.status])) : '<p>尚無預測紀錄。</p>';
-    const audited = data.records.filter(r => r.source_url);
-    if (audited.length) $('records').insertAdjacentHTML('beforeend', `<p>人工核對來源 ${audited.map(r => link(r.source_url, `#${r.id}`)).join(' · ')}</p>`);
+    const data = await api('/api/my-predictions' + (more && nextPick ? '?before='+nextPick : ''));
+    if (id !== recordGeneration) return;
+    const {wins,settled,total,rows} = data;
+    $('record-stats').textContent = `命中率 ${pct(settled ? wins/settled : null)} ｜ 成功 ${wins} ｜ 失敗 ${settled-wins} ｜ 待核對 ${total-settled}`;
+    if (!more) $('records').replaceChildren();
+    $('records').insertAdjacentHTML('beforeend',rows.map(pickRow).join(''));
+    if (!total) $('records').textContent = '尚無紀錄。按「分析對戰」後，系統會自動記住這次預測。';
+    nextPick = data.more ? rows[rows.length-1].id : null;
+    $('more-picks').hidden = !nextPick;
   } catch (err) {
-    if (requestId === recordGeneration) $('record-stats').textContent = err.message;
+    if (id === recordGeneration) $('record-stats').textContent = err.message;
+  } finally {
+    if (id === recordGeneration) $('more-picks').disabled = false;
   }
 }
 
@@ -557,7 +575,7 @@ const viewDescriptions = {
   standings: '查看所選聯賽的積分排名及資料日期。',
   tiers: '比較理論 Elo 分級及自己的球隊分級。',
   backtest: '查看各模型的獨立歷史回測與資料來源。',
-  records: '查看保存的賽前預測與已核對的賽果。',
+  records: '我的預測依主勝、和局、客勝判定。',
 };
 function showView(view, scroll = true) {
   const selected = document.querySelector('.nav-button[data-view="'+view+'"]');
@@ -570,13 +588,14 @@ function showView(view, scroll = true) {
   $('page-title').textContent = selected.textContent;
   $('page-description').textContent = viewDescriptions[view];
   if (view === 'tactics') renderTactics();
+  if (view === 'records') loadRecords();
   if (scroll) window.scrollTo(0,0);
 }
 for (const button of document.querySelectorAll('.nav-button')) {
   button.onclick = () => showView(button.dataset.view);
 }
 const initialView = new URLSearchParams(location.search).get('view');
-showView(initialView === 'tactics' ? 'tactics' : 'prediction', false);
+showView(['tactics','records'].includes(initialView) ? initialView : 'prediction', false);
 $('league').onchange = loadTeams;
 for (const id of ['home', 'away', 'date']) $(id).onchange = () => changeMatch();
 $('fixture').onchange = () => {
@@ -614,11 +633,12 @@ $('tier-reset').onclick = () => {
   for (const key of Object.keys(own)) delete own[key];
   savePersonalTiers(); renderTiers();
 };
-$('records-btn').onclick = loadRecords;
+$('records-btn').onclick = () => loadRecords();
+$('more-picks').onclick = () => loadRecords(true);
+$('open-history').onclick = () => showView('records');
 $('standings-refresh').onclick = loadStandings;
 setInterval(() => { if (!document.hidden) loadStandings(); }, 300000);
 load();
-loadRecords();
 
 
 const countKey = 'matchday.v77.predictions';

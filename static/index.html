@@ -10,12 +10,20 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="/v77-icon.svg">
   <script defer src="/tactics.js?v=7.7-rc1"></script>
-  <script defer src="/dashboard.js?v=7.7-count1"></script>
+  <script defer src="/dashboard.js?v=7.7-picks2"></script>
   <style>
     .prediction-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 5px}
     .prediction-counts div {background:#102638;color:#c0d4e3;border-radius:10px;padding:10px 4px;text-align:center;font-size:13px}
     .prediction-counts strong {display:block;color:#66edc2;font:700 clamp(17px,4.5vw,24px)/1.35 system-ui;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
     #count-note {display:block;margin-bottom:12px;line-height:1.5}
+    .pick-row {padding:16px 0;border-bottom:1px solid #758da64d;overflow-wrap:anywhere}
+    .pick-row h3 {font-size:16px;margin:6px 0}
+    .pick-row div {display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
+    .pick-row b {border-radius:6px;background:#263a51;color:#e0edff;padding:4px 9px;font-size:14px}
+    .pick-row .hit {background:#124338;color:#86f7ca}
+    .pick-row .miss {background:#522633;color:#ffbdc9}
+    #more-picks {margin-top:12px}
+    #save[hidden], #more-picks[hidden], #token-label[hidden] {display:none}
   </style>
 </head>
 <body>
@@ -63,7 +71,8 @@
     </section>
         <section aria-label="執行預測"><div class="actions">
         <button id="predict" disabled>分析對戰</button>
-        <button id="save" class="secondary" disabled>保存賽前基準預測</button>
+        <button id="save" class="secondary" disabled hidden>保存賽前基準預測</button>
+        <button id="open-history" class="secondary">我的預測紀錄</button>
         <button id="refresh" class="secondary">重新載入</button>
       </div>
       <label id="token-label" hidden>管理員權杖（寫入用）<input id="record-token" type="password" autocomplete="off"></label>
@@ -112,7 +121,9 @@
     </section></div>
       <div class="workspace-pane" id="view-records" data-pane="records" hidden><section>
       <div class="section-heading"><h2>預測紀錄</h2><button id="records-btn" class="secondary">更新紀錄</button></div>
-      <p id="record-stats" role="status"></p><div id="records" class="scroll"></div>
+      <p id="record-stats" role="status"></p><div id="records"></div>
+      <button id="more-picks" class="secondary" hidden>顯示更早紀錄</button>
+      <p><small>每次分析各記一筆，取機率最高的勝和負選項。依 OpenFootball 的 90 分鐘賽果核對，不含延長賽及點球。未完賽、改期或查無相符賽程時保留待核對，不計入命中率。紀錄以此瀏覽器的 Cookie 辨識，清除後無法取回。</small></p>
     </section></div>
       <footer>隊徽來源 <a href="https://football-logos.cc/">football-logos.cc</a>、Wikimedia Commons 與使用者提供素材 · <a href="/api/crest-credits">逐隊來源與使用條件</a><br>隊徽屬各權利人所有，供非商業研究中的球隊識別使用。圖檔載入失敗時顯示縮寫。<br>90 分鐘比分研究 · <a href="https://www.openligadb.de/en/license">OpenLigaDB（ODbL 1.0）</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">維基百科（CC BY-SA 4.0）</a> · <a href="/docs">API 文件</a></footer>
     </main>
