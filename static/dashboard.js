@@ -504,6 +504,11 @@ async function predict(save) {
       availability: Number(row.querySelector('.availability').value),
     }));
     const data = await api('/api/predict', {...selection(), absences, save}, save ? $('record-token').value.trim() : '');
+    if (!save && $('count-my')) {
+      countRequest++;
+      updatePersonal(true);
+      showCounts(data.counts);
+    }
     if (data.saved) loadRecords();
     if (requestId !== generation) return;
     renderPrediction(data);
@@ -614,3 +619,50 @@ $('standings-refresh').onclick = loadStandings;
 setInterval(() => { if (!document.hidden) loadStandings(); }, 300000);
 load();
 loadRecords();
+
+
+const countKey = 'matchday.v77.predictions';
+let countRequest = 0;
+let personalCount = 0;
+let localOnly = false;
+const countFormat = new Intl.NumberFormat('zh-TW');
+
+function showCounts(stats) {
+  $('count-total').textContent = stats ? countFormat.format(stats.total) : '—';
+  $('count-today').textContent = stats ? countFormat.format(stats.today) : '—';
+  $('count-my').textContent = countFormat.format(personalCount);
+  $('count-note').textContent = (stats ? '今日依台灣時間計算。' : '全站統計暫時無法讀取。') +
+    (localOnly ? '個人次數僅限本次開啟期間。' : '我的累計僅限此瀏覽器。');
+}
+
+function updatePersonal(add) {
+  try {
+    if (!localOnly) personalCount = Number(localStorage.getItem(countKey)) || 0;
+  } catch { localOnly = true; }
+  if (add) {
+    personalCount++;
+    try { localStorage.setItem(countKey, String(personalCount)); }
+    catch { localOnly = true; }
+  }
+  $('count-my').textContent = countFormat.format(personalCount);
+}
+
+async function refreshCounts() {
+  const id = ++countRequest;
+  let stats = null;
+  try {
+    const response = await fetch('/api/prediction-counts', {cache:'no-store'});
+    if (response.ok) stats = await response.json();
+  } catch { /* Preserve the personal count while offline. */ }
+  if (id === countRequest) showCounts(stats);
+}
+
+updatePersonal(false);
+refreshCounts();
+window.addEventListener('storage', e => {
+  if (e.key === countKey || e.key === null) updatePersonal(false);
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshCounts();
+});
+setInterval(() => { if (!document.hidden) refreshCounts(); }, 120000);

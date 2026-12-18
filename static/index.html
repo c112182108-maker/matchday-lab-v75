@@ -10,7 +10,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="/v77-icon.svg">
   <script defer src="/tactics.js?v=7.7-rc1"></script>
-  <script defer src="/dashboard.js?v=7.7-rc1"></script>
+  <script defer src="/dashboard.js?v=7.7-count1"></script>
+  <style>
+    .prediction-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 5px}
+    .prediction-counts div {background:#102638;color:#c0d4e3;border-radius:10px;padding:10px 4px;text-align:center;font-size:13px}
+    .prediction-counts strong {display:block;color:#66edc2;font:700 clamp(17px,4.5vw,24px)/1.35 system-ui;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    #count-note {display:block;margin-bottom:12px;line-height:1.5}
+  </style>
 </head>
 <body>
   <header><div class="shell masthead"><strong>Matchday Lab</strong><small>V7.7 RC1 · Football Intelligence</small></div></header>
@@ -31,6 +37,12 @@
       <div class="workspace-pane" id="view-prediction" data-pane="prediction">
         <section aria-labelledby="match-controls">
       <h2 id="match-controls">選擇對戰</h2>
+      <div class="prediction-counts" aria-label="預測次數" aria-live="polite">
+        <div>全站累計<strong id="count-total">—</strong></div>
+        <div>今日全站<strong id="count-today">—</strong></div>
+        <div>我的累計<strong id="count-my">—</strong></div>
+      </div>
+      <small id="count-note">台灣時間每日歸零今日次數，個人次數保存在此瀏覽器。</small>
       <div class="controls">
         <label>主隊<select id="home"></select></label>
         <label>客隊<select id="away"></select></label>

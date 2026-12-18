@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field, HttpUrl
 
 from history_data import club_key
 from crests import crest_for
+from prediction_counts import counts as prediction_counts
 from records_store import StoreUnavailable, open_store
 from research import DATA, LEAGUES, MODELS, ROOT, TIMEZONE, VERSION, congestion, distributions, features, history, matrix, summarize
 from squad_data import Name, Position, load_squads, squad_view
@@ -302,7 +303,16 @@ def predict(req: PredictionRequest, authorization: str | None = Header(None)):
             if not cursor.rowcount:
                 raise HTTPException(409, '已有相同對戰與模型的紀錄')
         output['saved'] = True
+    if not req.save:
+        output['counts'] = prediction_counts(increment=True)
     return output
+
+
+@app.get('/api/prediction-counts')
+def read_prediction_counts():
+    data = prediction_counts()
+    return JSONResponse(content=data, status_code=200 if data else 503,
+                        headers={'Cache-Control': 'no-store'})
 
 
 class VerifiedResult(BaseModel):
