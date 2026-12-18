@@ -6,12 +6,14 @@ import os
 import re
 import secrets
 import time
-from datetime import datetime
+from datetime import date, datetime
 from functools import lru_cache
 from threading import Lock
 from zoneinfo import ZoneInfo
 
 import httpx
+import openliga
+import wiki_results
 from history_data import (LEAGUES, club_key, domestic_matches, football_txt_matches,
                           snapshot_url, DOMESTIC_REV, UCL_REV)
 
@@ -68,9 +70,27 @@ def history(owner, before):
 
 @lru_cache(maxsize=36)
 def outcomes(league, season, bucket):
+    try:
+        if league in openliga.LEAGUES:
+            source = openliga.source_url(league, season)
+            response = httpx.get(source, timeout=7, headers={"User-Agent": openliga.USER_AGENT})
+            rows = openliga.normalize(response.raise_for_status().json(), league, season)
+            aliases = openliga.PROVIDER_ALIASES
+            return index_results((date.fromisoformat(r["date"]), aliases.get(r["home"], r["home"]),
+                                  aliases.get(r["away"], r["away"]), r["score"]) for r in rows)
+        if league in wiki_results.PAGES and season == 2026:
+            cutoff = datetime.now(ZoneInfo("Europe/Paris")).date()
+            rows = wiki_results.fetch(league, cutoff)["matches"]
+            return index_results((date.fromisoformat(d), h, a, score) for d, h, a, score in rows)
+    except Exception as exc:
+        LOG.warning("Using alternate results for %s: %s", league, type(exc).__name__)
     url = snapshot_url(league, season).replace(DOMESTIC_REV, "master").replace(UCL_REV, "master")
     raw = httpx.get(url, timeout=6, follow_redirects=True).raise_for_status().content
     matches = football_txt_matches(raw, season) if league == "UCL" else domestic_matches(raw)
+    return index_results(matches)
+
+
+def index_results(matches):
     results = {}
     for day, home, away, ft in matches:
         if ft is None:
