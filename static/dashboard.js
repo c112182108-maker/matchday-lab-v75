@@ -586,6 +586,45 @@ const viewDescriptions = {
   backtest: '查看各模型的獨立歷史回測與資料來源。',
   records: '我的預測依主勝、和局、客勝判定。',
 };
+let seasonData, seasonLimit = 20;
+function seasonStats(rows) {
+  const wins = rows.filter(x => x.hit).length;
+  return [rows.length, wins, rows.length-wins, pct(rows.length ? wins/rows.length : null)];
+}
+function drawSeason() {
+  if (!seasonData) return;
+  const selected = seasonData.filter(l => !$('season-league').value || l.league === $('season-league').value);
+  const all = selected.flatMap(l => l.rows.map(r => ({...r,label:l.label}))).sort((a,b)=>b.day.localeCompare(a.day));
+  const high = all.filter(r=>r.confidence>=.8);
+  const card = (title,rows) => {
+    const [n,w,f,rate] = seasonStats(rows);
+    return `<article class="pick-row"><small>${title} ・ ${n} 場</small><h3>命中率 ${rate}</h3>成功 ${w}　失敗 ${f}</article>`;
+  };
+  $('season-stats').innerHTML = card('全部回測',all)+card('信心 ≥ 80%',high)+
+    `<p><small>高信心場次占 ${pct(all.length ? high.length/all.length : null)}。80% 是模型預估機率門檻，實際命中率以賽果計算。</small></p>`;
+  $('season-summary').innerHTML = table(['賽事','場次','成功','失敗','命中率'],selected.map(l=>[l.label,...seasonStats(l.rows)]));
+  $('season-sources').innerHTML = selected.map(l=>`<li>${esc(l.label)} ・ ${esc(l.model)} ・ 訓練 ${esc(l.train_n)} 場，至 ${esc(l.train_end)} ・ ${link(l.source.source,l.source.provider)}（${link(l.source.license_url,l.source.license)}）${l.source.official ? link(l.source.official,"12/21 官方賽報") : ""}</li>`).join('');
+  const mode = $('season-filter').value;
+  const items = mode==='high' ? high : mode==='miss' ? all.filter(x=>!x.hit) : all;
+  $('season-list').innerHTML = items.slice(0,seasonLimit).map(x=>`<article class="pick-row">
+    <small>${esc(x.day)} ・ ${esc(x.label)} ・ 歷史回測</small><h3>${esc(x.home)} vs ${esc(x.away)}</h3>
+    <div><span>預測 ${esc(x.pick)}（${pct(x.confidence)}）</span><span>賽果 ${esc(x.actual)}</span>
+    <b class="${x.hit?'hit':'miss'}">${x.hit?'命中':'未命中'}</b></div></article>`).join('') || '<p>沒有符合的場次。</p>';
+  $('season-more').hidden = items.length<=seasonLimit;
+}
+async function loadSeason() {
+  if (seasonData) return;
+  try {
+    const result = await api('/api/season-replay');
+    if (seasonData) return;
+    seasonData = result;
+    for (const l of result) $('season-league').add(option(l.league,l.label));
+    drawSeason();
+  } catch (error) { $('season-stats').textContent = error.message; }
+}
+$('season-more').onclick = () => { seasonLimit+=20; drawSeason(); };
+$('season-filter').onchange = $('season-league').onchange = () => { seasonLimit=20; drawSeason(); };
+
 function showView(view, scroll = true) {
   const selected = document.querySelector('.nav-button[data-view="'+view+'"]');
   if (!selected || !Object.hasOwn(viewDescriptions, view)) return;
@@ -598,13 +637,14 @@ function showView(view, scroll = true) {
   $('page-description').textContent = viewDescriptions[view];
   if (view === 'tactics') renderTactics();
   if (view === 'records') loadRecords();
+  if (view === 'backtest') loadSeason();
   if (scroll) window.scrollTo(0,0);
 }
 for (const button of document.querySelectorAll('.nav-button')) {
   button.onclick = () => showView(button.dataset.view);
 }
 const initialView = new URLSearchParams(location.search).get('view');
-showView(['tactics','records'].includes(initialView) ? initialView : 'prediction', false);
+showView(['tactics','records','backtest'].includes(initialView) ? initialView : 'prediction', false);
 $('league').onchange = loadTeams;
 for (const id of ['home', 'away', 'date']) $(id).onchange = () => changeMatch();
 $('fixture').onchange = () => {
