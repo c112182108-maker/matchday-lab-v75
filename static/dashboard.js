@@ -535,6 +535,14 @@ function pickRow(r) {
     <small>分析時間　${esc(when)}（台灣）</small></article>`;
 }
 
+let historyExpanded = false;
+function refreshVisibleHistory() {
+  if (!document.hidden && !$('view-records').hidden && !historyExpanded &&
+      !$('more-picks').disabled) loadRecords();
+}
+document.addEventListener('visibilitychange', refreshVisibleHistory);
+setInterval(refreshVisibleHistory, 300000);
+
 async function loadRecords(more = false) {
   const id = ++recordGeneration;
   $('record-stats').textContent = '正在核對賽果…';
@@ -544,6 +552,7 @@ async function loadRecords(more = false) {
     if (id !== recordGeneration) return;
     const {wins,settled,total,rows} = data;
     $('record-stats').textContent = `命中率 ${pct(settled ? wins/settled : null)} ｜ 成功 ${wins} ｜ 失敗 ${settled-wins} ｜ 待核對 ${total-settled}`;
+    historyExpanded = more;
     if (!more) $('records').replaceChildren();
     $('records').insertAdjacentHTML('beforeend',rows.map(pickRow).join(''));
     if (!total) $('records').textContent = '尚無紀錄。按「分析對戰」後，系統會自動記住這次預測。';
