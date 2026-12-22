@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="/v77-icon.svg">
   <script defer src="/tactics.js?v=7.7-rc1"></script>
-  <script defer src="/dashboard.js?v=7.7-replay2"></script>
+  <script defer src="/dashboard.js?v=7.7-elo1"></script>
   <style>
     .prediction-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 5px}
     .prediction-counts div {background:#102638;color:#c0d4e3;border-radius:10px;padding:10px 4px;text-align:center;font-size:13px}
@@ -24,6 +24,12 @@
     .pick-row .miss {background:#522633;color:#ffbdc9}
     #more-picks {margin-top:12px}
     #save[hidden], #more-picks[hidden], #token-label[hidden] {display:none}
+      #elo-tier-board .tier-team {flex:1 1 175px;min-width:0;padding:8px 10px}
+    #elo-tier-board .elo-score {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;margin:5px 0 3px}
+    .elo-score b {font-size:12px;padding:2px 4px;border-radius:4px}
+    .elo-plus {color:#056039;background:#dbf5e6}
+    .elo-minus {color:#a12828;background:#ffe5e2}
+    .elo-match {font-size:11px;color:var(--muted)}
   </style>
 </head>
 <body>
@@ -103,7 +109,7 @@
       <h2>球隊實力 Tier List</h2>
       <p id="tier-context"></p>
       <div class="tier-grid">
-        <div><h3>理論 Elo Tier List</h3><div id="elo-tier-board" aria-label="理論 Elo 分級"></div></div>
+        <div><h3>動態 Elo Tier List</h3><div id="elo-tier-board" aria-label="理論 Elo 分級"></div></div>
         <div><h3>我的 Tier List</h3><div id="personal-tier-board" aria-label="個人分級"></div></div>
       </div>
       <div class="actions"><button id="tier-copy" class="secondary" type="button">以 Elo 分級為起點</button><button id="tier-reset" class="secondary" type="button">清除個人分級</button></div>
