@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="/v77-icon.svg">
   <script defer src="/tactics.js?v=7.7-rc1"></script>
-  <script defer src="/dashboard.js?v=7.7-picks3"></script>
+  <script defer src="/dashboard.js?v=7.7-replay1"></script>
   <style>
     .prediction-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 5px}
     .prediction-counts div {background:#102638;color:#c0d4e3;border-radius:10px;padding:10px 4px;text-align:center;font-size:13px}
@@ -111,9 +111,21 @@
       <details id="tier-edit"><summary>編輯我的分級（S–E）</summary><div id="tier-editor" class="tier-editor"></div></details>
       <p><small>不同聯賽的 Elo 各自計算，不宜直接跨聯賽比較。個人分級僅供主觀比較，不改變比分預測。</small></p>
     </section></div>
-      <div class="workspace-pane" id="view-backtest" data-pane="backtest" hidden><section id="evaluation" hidden>
+      <div class="workspace-pane" id="view-backtest" data-pane="backtest" hidden>
+      <section id="season-panel">
+        <div class="section-heading"><h2>2026/27 本季歷史回測</h2>
+          <label>回測範圍<select id="season-league"><option value="">五大聯賽＋歐冠</option></select></label></div>
+        <p><small>截至 2026/12/21（比賽當地日期）・賽後模擬，獨立於個人賽前紀錄。</small></p>
+        <div id="season-stats" role="status">正在讀取本季回測…</div>
+        <div id="season-summary" class="scroll"></div>
+        <details><summary>回測方法與來源</summary>
+          <p>用前八季資料依時間切分，根據驗證集比分 Log Loss 選模，再用全部季前樣本訓練。逐日重播本季，當天所有預測完成後才更新戰績與 Elo。新球隊使用模型初始值。未加入傷停，僅計 90 分鐘勝和負。</p>
+          <ul id="season-sources"></ul></details>
+        <div class="section-heading"><h3>逐場回測</h3><label>顯示場次<select id="season-filter"><option value="all">全部</option><option value="high">信心 ≥ 80%</option><option value="miss">未命中</option></select></label></div>
+        <div id="season-list"></div><button id="season-more" class="secondary" hidden>顯示更多</button>
+      </section><section id="evaluation" hidden>
       <div class="section-heading">
-        <h2>歷史回測</h2>
+        <h2>模型驗證與測試</h2>
         <label>資料區間<select id="split"><option value="test">獨立測試集</option><option value="validation">驗證集</option></select></label>
       </div>
       <p id="evaluation-context"></p><div id="backtest" class="scroll"></div>
@@ -121,6 +133,7 @@
     </section></div>
       <div class="workspace-pane" id="view-records" data-pane="records" hidden><section>
       <div class="section-heading"><h2>預測紀錄</h2><button id="records-btn" class="secondary">更新紀錄</button></div>
+      <p><a href="?view=backtest">查看本季歷史回測（不列入個人命中率）</a></p>
       <p id="record-stats" role="status"></p><div id="records"></div>
       <button id="more-picks" class="secondary" hidden>顯示更早紀錄</button>
       <p><small>每次分析各記一筆，取機率最高的勝和負選項。賽後自動核對 ESPN、OpenLigaDB、維基百科或 OpenFootball 的 90 分鐘賽果，支援台灣與當地跨日賽程，不含延長賽及點球。未完賽、改期或查無相符賽程時保留待核對，不計入命中率。紀錄以此瀏覽器的 Cookie 辨識，清除後無法取回。</small></p>
