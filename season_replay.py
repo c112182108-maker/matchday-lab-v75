@@ -65,11 +65,28 @@ def replay(league, data, calendar):
 def build():
     with TemporaryDirectory() as tmp:
         data = {league:load_results(league,Path(tmp)) for league in r.LEAGUES}
+    # Official results for the last matchday are sometimes ahead of the feeds.
+    for league,home,away,hg,ag,url in [
+        ("EPL","Chelsea FC","Aston Villa FC",0,2,
+         "https://www.chelseafc.com/en/news/article/match-report-chelsea-0-2-aston-villa"),
+        ("LaLiga","Athletic Club","Real Betis",2,1,
+         "https://www.athletic-club.eus/en/teams/athletic-club/2026-27/liga/matches/athletic-club-vs-real-betis/1_8588/report/")]:
+        row = (date(2026,12,21),home,away,hg,ag)
+        rows = data[league]["rows"]
+        existing = [v for v in rows if v[0]>=START and v[1:3]==row[1:3]]
+        if not existing:
+            rows.append(row)
+        elif existing != [row]:
+            raise ValueError("Conflicting club report: "+league)
+        data[league]["live_source"]["official"] = url
     calendar = r.calendar_from(data)
     reports = []
     for league, competition in data.items():
         report = replay(league,competition,calendar)
         rows = report["rows"]
+        expected = dict(EPL=160,LaLiga=172,SerieA=160,Bundesliga=126,Ligue1=126,UCL=108)
+        if len(rows)!=expected[league]:
+            raise ValueError("Incomplete December snapshot: "+league)
         print("Replay",league,len(rows),rows[-1]["day"],sum(x["hit"] for x in rows),flush=True)
         reports.append(report)
     FILE.write_text(json.dumps(reports,ensure_ascii=False,allow_nan=False),encoding="utf8")
@@ -85,7 +102,8 @@ def publish():
             for report in reports:
                 con.execute("""INSERT INTO public.v77_replay(season,cutoff,league,payload)
                     VALUES (2026,%s,%s,%s::jsonb)
-                    ON CONFLICT (season,cutoff,league) DO NOTHING""",
+                    ON CONFLICT (season,cutoff,league) DO UPDATE SET payload=excluded.payload,built_at=now()
+                    WHERE jsonb_array_length(v77_replay.payload->'rows') < jsonb_array_length(excluded.payload->'rows')""",
                     (STOP, report["league"],json.dumps(report)))
     except Exception:
         logging.exception("Historical replay persistence failed")
