@@ -11,6 +11,7 @@ from typing import Literal
 import asyncio
 from contextlib import asynccontextmanager, suppress
 import personal_picks
+import season_replay
 from fastapi import Response, FastAPI, Header, HTTPException, Query
 from fastapi.requests import Request
 from fastapi.responses import JSONResponse
@@ -30,6 +31,8 @@ from match_context import match_context
 
 @asynccontextmanager
 async def lifespan(app):
+    if os.getenv("V77_COUNTER_URL"):
+        await asyncio.to_thread(season_replay.publish)
     task = asyncio.create_task(personal_picks.reconcile())
     try:
         yield
@@ -188,6 +191,14 @@ def standings(league: str):
 def crest_credits():
     from crests import combined_manifest
     return combined_manifest()
+
+
+@app.get('/api/season-replay')
+def season_results():
+    reports = season_replay.read()
+    if not reports:
+        raise HTTPException(503, '本季回測資料尚未就緒')
+    return reports
 
 
 @app.get('/api/backtest')
