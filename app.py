@@ -12,6 +12,7 @@ import asyncio
 from contextlib import asynccontextmanager, suppress
 import personal_picks
 import season_replay
+import live_elo
 from fastapi import Response, FastAPI, Header, HTTPException, Query
 from fastapi.requests import Request
 from fastapi.responses import JSONResponse
@@ -33,10 +34,15 @@ from match_context import match_context
 async def lifespan(app):
     if os.getenv("V77_COUNTER_URL"):
         await asyncio.to_thread(season_replay.publish)
+        await asyncio.to_thread(live_elo.initialize)
+    sync = asyncio.create_task(live_elo.synchronize())
     task = asyncio.create_task(personal_picks.reconcile())
     try:
         yield
     finally:
+        sync.cancel()
+        with suppress(asyncio.CancelledError):
+            await sync
         task.cancel()
         with suppress(asyncio.CancelledError):
             await task
@@ -161,22 +167,14 @@ def teams(league: str):
     start = today()
     fixtures = [{'date': d, 'home': h, 'away': a} for d, h, a in artifact['fixtures']
                 if start <= d <= start + timedelta(days=90)]
-    ratings = artifact['state']['elo']
-    elo_rows = sorted([{'team': t, 'elo': round(float(ratings[t]), 1) if t in ratings else None}
-                       for t in artifact['teams']],
-                      key=lambda row: (row['elo'] is None, -(row['elo'] or 0), row['team'].casefold()))
-    eligible = [row for row in elo_rows if row['elo'] is not None]
-    previous, rank = None, 0
-    for i, row in enumerate(eligible):
-        if row['elo'] != previous:
-            rank = i + 1
-            previous = row['elo']
-        row['rank'] = rank
-        row['tier'] = 'SABCDE'[min(5, ((rank - 1) * 6) // len(eligible))]
-    for row in elo_rows[len(eligible):]:
-        row.update(rank=None, tier=None)
-    return {'teams': artifact['teams'], 'fixtures': fixtures, 'report': artifact['report'], 'elo_rankings': elo_rows,
+    return {'teams': artifact['teams'], 'fixtures': fixtures, 'report': artifact['report'],
+            **live_elo.board(league,artifact),
             'crests': {t: crest_for(t) for t in artifact['teams']}}
+
+
+@app.get('/api/elo')
+def live_rankings(league: str):
+    return live_elo.board(league,model(league))
 
 
 @app.get('/api/standings')
