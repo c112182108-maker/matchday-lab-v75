@@ -454,7 +454,7 @@ function renderMatchContext(data) {
   $('h2h').innerHTML = '<h3>最近五次交手</h3><p>'+esc(data.home.name)+' '+esc(w.home_wins)+' 勝 · '+esc(w.draws)+' 和 · '+esc(data.away.name)+' '+esc(w.away_wins)+' 勝</p>' +
     (c.h2h.length ? table(['日期','主隊','比分','客隊'], c.h2h.map(r=>[r.date,r.home,r.home_goals+' : '+r.away_goals,r.away])) : '<p>所選賽事的資料範圍內無交手紀錄。</p>');
   const sides = [[data.home.name,c.home],[data.away.name,c.away]];
-  $('season-stats').innerHTML = '<h3>'+esc(c.season)+' 賽季表現與近期對手強度</h3>'+table(
+  $('team-season-stats').innerHTML = '<h3>'+esc(c.season)+' 賽季表現與近期對手強度</h3>'+table(
     ['項目',data.home.name,data.away.name],
     [['場次',...sides.map(([,s])=>s.season.played)],
      ['勝／和／負',...sides.map(([,s])=>[s.season.wins,s.season.draws,s.season.losses].join('／'))],
