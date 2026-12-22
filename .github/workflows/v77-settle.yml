@@ -1,0 +1,21 @@
+name: V77 match settlement
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v77-settle.yml']
+permissions: {}
+concurrency: v77-settlement
+jobs:
+  settle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Run server-side reconciliation without a user cookie
+        run: |
+          set -eo pipefail
+          curl -fsS --retry 2 --retry-all-errors --max-time 100 \
+            https://matchday-lab-v77-preview.onrender.com/api/my-predictions |
+            python3 -c 'import json,sys; data=json.load(sys.stdin); assert "settled" in data and data["rows"] == []'
