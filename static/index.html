@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="/v77-icon.svg">
   <script defer src="/tactics.js?v=7.7-rc1"></script>
-  <script defer src="/dashboard.js?v=7.7-picks2"></script>
+  <script defer src="/dashboard.js?v=7.7-picks3"></script>
   <style>
     .prediction-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 5px}
     .prediction-counts div {background:#102638;color:#c0d4e3;border-radius:10px;padding:10px 4px;text-align:center;font-size:13px}
@@ -123,7 +123,7 @@
       <div class="section-heading"><h2>預測紀錄</h2><button id="records-btn" class="secondary">更新紀錄</button></div>
       <p id="record-stats" role="status"></p><div id="records"></div>
       <button id="more-picks" class="secondary" hidden>顯示更早紀錄</button>
-      <p><small>每次分析各記一筆，取機率最高的勝和負選項。依 OpenLigaDB、維基百科或 OpenFootball 的 90 分鐘賽果核對，不含延長賽及點球。未完賽、改期或查無相符賽程時保留待核對，不計入命中率。紀錄以此瀏覽器的 Cookie 辨識，清除後無法取回。</small></p>
+      <p><small>每次分析各記一筆，取機率最高的勝和負選項。賽後自動核對 ESPN、OpenLigaDB、維基百科或 OpenFootball 的 90 分鐘賽果，支援台灣與當地跨日賽程，不含延長賽及點球。未完賽、改期或查無相符賽程時保留待核對，不計入命中率。紀錄以此瀏覽器的 Cookie 辨識，清除後無法取回。</small></p>
     </section></div>
       <footer>隊徽來源 <a href="https://football-logos.cc/">football-logos.cc</a>、Wikimedia Commons 與使用者提供素材 · <a href="/api/crest-credits">逐隊來源與使用條件</a><br>隊徽屬各權利人所有，供非商業研究中的球隊識別使用。圖檔載入失敗時顯示縮寫。<br>90 分鐘比分研究 · <a href="https://www.openligadb.de/en/license">OpenLigaDB（ODbL 1.0）</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">維基百科（CC BY-SA 4.0）</a> · <a href="/docs">API 文件</a></footer>
     </main>
