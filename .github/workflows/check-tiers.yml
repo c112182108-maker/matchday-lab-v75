@@ -29,6 +29,7 @@ jobs:
                   assert len(rows)==n and all(r['last'] and r['tier'] for r in rows)
                   assert all(x['elo']>=y['elo'] for x,y in zip(rows,rows[1:]))
               for width in (390,1366):
+                  time.sleep(8)
                   page=b.new_page(viewport={"width":width,"height":850})
                   page.on("response",lambda r:print("api",r.url,r.status) if "/api/" in r.url else None)
                   page.on("pageerror",lambda e:print(e))
