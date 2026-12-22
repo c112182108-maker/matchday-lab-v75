@@ -121,9 +121,14 @@ def features(st,h,a,d):
         return [st['elo'].get(t,1500),rate(last,1),rate(last,2),(sum(3 if g[1]>g[2] else 1 if g[1]==g[2] else 0 for g in last)+4.05)/(len(last)+3),rate(specific,1),rate(specific,2),min(30,rest) if rest is not None else 7,matches_14d,len(last)]
     H,A=profile(h,'H'),profile(a,'A')
     return np.array([H[0],A[0],H[1],H[2],A[1],A[2],H[3],A[3],H[4],H[5],A[4],A[5],H[6],A[6],H[7],A[7],H[8],A[8]],dtype=float)
+def elo_change(rh,ra,actual):
+    expected=1/(1+10**((ra-rh-55)/400))
+    return 20*(actual-expected)
+
+
 def update(st,row):
     d,h,a,hg,ag=row; rh=st['elo'].get(h,1500);ra=st['elo'].get(a,1500)
-    e=1/(1+10**((ra-rh-55)/400)); actual=1 if hg>ag else .5 if hg==ag else 0; delta=20*(actual-e)
+    delta=elo_change(rh,ra,1 if hg>ag else .5 if hg==ag else 0)
     st['elo'][h]=rh+delta; st['elo'][a]=ra-delta
     for t,other,gf,ga,v in [(h,a,hg,ag,'H'),(a,h,ag,hg,'A')]:
         st['games'].setdefault(t,[]).append((d,gf,ga,v,other));st['trends'].setdefault(t,[]).append((d,st['elo'][t]))
