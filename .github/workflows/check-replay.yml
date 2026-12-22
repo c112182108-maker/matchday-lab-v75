@@ -1,0 +1,40 @@
+name: Check season replay
+on:
+  push:
+    branches: [batch/epl-20261226]
+    paths: [.github/workflows/check-replay.yml]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: pip install playwright
+      - shell: python
+        run: |
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as w:
+              b=w.chromium.launch(channel="chrome")
+              import time
+              api=w.request.new_context()
+              for attempt in range(30):
+                  if '7.7-replay3' in api.get('https://matchday-lab-v77-preview.onrender.com/').text(): break
+                  time.sleep(5)
+              for width in (390,1366):
+                  time.sleep(6)
+                  page=b.new_page(viewport={"width":width,"height":850})
+                  page.on("pageerror",lambda e:print(e))
+                  page.goto("https://matchday-lab-v77-preview.onrender.com/?view=backtest",wait_until="domcontentloaded",timeout=90000)
+                  page.wait_for_selector("#season-stats h3")
+                  summary=page.locator("#season-stats").inner_text()
+                  print(width,summary)
+                  assert all(s in summary for s in ["22 場","81.8%","成功 18","失敗 4","2.6%"])
+                  assert "852" not in page.locator("body").inner_text()
+                  assert not page.locator("#season-list").is_visible()
+                  page.click("#season-full > summary")
+                  assert "852" in page.locator("#season-all").inner_text()
+                  assert page.locator("#season-list article").first.is_visible()
+                  page.click("#season-full > summary")
+                  assert not page.locator("#season-all").is_visible()
+                  page.close()
+              b.close()
