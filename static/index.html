@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="/v77-icon.svg">
   <script defer src="/tactics.js?v=7.7-rc1"></script>
-  <script defer src="/dashboard.js?v=7.7-elo2"></script>
+  <script defer src="/dashboard.js?v=7.7-replay3"></script>
   <style>
     .prediction-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 5px}
     .prediction-counts div {background:#102638;color:#c0d4e3;border-radius:10px;padding:10px 4px;text-align:center;font-size:13px}
@@ -30,6 +30,8 @@
     .elo-plus {color:#056039;background:#dbf5e6}
     .elo-minus {color:#a12828;background:#ffe5e2}
     .elo-match {font-size:11px;color:var(--muted)}
+      #season-stats h3 {font-size:clamp(24px,5vw,32px);margin:8px 0;font-variant-numeric:tabular-nums}
+    #season-full > summary {padding:12px 0;cursor:pointer;font-weight:700}
   </style>
 </head>
 <body>
@@ -123,12 +125,15 @@
           <label>回測範圍<select id="season-league"><option value="">五大聯賽＋歐冠</option></select></label></div>
         <p><small>截至 2026/12/21（比賽當地日期）・賽後模擬，獨立於個人賽前紀錄。</small></p>
         <div id="season-stats" role="status">正在讀取本季回測…</div>
+        <details id="season-full"><summary>查看完整統計</summary>
+        <div id="season-all"></div>
         <div id="season-summary" class="scroll"></div>
         <details><summary>回測方法與來源</summary>
           <p>用前八季資料依時間切分，根據驗證集比分 Log Loss 選模，再用全部季前樣本訓練。逐日重播本季，當天所有預測完成後才更新戰績與 Elo。新球隊使用模型初始值。未加入傷停，僅計 90 分鐘勝和負。</p>
           <ul id="season-sources"></ul></details>
         <div class="section-heading"><h3>逐場回測</h3><label>顯示場次<select id="season-filter"><option value="all">全部</option><option value="high">信心 ≥ 80%</option><option value="miss">未命中</option></select></label></div>
         <div id="season-list"></div><button id="season-more" class="secondary" hidden>顯示更多</button>
+        </details>
       </section><section id="evaluation" hidden>
       <div class="section-heading">
         <h2>模型驗證與測試</h2>
