@@ -274,17 +274,29 @@ function savePersonalTiers() {
   }
 }
 
-function renderTiers() {
+function eloDetails(row) {
+  if (row.elo == null) return '<small>尚無評分</small>';
+  const last = row.last, diff = row.rank_change;
+  const cls = n => n > 0 ? 'elo-plus' : n < 0 ? 'elo-minus' : '';
+  const move = diff == null ? '' : diff > 0 ? '↑'+diff : diff < 0 ? '↓'+Math.abs(diff) : '持平';
+  const change = last ? (last.change>0?'+':'')+last.change.toFixed(1) : '';
+  return `<small class="elo-score"><span>#${row.rank} <b class="${cls(diff)}">${move}</b></span>
+    <span>${row.elo.toFixed(1)} <b class="${cls(last?.change)}">${change}</b></span></small>`+
+    (last ? `<small class="elo-match">${esc(last.day.slice(5))} · ${esc(last.result)} · 對 ${esc(last.opponent)}</small>` : '');
+}
+
+function renderTiers(eloOnly=false) {
   const own = loadPersonalTiers();
   const groups = [...tierCodes, '未分級'];
   function board(personal) {
     return groups.map((tier, i) => {
       const members = tierRows.filter(row => ((personal ? own[row.team] : row.tier) || '未分級') === tier);
       return `<div class="tier-row"><strong class="tier-label tier-${i}">${tier}</strong><div class="tier-members">${members.length ? members.map(row =>
-        `<span class="tier-team">${clubMarkup(row.team)}${personal ? '' : ' <small>' + (row.elo == null ? '—' : esc(row.elo.toFixed(1))) + '</small>'}</span>`).join('') : '<span class="tier-empty">—</span>'}</div></div>`;
+        `<span class="tier-team">${clubMarkup(row.team)}${personal ? '' : eloDetails(row)}</span>`).join('') : '<span class="tier-empty">—</span>'}</div></div>`;
     }).join('');
   }
   $('elo-tier-board').innerHTML = board(false);
+  if (eloOnly) return;
   $('personal-tier-board').innerHTML = board(true);
   $('tier-editor').replaceChildren(...tierRows.map(row => {
     const label = document.createElement('label');
@@ -310,11 +322,35 @@ function renderTiers() {
 function loadTiers(data) {
   tierLeague = $('league').value;
   tierRows = data.elo_rankings || [];
-  $('tier-context').textContent = `${$('league').selectedOptions[0]?.textContent || tierLeague} · Elo 賽果截至 ${data.report.serving_data_end} · 依該賽事內名次平均劃分六級（同分同級）；未有 Elo 的球隊不分級。`;
+  tierContext(data);
   $('tier-save-status').textContent = '個人分級僅存於此瀏覽器，不影響模型。';
   renderTiers();
   $('tier-section').hidden = false;
 }
+
+function tierContext(data) {
+  const label = $('league').selectedOptions[0]?.textContent || tierLeague;
+  const when = data.elo_checked ? ' · 最近查詢 '+data.elo_checked.slice(5,16).replace('T',' ')+'（台灣）' : '';
+  $('tier-context').textContent = `${label} · 賽果截至 ${data.elo_date || data.report?.serving_data_end}${when}。分數旁的正負值是上一場 Elo 變動，排名箭頭與該場比賽日開始前相比。依賽事內排名分六級，同分同級。`;
+}
+let tierRequest = 0;
+async function refreshTiers() {
+  if (document.hidden || $('view-tiers').hidden || $('tier-section').hidden || tierLeague !== $('league').value) return;
+  const league = tierLeague, id = ++tierRequest;
+  try {
+    const data = await api('/api/elo?league='+encodeURIComponent(league));
+    if (league!==tierLeague || id!==tierRequest || league!==$('league').value) return;
+    tierContext(data);
+    if (JSON.stringify(data.elo_rankings)!==JSON.stringify(tierRows)) {
+      tierRows=data.elo_rankings;
+      renderTiers(true);
+    }
+  } catch {
+    if (league===tierLeague) $('tier-context').textContent='暫時無法更新，保留上次分級。';
+  }
+}
+document.addEventListener('visibilitychange', refreshTiers);
+setInterval(refreshTiers, 300000);
 
 function renderBacktest() {
   if (!report) return;
@@ -638,13 +674,14 @@ function showView(view, scroll = true) {
   if (view === 'tactics') renderTactics();
   if (view === 'records') loadRecords();
   if (view === 'backtest') loadSeason();
+  if (view === 'tiers') refreshTiers();
   if (scroll) window.scrollTo(0,0);
 }
 for (const button of document.querySelectorAll('.nav-button')) {
   button.onclick = () => showView(button.dataset.view);
 }
 const initialView = new URLSearchParams(location.search).get('view');
-showView(['tactics','records','backtest'].includes(initialView) ? initialView : 'prediction', false);
+showView(['tactics','records','backtest','tiers'].includes(initialView) ? initialView : 'prediction', false);
 $('league').onchange = loadTeams;
 for (const id of ['home', 'away', 'date']) $(id).onchange = () => changeMatch();
 $('fixture').onchange = () => {
