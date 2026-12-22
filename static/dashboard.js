@@ -48,7 +48,7 @@ function notice(text, isError = false) {
   $('status').classList.toggle('error', isError);
 }
 
-async function api(path, body, token = '') {
+async function api(path, body, token = '', retry = 0) {
   const response = await fetch(path, {
     cache: 'no-store',
     ...(body ? {
@@ -57,6 +57,10 @@ async function api(path, body, token = '') {
       body: JSON.stringify(body),
     } : {}),
   });
+  if (!body && response.status === 503 && retry < 3 && /^\/api\/(teams|elo|leagues|health|standings)\b/.test(path)) {
+    await new Promise(resolve => setTimeout(resolve, 1100 * (2 ** retry)));
+    return api(path, body, token, retry+1);
+  }
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) {
     throw Error(typeof data?.detail === 'string' ? data.detail :
