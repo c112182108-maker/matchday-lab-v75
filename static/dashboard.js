@@ -641,8 +641,8 @@ function drawSeason() {
     return `<article class="pick-row"><small>${title} ・ ${n} 場</small><h3>命中率 ${rate}</h3>成功 ${w}　失敗 ${f}</article>`;
   };
   $('season-all').innerHTML = card('全部回測',all);
-  $('season-stats').innerHTML = card('高信心歷史回測（模型機率 ≥ 80%）',high)+
-    `<p><small>高信心場次占所選回測場次的 ${pct(all.length ? high.length/all.length : null)}。</small></p>`;
+  $('season-stats').innerHTML = card('預測結果（模型機率 ≥ 80%）',high)+
+    `<p><small>符合條件的場次占所選回測場次的 ${pct(all.length ? high.length/all.length : null)}。</small></p>`;
   $('season-summary').innerHTML = table(['賽事','場次','成功','失敗','命中率'],selected.map(l=>[l.label,...seasonStats(l.rows)]));
   $('season-sources').innerHTML = selected.map(l=>`<li>${esc(l.label)} ・ ${esc(l.model)} ・ 訓練 ${esc(l.train_n)} 場，至 ${esc(l.train_end)} ・ ${link(l.source.source,l.source.provider)}（${link(l.source.license_url,l.source.license)}）${l.source.official ? link(l.source.official,"12/21 官方賽報") : ""}</li>`).join('');
   const mode = $('season-filter').value;
