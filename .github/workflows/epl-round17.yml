@@ -1,0 +1,37 @@
+name: EPL round 17 batch
+on:
+  push:
+    branches: [batch/epl-20261226]
+    paths: [.github/workflows/epl-round17.yml]
+permissions: {}
+jobs:
+  predictions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - shell: python
+        run: |
+          import urllib.request as u, http.cookiejar, json, hashlib, datetime, time
+          assert datetime.datetime.now(datetime.timezone.utc).date() < datetime.date(2026,12,26)
+          root = 'https://matchday-lab-v77-preview.onrender.com/api/'
+          jar = http.cookiejar.CookieJar()
+          client = u.build_opener(u.HTTPCookieProcessor(jar))
+          def call(path, data=None):
+              req=u.Request(root+path, data=json.dumps(data).encode() if data else None, headers={'Content-Type':'application/json'})
+              with client.open(req,timeout=100) as response:
+                  return json.load(response)
+          teams=call('teams?league=EPL')['teams']
+          def team(label):
+              matches=[t for t in teams if label.casefold() in t.casefold()]
+              assert len(matches)==1,(label,teams)
+              return matches[0]
+          games=[dict(league='EPL',match_date=f'2026-12-{day}',home=team(h),away=team(a),save=False,absences=[]) for day,h,a in [[26,"Everton","Sunderland"],[26,"Fulham","Brighton"],[26,"Ipswich Town","Brentford"],[26,"Tottenham Hotspur","Bournemouth"],[27,"Hull City","Liverpool"],[27,"Newcastle United","Manchester City"],[27,"Coventry City","Chelsea"],[28,"Manchester United","Nottingham Forest"],[28,"Crystal Palace","Arsenal"]]]
+          assert call('my-predictions')['total']==0
+          session=next(c.value for c in jar if c.name=='v77_history')
+          print("Batch fingerprint",hashlib.sha256(hashlib.sha256(session.encode()).hexdigest().encode()).hexdigest(),flush=True)
+          for game in games:
+              output=call('predict', game)
+              assert output.get('personal_pick')
+              time.sleep(0.5)
+          assert call('my-predictions')['total']==len(games)
+          print("Completed",len(games),"fixtures",output["data_end"])
